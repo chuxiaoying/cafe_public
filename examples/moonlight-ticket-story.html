@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cafe 故事手册 · 月光票根</title>
+<style>
+:root{color-scheme:dark;--paper:#101318;--panel:#181e25;--line:#343e49;--text:#f4ebdb;--muted:#acb8c1;--amber:#ffd397;--sea:#8ce8c8}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--text);font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}button,select{font:inherit}button{cursor:pointer}a{color:var(--sea)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(3.4rem,10vw,8rem);line-height:.98;letter-spacing:-.075em;margin:18px 0 22px}h2{font-size:clamp(1.8rem,4vw,2.65rem);line-height:1.2;letter-spacing:-.035em}h3{font-size:1.25rem;line-height:1.45}p{margin:.5rem 0}.wrap{max-width:1200px;margin:auto;padding:0 clamp(16px,4vw,45px)}.muted{color:var(--muted)}.mono,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.eyebrow{font-size:.78rem;letter-spacing:.18em;font-weight:780;color:var(--amber)}header{border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 75% 5%,#35433c,transparent 53%),linear-gradient(150deg,#181c21,#101318 78%)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:19px 0;border-bottom:1px solid #ffffff20}.brand{font-weight:850;letter-spacing:-.025em;font-size:1.35rem}.top nav,.row{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}.top a{text-decoration:none;font-size:.87rem;color:var(--text)}.hero{display:grid;grid-template-columns:1.5fr .84fr;gap:40px;align-items:end;padding:clamp(40px,8vw,90px) 0 44px}.hero p{max-width:590px;color:#d3d7d1;font-size:1.04rem}.ticket{position:relative;padding:22px;border:1px solid #667465;border-radius:15px;background:#1c2824;transform:rotate(-2deg);color:#e4f9e7}.ticket strong{display:block;font-size:1.7rem;letter-spacing:-.04em}.ticket hr{border:0;border-top:1px dashed #667465;margin:15px 0}.ticket .mono{font-size:.86rem;color:#b4d4c1}.jump{display:inline-block;margin-top:18px;border-radius:7px;background:var(--amber);color:#252018;text-decoration:none;padding:8px 14px;font-weight:750}.section{padding-top:52px;scroll-margin-top:12px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:16px}.legend{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.badge,.toggle,.navbtn,select{border:1px solid var(--line);border-radius:7px;background:#13191f;color:var(--text);padding:6px 9px;font-size:.89rem}.actor{color:var(--ink);font-weight:750;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);padding:0 .27em;white-space:nowrap;box-decoration-break:clone}.badge{border-color:color-mix(in srgb,var(--ink) 40%,var(--line));color:var(--ink)}.badge[aria-pressed=true],.toggle[aria-pressed=true]{background:var(--amber);color:#282016;border-color:var(--amber)}.legendHelp{min-height:1.8rem;font-size:.88rem}.story{display:grid;grid-template-columns:minmax(230px,.78fr) minmax(0,2.2fr);gap:14px;align-items:start}.index,.stage,.config,.notes{border:1px solid var(--line);border-radius:14px;background:var(--panel)}.index{padding:8px}.chap{padding:7px 8px 3px;font-size:.74rem;letter-spacing:.08em;color:var(--amber);font-weight:800}.sceneBtn{display:grid;grid-template-columns:2.25rem 1fr;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--text);padding:7px 8px;font:inherit;font-size:.87rem;line-height:1.35;border-radius:7px;min-height:39px}.sceneBtn .mono{font-size:.75rem;color:var(--muted)}.sceneBtn:hover,.navbtn:hover{border-color:#9ba7a3}.sceneBtn[aria-current=step]{background:#323026;border-color:#6b624a}.sceneBtn[aria-current=step] .mono{color:var(--amber)}.stage{min-width:0;overflow:hidden}.scenehead,.evidence,.controls,.edges{padding:clamp(13px,3vw,24px)}.scenehead{border-bottom:1px solid var(--line)}.scenehead h3{font-size:clamp(1.45rem,3.2vw,2.3rem);margin:6px 0 9px}.scenehead p{font-size:1.04rem}.edges{padding-top:16px;padding-bottom:16px;background:#13191f}.edge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);align-items:center;gap:7px;padding:6px 0;font-size:.86rem;text-align:center;min-width:0}.edge+.edge{border-top:1px solid #26313a}.edge .actor{white-space:normal;overflow-wrap:anywhere;justify-self:center}.edge .link{color:var(--muted);position:relative;padding-bottom:5px}.edge .link:after{content:'';display:block;height:1px;background:#7f9099;margin-top:4px}.edge .link:before{content:'';position:absolute;right:0;bottom:2px;border-left:6px solid #a9bbc0;border-top:3px solid transparent;border-bottom:3px solid transparent}.edge.dim{opacity:.25}.focus{box-shadow:0 0 0 1px var(--ink)}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);font-size:.94rem}.evidence b,.taskDetail b{display:block;color:var(--amber);font-size:.79rem;letter-spacing:.06em}.evidence code{font-size:.82rem;overflow-wrap:anywhere;color:var(--sea)}.rule{grid-column:1/-1;color:#d0d9d3;border-left:2px solid var(--sea);padding-left:10px}.controls{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.controls small{color:var(--muted);text-align:center}.navbtn:disabled{opacity:.4;cursor:default}.mobilepick{display:none}.config{overflow:hidden}.configTop,.taskDetail{padding:17px 20px}.graphbox{overflow:auto;background:#13191f;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.graph{width:100%;min-width:700px;height:274px;position:relative}.graph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.node{position:absolute;transform:translate(-50%,-50%);width:13%;min-height:52px;background:#272f38;color:var(--text);border:1px solid #73818c;border-radius:8px;font-size:.86rem;line-height:1.3;padding:4px 2px}.node small{display:block;color:inherit;opacity:.82}.node.rerun{background:#493724;border-color:#e1ae71;color:#ffdfb3}.node.reuse{background:#1e3933;border-color:#79c9af;color:#c5f5e4}.node[aria-pressed=true]{outline:2px solid #fff;outline-offset:3px}.taskDetail dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:10px 0}.taskDetail dt{color:var(--muted)}.taskDetail dd{margin:0;overflow-wrap:anywhere}.notes{padding:17px 20px;margin-bottom:12px}.notes summary{cursor:pointer;font-weight:750;color:var(--text)}.notes p,.notes li{color:#c5cfd0}.notes code{font-size:.9em;color:var(--sea)}.notes pre{overflow:auto;padding:13px;background:#13191f;border:1px solid var(--line);border-radius:8px;font-size:.84rem;line-height:1.55}footer{padding:35px 0;color:var(--muted);font-size:.88rem}.print-only{display:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:21px}.ticket{transform:none;width:min(100%,440px)}.story{grid-template-columns:1fr}.index{display:none}.mobilepick{display:block;width:100%;margin-bottom:9px}.graphbox{scrollbar-color:#849ca2 #212831}.mission{display:none}}@media(max-width:400px){.top nav{gap:6px 10px}.edge{font-size:.78rem;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}.evidence{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{body{background:white;color:black;font-size:11pt}.top nav,.jump,.legend,.legendHelp,.story,.mobilepick,.toggle,.graphbox,.taskDetail,.configTop{display:none}.print-only{display:block}.hero{display:block;padding:15px 0}.ticket{display:none}header,.notes{background:white;color:black}.hero p,.notes p,.notes li,.notes summary,.muted,.eyebrow,.actor{color:black;background:none}.config{display:none}.print-only article{break-inside:avoid;border-top:1px solid #aaa;padding:10px 0}.notes{break-inside:avoid}.notes code{color:black}.section{padding-top:20px}}
+.timelineLayout{display:grid;grid-template-columns:minmax(185px,245px) minmax(0,1fr);gap:26px;align-items:start}.railNav{position:sticky;top:14px;max-height:calc(100vh - 30px);overflow:auto;display:grid;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.railNav a{color:var(--text);text-decoration:none;display:grid;grid-template-columns:2.7rem 1fr;gap:4px;line-height:1.4;padding:7px;border-radius:6px;font-size:.85rem}.railNav a:hover{background:#34302a}.railNav code{color:var(--amber)}.railNav .eyebrow{padding:6px 7px}.chapterJump{display:none}.timeline{position:relative;min-width:0}.episode{scroll-margin-top:15px;margin:0 0 28px}.episodeHead{background:#20282e;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 13px}.episodeHead h3{font-size:1.24rem}.episodeHead p{font-size:.88rem}.episode .eyebrow{letter-spacing:.09em}.steps{margin:0;padding:0 0 0 19px;list-style:none;position:relative}.steps::before{content:'';border-left:1px solid #536470;position:absolute;left:5px;top:16px;bottom:18px}.atom{position:relative;border:1px solid #313d49;background:#171e25;border-radius:9px;padding:10px 13px;margin-bottom:7px;scroll-margin-top:18px}.atom::before{content:'';position:absolute;left:-18px;top:18px;width:8px;height:8px;background:#98adc2;border-radius:50%;box-shadow:0 0 0 3px var(--paper)}.atom:target{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}.atom:target::before{background:var(--amber)}.atom[hidden],.episode[hidden]{display:none}.atomGrid{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:6px 12px;align-items:baseline}.stepId{font-size:.77rem;text-decoration:none;color:var(--amber);font-weight:750;white-space:nowrap}.action{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;line-height:1.55}.object{color:var(--text);overflow-wrap:anywhere}.verb{color:#f6eee3;font-weight:700}.arr{color:#95b4bf}.outcome{grid-column:2;font-size:.87rem;color:#c4cdd0;overflow-wrap:anywhere}.outcome b{color:var(--sea);font-size:.75rem;margin-right:.45em}.atom .actor{white-space:normal;overflow-wrap:anywhere}.count{margin-left:auto;color:var(--muted);font-size:.85rem}.backlink{font-size:.82rem;color:var(--muted)}.storyIntro{max-width:575px}.noteJump{margin-top:8px;font-size:.87rem}.keyStep{border-color:#66614c}
+@media(max-width:760px){.timelineLayout{display:block}.railNav{display:none}.chapterJump{display:grid;gap:4px;margin-bottom:12px}.chapterJump select{width:100%}.atomGrid{grid-template-columns:1fr;gap:4px}.outcome{grid-column:1}.steps{padding-left:14px}.steps::before{left:3px}.atom::before{left:-15px}.atom{padding:8px 10px}.episodeHead{padding:12px}.action{gap:3px 6px}.episode{margin-bottom:20px}}
+@media print{.railNav,.chapterJump,.backlink,.noteJump{display:none}.timelineLayout{display:block}.episodeHead,.atom{background:white;color:black;border-color:#aaa;break-inside:avoid}.episodeHead{break-after:avoid}.object,.verb,.outcome,.outcome b,.stepId{color:black}.atomGrid{gap:3px 6px}.count{color:black}.steps::before{border-color:#aaa}}
+.inlineDelta{grid-column:2;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 7px;padding-top:5px;border-top:1px solid #ffffff12;font-size:.79rem;line-height:1.55}.deltaChip{display:inline-flex;align-items:baseline;gap:5px;flex-wrap:wrap;padding:2px 5px;background:#222d32;border-radius:5px;max-width:100%;overflow-wrap:anywhere}.deltaChip .actor{font-size:.72rem}.inlineDelta del,.snapDiff del{color:#dbaaa5}.inlineDelta ins,.snapDiff ins{text-decoration:none;color:var(--sea)}.quiet{color:var(--muted);font-size:.85rem}.snapButton{background:#172a29;color:var(--sea);border:1px solid #42726a;border-radius:5px;padding:2px 7px;font-size:.81rem}.snapButton:hover{background:#234039}.snapIntro{margin:10px 0 15px;padding:11px 13px;background:#1a2429;border:1px solid #3d5258;border-radius:10px;font-size:.88rem}.snapIntro .row{margin-top:8px}.snapIntro .snapButton{padding:5px 9px}.snapDialog{width:min(880px,calc(100% - 30px));max-height:min(86vh,900px);padding:0;border:1px solid #577579;border-radius:14px;background:#141b20;color:var(--text);box-shadow:0 20px 65px #0009}.snapDialog[open]{display:flex;flex-direction:column}.snapDialog::backdrop{background:#07090bbd}.snapTop{padding:14px 17px;border-bottom:1px solid #3b535b;flex:none}.snapTop h2{font-size:1.4rem}.snapTop p{margin:.25rem 0 .65rem}.snapHeadRow{display:flex;justify-content:space-between;gap:10px;align-items:center}.snapClose{font-size:.92rem;padding:3px 9px}.snapContent{overflow:auto;padding:12px 17px 20px}.snapGroup{margin:0 0 12px}.snapGroupHead{padding:4px 0}.snapGroupHead h3{font-size:1.08rem;color:var(--amber)}.snapGroupHead p{margin:0 0 4px;font-size:.84rem;color:var(--muted)}.snapCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.snapCard{border:1px solid #39515c;border-radius:7px;background:#1a242a;padding:8px 10px;min-width:0}.snapCard.wide{grid-column:1/-1}.snapCard h4,.snapCard h5{margin:0 0 4px}.snapCard h5{font-size:.83rem;color:#d5e4e3}.snapCard p{margin:2px 0}.snapCard dl,.snapDiff{margin:0}.snapField{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,1.6fr);gap:5px;border-bottom:1px solid #ffffff10;padding:3px 0;font-size:.8rem;line-height:1.4}.snapField dt{color:var(--muted)}.snapField dd,.snapDiff dd{margin:0;overflow-wrap:anywhere}.jiraBoard{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 8px}.jiraLane{background:#1b344a;border:1px solid #415f78;border-radius:6px;padding:4px 7px;min-width:75px}.jiraLane span{display:inline-block;background:#243f58;border-radius:4px;font:700 .78rem/1.6 ui-monospace,monospace;padding:1px 3px;margin:2px}.gitLane{border-left:2px solid #d69886;padding:3px 8px;margin:3px 0 7px}.snapDiff>div{background:#202a2f;border:1px solid #35434c;border-radius:7px;margin:0 0 6px;padding:7px 9px;font-size:.89rem}
+@media(max-width:760px){.inlineDelta{grid-column:1}.snapCards{grid-template-columns:1fr}.snapDialog{width:calc(100% - 14px);max-height:94vh}.snapTop,.snapContent{padding-left:10px;padding-right:10px}.snapTop .row{gap:6px}.deltaChip{display:block}.deltaChip>*{margin-right:4px}}@media print{.snapDialog,.snapButton{display:none!important}.deltaChip{background:none}.inlineDelta ins,.inlineDelta del,.quiet{color:black}.snapIntro{background:white;color:black}}
+.execList{margin:0;padding:0;display:grid;gap:4px;list-style:none}.execList li{display:grid;grid-template-columns:2.8rem 1fr;gap:5px;align-items:baseline;font-size:.8rem}.execList strong{justify-self:start;background:#28363a;border-radius:4px;padding:1px 5px;font-weight:650}.execList .passed{color:var(--sea);background:#223936}.execList .needsAttention{color:var(--amber);background:#40362a}.executorLog{border-left:2px solid #7a7b93;padding-left:6px}.containerLane{border:1px dashed #466171;border-radius:5px;padding:5px 7px;margin-bottom:5px}
+@media screen{.wrap{max-width:1510px;padding-inline:clamp(12px,2.8vw,40px)}.timelineLayout{grid-template-columns:minmax(160px,190px) minmax(0,1fr);gap:15px}.railNav{padding:7px}.railNav a{padding:5px 3px;gap:3px}.episodeHead{padding:10px 12px;margin-bottom:7px}.atom{padding:7px 9px;margin-bottom:5px}.atomGrid{grid-template-columns:minmax(0,1fr);gap:2px}.atomGrid>.outcome{grid-column:1;line-height:1.4}.atomGrid>.stepId{font-size:.73rem}.atomGrid>.action{font-size:.88rem;gap:2px 5px}}
+.miniFrame{display:grid;gap:2px;align-content:start;padding:4px 5px 2px;border:1px solid #32434b;border-radius:6px;background:#12191e;min-width:0;font-size:.72rem;line-height:1.4;margin-top:3px}
+.miniBand{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:3px;align-items:start;min-width:0}.miniBandBody{display:grid;gap:2px;min-width:0}
+.miniLabel{color:#acbdc3;font-size:.69rem;white-space:nowrap;padding-top:1px}
+.miniChips,.miniJira,.miniGit,.miniTickets{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 3px;min-width:0}
+.miniChip{display:inline-flex;align-items:baseline;gap:3px;border:1px solid #3a4952;border-radius:3px;padding:0 3px;min-width:0;max-width:100%;background:#1d2930;white-space:nowrap;box-sizing:border-box}
+.miniChip b{color:var(--mini-ink);font-weight:720;flex:none}.miniChip>span{color:#d7e0df;overflow:hidden;text-overflow:ellipsis;max-width:12em}.miniChip>span:empty{display:none}
+.ticketCell,.branchPill{padding:0 3px;display:inline-flex;gap:2px;align-items:baseline;white-space:nowrap;background:#23303a;border:1px solid #435362;border-radius:3px;font-size:.69rem;color:#d3dfe7}
+.ticketCell b{font-family:ui-monospace,monospace;font-weight:700}.ticketCell.empty{color:#9eabb6;background:#171f25;border-color:#303d46}.ticketCell.done{color:#a1edd5;background:#193530}.ticketCell.running,.ticketCell.ready{color:#a9d9ff;background:#1c3345}.ticketCell.review,.ticketCell.waiting{color:#ffdb9c;background:#3b3022}.ticketCell.failed{color:#ffb6ac;background:#442b30}
+.miniFrame .hot{border-color:#ffd397;box-shadow:inset 0 0 0 1px #ffd39744;background-color:#332e24}.miniFrame .hot::before{content:'▴';color:#ffd397;font-size:.67rem;font-weight:900}
+.miniFoot{display:flex;align-items:center;justify-content:space-between;color:#9db0b8;white-space:nowrap;font-size:.68rem;line-height:1.35;padding-left:1px}
+.miniChange{color:var(--amber)}.miniMore{background:none;border:0;color:#b4e9dc;cursor:pointer;font-size:.72rem;text-decoration:underline;text-underline-offset:2px;padding:0 2px}
+.tinyLegend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:.8rem}
+@media screen and (min-width:1100px){.atomGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.68fr);grid-template-rows:auto auto 1fr;column-gap:10px;align-items:start}.atomGrid>.stepId,.atomGrid>.action,.atomGrid>.outcome{grid-column:1}.miniFrame{grid-column:2;grid-row:1/4;margin-top:0}.atomGrid>.action{line-height:1.4}.miniBand{grid-template-columns:3.8rem minmax(0,1fr)}}
+@media screen and (max-width:760px){.timelineLayout{display:block}.miniBand{grid-template-columns:3.6rem minmax(0,1fr)}.miniLabel{font-size:.64rem}.miniFrame{padding-inline:3px}.miniChip>span{max-width:9em}}
+@media print{.miniFrame,.miniChip,.ticketCell,.branchPill{color:#111;background:#fff;border-color:#999}.miniChip b,.miniChip>span,.miniLabel,.miniFoot,.miniChange,.miniFrame .hot::before{color:#111}.miniMore{display:none}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><div class="brand">cafe<span style="color:var(--amber)">.</span> <small class="muted" style="font-size:.66rem;letter-spacing:.08em">故事手册</small></div><nav aria-label="页面导航"><a href="#story">时间线</a><a href="#workflow">流程配置</a><a href="#boundaries">待对齐</a></nav></div>
+<div class="hero"><div><div class="eyebrow">FEW-SHOT 故事 / 01</div><h1>月光票根</h1><p>周五的社区电影节有两个入口、两场放映，入口手机还常断网。杨过想要一套离线也能扫码、恢复网络后不会重复计数的应用。这个故事记录他如何用 Cafe 把它做出来。</p><a class="jump" href="#story">从杨过打开 Codex 开始</a></div><aside class="ticket"><div class="eyebrow">放映工作票</div><strong>月光票根 · NIGHT-017</strong><div class="mono">本地流程 / App 交付模板</div><hr><div class="row"><span>12 个故事段落</span><span id="stepCount"></span><span>9 张任务票</span></div></aside></div></div></header>
+<main class="wrap">
+<section class="section" id="story"><div class="sectionhead"><div><div class="eyebrow">01 / 完整交互时间线</div><h2>从一个快照到下一个</h2></div><p class="muted storyIntro">从上到下读。每一步是一次有方向的交互；状态格直接显示每一步动作后的快照，金框和 ▴ 标出变化。点「详情」仍可对照动作前后。</p></div>
+<div class="legend" aria-label="角色筛选" id="legend"></div><p id="legendHelp" class="legendHelp muted" aria-live="polite"></p>
+<div class="snapIntro" id="snapExamples"><strong>快照读法</strong>　先扫 Jira、Git，再扫执行者与容器。相邻步骤里的格子可直接比较；没创建的票显示「·」。<div class="tinyLegend"><span>Jira：阻＝Blocked</span><span>就＝Ready</span><span>跑＝Running</span><span>审＝Review</span><span>决＝待裁决</span><span>拒＝Gate failed</span><span>完＝Done</span><span>Git：候＝待处理候选；护＝保护分支验收记录</span></div><div class="row"><button class="snapButton" data-snap="S05.02">Jira：提交 Review</button><button class="snapButton" data-snap="S07.07">Git：门禁拒绝</button><button class="snapButton" data-snap="S09.07">Cafe：切换 v2</button></div></div><label class="chapterJump">跳到某一段 <select id="chapterSelect"></select></label>
+<div class="timelineLayout"><nav class="railNav" aria-label="段落导航" id="railNav"></nav><div class="timeline" id="timeline"></div></div></section>
+<section class="section" id="workflow"><div class="sectionhead"><div><div class="eyebrow">02 / 项目配置</div><h2>任务依赖与配置变更</h2></div><div class="row" id="versions"><button class="toggle" data-version="1" aria-pressed="true">v1 初始配置</button><button class="toggle" data-version="2" aria-pressed="false">v2 影响范围</button></div></div>
+<div class="config"><div class="configTop muted" id="graphhelp"></div><div class="graphbox" tabindex="0" aria-label="任务依赖图，小屏可横向滚动"><div class="graph" id="graph"></div></div><div class="taskDetail" id="taskDetail" aria-live="polite"></div></div><div class="print-only" id="printTasks"></div>
+</section>
+<section class="section" id="boundaries"><div class="sectionhead"><div><div class="eyebrow">03 / 后续对齐</div><h2>拿这版故事对齐什么</h2></div><p class="muted">这是拟议行为的示例，不是已实现或已部署的 Cafe。</p></div>
+<details class="notes"><summary>快照如何对账</summary><p>每个 S 记录事件，事件依序对上一帧应用变更，得出下一帧。没有新状态证据的读取、核验无需捏造变化。重复调度只在 S04 展开；后续启动时的 Jira Running 是按同一规则投影的状态，并不代表 Codex 直接写 Jira。示例只展示故事中已建模字段，不采集日志或外部数据。</p></details><details class="notes" open><summary>最重要的产品口径：凭证据推进，不凭 Agent 保证</summary><p>Skill 给做法，任务配置给输入、输出和验收，Jira 管状态，Git 门禁管合并。工作 Agent 自报 <code>Review</code> 并附候选提交；只有该提交通过独立门禁并进入保护分支时，编排器才可以写 <code>Done</code>、放行下游。</p><p><code>run + task + config revision + attempt</code> 标识一次执行。编排器用持久队列、唯一认领与写入时版本校验防止 Webhook 重复、丢失或旧任务回写；任务会话不持有配置审批、保护分支或发布权限。</p></details>
+<details class="notes" open><summary>全本地意味着什么</summary><p>故事采用“编排、台账、Git、测试与工作目录在本机”的口径。Codex 客户端和任务进程在本机，不代表模型推理也离线。若“全本地”包含推理和数据不出机，必须换用经验证的离线推理执行器；远端交付也是用户明确批准的例外。使用云模型时，要先明确哪些任务输入允许发送给推理服务。</p><p>故事采用已有授权的 Jira Data Center。本机缺少 Jira 时，Cafe 只有在供包、许可和前置环境均可用时才安装；否则报阻塞，不能静默改用 Jira Cloud。Jira Data Center 有退役时间，建议 Cafe 把状态迁移／读回／Webhook 做成台账适配层。参见 <a href="https://www.atlassian.com/software/jira/guides/more/jira-hosting">Atlassian 的 Jira 托管说明</a>及<a href="https://developer.atlassian.com/server/jira/platform/webhooks/">自托管 Jira Webhook 文档</a>。</p></details>
+<details class="notes"><summary>T07 的配置改了什么？打开看 v1 → v2</summary><p>这是拟议配置的最小切片。两个版本的依赖相同，但输出契约和独立验收不同。生产实现可以把规则编译成 Jira 迁移条件与 Git 检查规则。</p><pre><code>task: T07
+needs: [T03#roster-csv, T04#roster_id]
+skill: roster-export
+output: [src/export, fixtures/roster.csv]
+v1:
+  gates: [csv_parseable, row_count_matches]
+v2:
+  gates: [csv_parseable, row_count_matches, exact_header, phone_canary_absent]
+  exact_header: [session_id, roster_id, checkin_at]
+  fixtures: synthetic_only
+  # phone_canary_absent: 入参故意带手机号，导出结果中不能出现</code></pre><p><strong>可复跑的反例：</strong>输入一条带合成手机号的签到记录。即使输出行数正确，只要多一列 <code>phone</code>，或者手机号被偷偷塞进允许列，门禁都应拒绝。<code>roster_id</code> 是随机票根号，不是手机号的哈希。</p></details>
+<details class="notes"><summary>下次怎么引用：用原子步骤 S01.01 与任务 T01–T09</summary><p>例如：“<code>S08.05</code> 的暂停请求到底覆盖哪些票？”或“<code>S10.08</code> 隔离迟到回报时，应该保留哪些证据？”旧版 S01–S12 保留为段落锚点；新版带小数点的编号才指一个具体动作。</p></details>
+</section>
+<footer>CAFE / 故事基线 v0.4 · 单文件 HTML · 可离线阅读</footer></main><dialog class="snapDialog" id="snapshotDialog" aria-labelledby="snapTitle">
+<div class="snapTop"><div class="snapHeadRow"><h2 id="snapTitle">系统快照</h2><button id="snapClose" class="navbtn snapClose" autofocus>关闭</button></div><p id="snapBasis" class="muted" aria-live="polite"></p><div class="row" id="snapModes" aria-label="快照视角"><button class="toggle" data-snapmode="before">动作前</button><button class="toggle" data-snapmode="after">动作后</button><button class="toggle" data-snapmode="diff">仅看差异</button></div></div>
+<div id="snapContent" tabindex="0" class="snapContent"></div></dialog>
+<script>
+const actors={
+ y:['杨过','#ffbd77','提出需求、裁决业务取舍、授权交付'],
+ c:['Codex','#c6bcff','启动监督会话与全新的任务会话'],
+ s:['Supervisor','#f4a9d3','看 Jira、询问杨过、提交配置变更；不做任务'],
+ r:['Cafe 入口','#ffe697','README 与本机引导入口'],
+ o:['Cafe 编排器','#8ee5fd','校验任务状态、依赖、版本和凭据；发放执行名额'],
+ j:['本地 Jira','#92bfff','任务台账、人工决策记录、状态变更 Webhook'],
+ w:['任务 Agent','#c7ea8d','拿到单任务输入，自报结果和证据，不能自行验收'],
+ g:['本地 Git','#ffad9e','保存配置、工作分支、经门禁合并的产物'],
+ q:['Git 门禁','#79e9c7','独立验收，拒绝不合规产物'],
+ d:['远端交付库','#d9ceba','接收被授权的发布包，不接收过程分支']
+};
+const tasks=[
+['T01','需求定稿',[],'杨过的 brief','scope.md、AC-01~04','边界、验收标准与未决项检查','spec-intake','reuse',4],
+['T02','操作流',['T01'],'scope.md','双入口签到线框、断网状态表','线框覆盖排队／待同步／已同步状态','ux-flow','reuse',4],
+['T03','API 契约',['T01'],'scope.md','openapi.yaml、CSV 导出契约','OpenAPI lint；导出 schema 对照有效策略','api-contract','rerun',4],
+['T04','数据库',['T01'],'scope.md','迁移脚本、签到唯一键、roster_id','应用与回滚测试；同场次同票唯一','db-migration','reuse',4],
+['T05','前端签到',['T02','T03'],'线框、OpenAPI 签到切片','扫码界面、离线队列','断网入队，重连后按事件 ID 重放','offline-ui','reuse',5],
+['T06','后端签到',['T03','T04'],'OpenAPI 签到切片、数据库迁移','签到服务、并发单测','两入口扫同一票只记一次；重放幂等','checkin-service','reuse',6],
+['T07','导出名单',['T03','T04'],'CSV 契约、roster_id、导出策略','导出模块、CSV 样例','v2 执行列白名单和手机号负向测试','roster-export','rerun',8],
+['T08','全链路验收',['T05','T06','T07'],'已合并模块、合成票据、验收标准','测试报告和可复跑场景','双入口离线冲突、双场次分开统计、隐私','e2e-rehearsal','rerun',10],
+['T09','制作交付包',['T08'],'通过的集成提交、验收报告','源码、迁移、部署说明、验收摘要、清单','锁定提交和校验值，不打包个人数据或过程记录','release-bundle','rerun',11]
+];
+const chapters=['开场','排期与执行','让门禁说不','变更与重跑','封场交付'];
+// Each scene: chapter, clock, title, role-marked narrative, directed edges, state, evidence, rule
+const scenes=[
+[0,'09:00','杨过把 Cafe 入口交给 Supervisor','{y} 打开 {c}，创建一条新的 {s} 会话，把 {r}（本地仓库里的 README 路径）发给 {s}。他没有让这个会话直接写 App。',[['y','c','打开工作区'],['c','s','创建主会话'],['y','s','发送 Cafe 入口路径'],['s','r','读 README 与预检说明']],'尚无项目实例；无任务入队','入口：cafe/README.md','Supervisor 是杨过的项目代理。实际产物由一次性任务 Agent 完成。'],
+[0,'09:06','装配一次，项目各自隔离','{s} 按 {r} 做预检，先发现并复用有授权的 {j} 实例；未找到本地 Git 服务，于是由 {o} 按清单创建 {g} 和 {q}，注册本机 Webhook 并做回环检查。',[['s','o','执行预检及幂等 bootstrap'],['o','j','探活、核验许可并绑定 Webhook'],['o','g','缺失则创建；存在则校验后复用'],['o','q','注册独立验收运行器']],'共享基础设施就绪；尚未启动项目','preflight: jira=reused · git=created · webhook=ok','共享的是服务，不共享项目凭据、工作目录、仓库或数据。已有服务不兼容或无许可就停下来报告。'],
+[1,'09:15','创建“月光票根”项目实例','社区周五有两场露天电影，两个入口常断网。{y} 要一台手机离线也能扫票、恢复连接后不重复计数，并能按场次导出名单。{s} 将需求、模板和交付目标交给 {o}。{o} 固化配置 v1，在 {j} 建九张依赖票，在 {g} 建独立仓库。',[['y','s','给出 brief 与远端目标；此时不授权推送'],['s','o','启动 app-delivery 模板 / run NIGHT-017'],['o','g','锁定配置 v1 与初始输入'],['o','j','创建 T01–T09、依赖与状态']],'NIGHT-017 / v1；T01 Ready、其余 Blocked','run/NIGHT-017 · workflow@v1 · Jira 项目 NIGHT','Project 是可复用流程定义；run 才是有自己的 Jira scope、Git repo、工作树与凭据的实例。'],
+[1,'09:16','第一条 Hook 唤醒一张白纸','{j} 发出 T01 进入 Ready 的状态事件。{o} 回读票与上游状态，原子认领 T01/a1，再请 {c} 启动空白的 {w}。它只收到 brief、任务 spec、应产出的文件及验收命令。',[['j','o','issue_updated → Ready'],['o','j','回读状态并认领，置 Running'],['o','c','发放唯一执行名额 NIGHT-017/T01/a1'],['c','w','新会话；只挂载任务包和隔离工作树']],'T01 Ready → Running；重复 Webhook 不再启动一个会话','task-packet.json · run/task/version/attempt · lease','Webhook 是唤醒信号，不是放行证明。重启时按 Jira/门禁记录对账；只在租约到期后申请新 attempt。'],
+[1,'09:35','需求被验收后，三路并行','{w} 把需求稿提交给 {g}，并向 {j} 自报 Review、候选 SHA 与验收证据。{q} 校验并验收合并；{o} 核对同一提交的合并证明后，才在 {j} 将 T01 置 Done，让 T02／T03／T04 并行接单。',[['w','g','提交 scope.md 与验收标准到任务分支'],['w','j','自报 Review，附候选 SHA'],['g','q','对候选 SHA 触发校验'],['q','o','返回经保护分支合并的证据'],['o','j','T01 Done；三张设计票 Ready']],'Review ≠ Done；T02/T03/T04 同时就绪','scope.md · AC-01~04 · merge receipt','Agent 能回报，不拥有 Done 权限。下游取锁定后的上游产物，不取聊天记录。'],
+[1,'10:40','实现分支在契约后展开','{o} 等 {q} 确认线框、OpenAPI、迁移合并，再分别释放 T05 前端、T06 后端、T07 导出。{w} 各自新开会话；前后端只读取签到契约切片，导出 Agent 读取单独的 CSV 契约。',[['q','o','传回三份已合并产物的校验值'],['o','j','按依赖放行 T05／T06／T07'],['j','o','各 Ready 事件再次唤醒调度'],['o','c','派发三份任务包及独立租约'],['c','w','启动三份隔离会话并发处理']],'T01–T04 Done；T05/T06/T07 Running；T08 仍 Blocked','openapi.yaml#checkin · roster-csv.schema · db/migrations','依赖是产物级的：同一份契约变了，不代表所有读它的任务都必须重跑。'],
+[2,'11:08','Agent 说好了，门禁说还没有','T06 的 {w} 提交代码并自报 Review。但 {q} 用两个入口的并发样例复现重复计数，拒绝合并，并由 {o} 在 {j} 记录失败。新会话 T06/a2 只带原始任务包与失败证据，用事务和唯一约束修正；同一门禁复验通过。',[['w','j','T06/a1 自报 Review，提交候选 SHA'],['g','q','针对候选 SHA 执行并发用例'],['q','o','拒绝：双入口扫同票，产生两条记录'],['o','j','记 Gate failed；证据齐全后重置 Ready'],['o','c','派发 a2，带失败样例'],['c','w','启动新的 T06/a2 会话'],['q','o','确认 a2 复验通过且已合并'],['o','j','T06 Done；没有重跑其他实现']],'T06/a1 拒绝 → T06/a2 通过；T08 未提前启动','concurrent-two-gates.xml · a1 failed · a2 passed','任务修复与流程变更是两件事：这里不改配置，只重做失败任务。'],
+[3,'11:47','预演发现：Skill 写了，手机号还是出来了','T07 提交候选时，{w} 随包做了一次本地拿样预演，还没进入正式集成。{g} 导出分支的样例意外带了手机号字段。v1 的 {q} 只验 CSV 能解析和行数；Skill 里“尽量少导出个人信息”没有变成可判定的列契约。{w} 在门禁给出合并许可前把合成样例和影响写到 {j}，{s} 从板上看到待决。',[['w','g','读取隔离的导出预演产物'],['w','j','报告缺口：样例里有 phone；用的是假数据'],['j','s','待决票：名单究竟允许哪些列'],['s','o','请求暂停集成候选与交付']],'T07 候选未合并；集成与交付冻结；不暂停无关任务','DEC-01 · roster-preview.csv（合成样例）','决定未明确时停在等待人判断；不让 Agent 猜业务政策，也不把样例发往远端。'],
+[3,'12:03','杨过决策，Cafe 热加载 v2','{s} 给 {y} 两个方案：不交付名单，或者只导出场次、随机票根号和签到时间。{y} 选第二个。{s} 将决策写回 {j}，把补丁提到 {g}。配置经 {q} 校验后，{o} 为这个实例切换到 v2。',[['s','y','说明风险和两个可选方案'],['y','s','批准最小名单：session_id、roster_id、checkin_at'],['s','j','记录 DEC-01 与裁决'],['s','g','提交流程补丁：改输出契约及验收门禁'],['q','o','验证配置、规则及 fixture；准许激活'],['o','j','切换配置引用，记录受影响任务与保留证据']],'配置 v1 → v2；冻结点仍有效直到新任务可安全放行','DEC-01 · workflow@v2 · roster-columns allowlist','在同一实例内先冻结调度，再原子切换版本。旧执行可以结束但不得合并、覆盖状态或解锁下游。'],
+[3,'12:10','只重做受影响的产物','{o} 依据产物依赖重开 T03 的 CSV 切片与 T07，重排 T08、T09。T03 的签到切片哈希不变；T01、T02、T04、T05、T06 已通过的证据继续有效。{j} 的 Ready 事件再次启动新 {w}，旧 T07/a1 的迟到回报只进审计。',[['o','j','重开 T03 的 CSV 切片与 T07；重排 T08/T09'],['j','o','v2 Ready 事件经过去重后投递'],['o','c','按依赖派发；T07 等 T03 新切片'],['c','w','分配空白任务会话'],['w','o','旧 attempt 迟到回报：隔离，不改 v2 状态'],['q','o','仅接收 v2 当前租约对应的候选']],'改动 T03/T07；重排 T08/T09；5 张有效票复用','impact-set.json · checkin hash unchanged · stale receipt','变更先传播给读取被改产物的节点。已经启动的旧结果无权闯入新版本；未启动的任务只换输入，不算重跑。'],
+[4,'13:05','双入口离线预演通过','{w} 在两台模拟手机各录一次同一票，断网时都显示“待同步”；恢复网络后只计一条。第二场的票计入第二场。{q} 同时验证导出只有三个字段且不会写手机号；{o} 把通过的测试证据写回 {j}，放行 T09。',[['w','g','提交全链路报告与可以复跑的合成 fixture'],['g','q','在同一集成 SHA 验离线、去重、隐私'],['q','o','返回全绿证明与集成 SHA'],['o','j','T08 Done；T09 Ready']],'T08 Done；T09 待制作不可变交付包','e2e.xml · roster-privacy.xml · integration SHA','只有本轮有效配置、输入哈希与候选提交对应的证据才算数。'],
+[4,'13:30','交付的是成果，不是过程仓库','T09 的 {w} 生成源码、迁移、部署说明、验收摘要和清单。{s} 只向 {y} 读出 {j} 的验收与发布请求。{y} 指定并授权目标后，{o} 用单独的发布凭据推送 {d} 并读回引用核对，随后关闭实例。周五志愿者用验收版完成两场签到。',[['w','g','产出发布包和校验清单；经门禁才封包'],['j','s','展示验收通过及等待发布'],['s','y','确认目标、内容与发布名'],['y','s','授权向指定远端推送 night-017-v1.0'],['s','o','登记用户授权；不接触发布凭据'],['o','d','只发布经验证的交付树；读回 tag/commit'],['o','j','记录远端回执并关闭实例']],'9/9 已验收 → 远端回执匹配 → NIGHT-017 Closed','festival/moon-ticket · night-017-v1.0 · release receipt','发布失败时保持 Ready to deliver，可重试，不假报完成。过程票、临时分支、工作日志和项目凭据都不出本地。']
+];
+Object.assign(actors,{l:['Cafe 状态库','#c5d5a0','持久记录租约、活动版本、冻结范围和审计'],x:['本机环境','#cfc3ad','承载共享服务与隔离工作目录'],b:['月光票根 App','#f0b3a1','被验收的产品、模拟实例与最终交付版本']});
+const atoms=[[["y", "打开", "c", "本地工作区", "杨过进入 Codex，尚未载入 Cafe。", "S01.01"], ["c", "创建", "s", "独立的主会话", "会话角色是项目经理，不领取开发任务。", "S01.02"], ["y", "交给", "s", "{r} 的本地路径：cafe/README.md", "Supervisor 拿到入口，尚未装配环境。", "S01.03"], ["s", "读取", "r", "README 的本机装配清单", "知道需要检查 Jira、Git、门禁和任务执行器。", "S01.04"]], [["s", "请求预检", "o", "本地装配清单", "尚无项目实例；开始检查共享服务。", "S02.01"], ["o", "探测", "j", "版本、许可、读写能力", "发现已有且兼容的 Jira Data Center。", "S02.02"], ["o", "登记复用", "l", "已有 Jira 的地址与许可检查结果", "不另建一个 Jira；无许可且不可装配时应停在此处。", "S02.03"], ["o", "检查", "x", "本机 Git 服务与共享目录", "Git 服务缺失。", "S02.04"], ["o", "启动", "x", "本机 Git 服务", "本地 Git 端点可用。", "S02.05"], ["o", "注册", "q", "独立验收执行器", "任务 Agent 不持有门禁凭据。", "S02.06"], ["o", "配置", "j", "本机状态变更 Webhook", "Jira 知道把事件投给谁。", "S02.07"], ["j", "发送", "o", "测试 Webhook", "回环链路验证成功。", "S02.08"]], [["y", "提交", "s", "两场电影、两个入口、断网扫码、按场次导出；指定交付仓库", "明确产品目标；此时未授权推送。", "S03.01"], ["s", "选择", "o", "app-delivery 项目模板及本次 brief", "模板被用于准备一个新实例，不修改模板本身。", "S03.02"], ["o", "登记", "l", "NIGHT-017、配置 v1 和实例权限", "版本与项目标识固定。", "S03.03"], ["o", "创建", "g", "NIGHT-017 独立过程仓库", "其他实例无法写入该仓库。", "S03.04"], ["o", "保存", "g", "配置 v1 与初始 brief", "任务能引用同一份版本化输入。", "S03.05"], ["o", "建票", "j", "T01–T09 与依赖关系", "九张票初始化为 Blocked。", "S03.06"], ["o", "解锁", "j", "T01 无上游依赖", "只有 T01 进入 Ready。", "S03.07"]], [["j", "推送", "o", "T01 的 Ready 事件", "编排器收到第一次唤醒。", "S04.01"], ["o", "回读", "j", "T01 当前状态与依赖", "确认仍 Ready，且不依赖其他票。", "S04.02"], ["o", "认领", "l", "NIGHT-017 / T01 / v1 / a1", "只生成一份有效执行租约。", "S04.03"], ["o", "更新", "j", "T01 的执行租约编号", "T01 进入 Running。", "S04.04"], ["o", "分配", "g", "T01/a1 的隔离工作树", "允许写候选，不允许写受保护分支。", "S04.05"], ["o", "派发", "c", "T01/a1 任务包：brief、预期输出、验收命令", "本次执行不继承 Supervisor 聊天或凭据。", "S04.06"], ["c", "启动", "w", "只带 T01/a1 任务包的空白会话", "Agent 开始需求定稿。", "S04.07"], ["j", "重送", "o", "同一个 T01 Ready 事件", "编排器再次收到通知。", "S04.08"], ["o", "核验", "l", "T01/a1 的唯一租约", "租约已存在，不启动第二个 Agent。", "S04.09"]], [["w", "提交", "g", "T01/a1 的 scope.md 与 AC-01~04", "形成可检查的候选 SHA。", "S05.01"], ["w", "上报", "j", "T01 的 Review、候选 SHA 与证据", "票进入 Review，不等于 Done。", "S05.02"], ["g", "触发", "q", "T01 的候选 SHA", "门禁检查目标、边界与验收项。", "S05.03"], ["q", "准入", "g", "T01 检查通过的同一 SHA", "需求产物进入保护分支。", "S05.04"], ["q", "回传", "o", "T01 合并证明", "编排器拥有更新 Jira 的独立依据。", "S05.05"], ["o", "确认完成", "j", "T01 的合并证明", "T01 进入 Done。", "S05.06"], ["o", "解锁", "j", "T02 操作流；上游 T01 已验收", "T02 变为 Ready。", "S05.07"], ["o", "解锁", "j", "T03 API 契约；上游 T01 已验收", "T03 变为 Ready。", "S05.08"], ["o", "解锁", "j", "T04 数据库；上游 T01 已验收", "T04 变为 Ready。", "S05.09"]], [["j", "发出", "o", "T02 Ready 事件", "T02 调度被唤醒。每次独立校验和认领规则同 S04。", "S06.01"], ["o", "派发", "c", "T02/a1：需求稿与操作流任务包", "只挂载 T02 工作树。", "S06.02"], ["c", "启动", "w", "T02/a1 空白会话", "Agent 处理扫码与断网状态。", "S06.03"], ["j", "发出", "o", "T03 Ready 事件", "T03 不必等 T02。", "S06.04"], ["o", "派发", "c", "T03/a1：需求稿与 API 契约任务包", "只挂载 T03 工作树。", "S06.05"], ["c", "启动", "w", "T03/a1 空白会话", "Agent 设计独立的签到与导出切片。", "S06.06"], ["j", "发出", "o", "T04 Ready 事件", "T04 独立调度。", "S06.07"], ["o", "派发", "c", "T04/a1：需求稿与数据迁移任务包", "只挂载 T04 工作树。", "S06.08"], ["c", "启动", "w", "T04/a1 空白会话", "Agent 设计票据唯一键与随机 roster_id。", "S06.09"], ["w", "提交", "g", "T02 线框与断网状态表", "前端候选输入形成。", "S06.10"], ["w", "提交", "g", "T03 的 OpenAPI 签到切片与 CSV 契约", "前端、后端和导出有不同的契约输入。", "S06.11"], ["w", "提交", "g", "T04 的迁移脚本", "数据库候选产物形成。", "S06.12"], ["q", "验收入库", "g", "T02 线框候选的断网覆盖检查", "T02 的 SHA 已合并。", "S06.13"], ["o", "确认完成", "j", "T02 的合并证明", "操作流可作为已验收输入。", "S06.14"], ["q", "验收入库", "g", "T03 OpenAPI 与 CSV 契约候选检查", "T03 的 SHA 已合并。", "S06.15"], ["o", "确认完成", "j", "T03 的合并证明", "两个独立契约切片可作为已验收输入。", "S06.16"], ["q", "验收入库", "g", "T04 迁移候选的应用与回滚检查", "T04 的 SHA 已合并。", "S06.17"], ["o", "确认完成", "j", "T04 的合并证明", "数据库设计可作为已验收输入。", "S06.18"], ["o", "解锁", "j", "T05 前端：T02 操作流 + T03 签到切片", "前端进入 Ready。", "S06.19"], ["o", "解锁", "j", "T06 后端：T03 签到切片 + T04 迁移", "后端进入 Ready。", "S06.20"], ["o", "解锁", "j", "T07 导出：T03 CSV 契约 + T04 roster_id", "导出进入 Ready。", "S06.21"], ["j", "发出", "o", "T05 Ready 事件", "前端可独立认领。", "S06.22"], ["o", "派发", "c", "T05/a1：线框与签到契约", "前端不会把 CSV 契约误当输入。", "S06.23"], ["c", "启动", "w", "T05/a1 空白会话", "前端开发开始。", "S06.24"], ["j", "发出", "o", "T06 Ready 事件", "后端可独立认领。", "S06.25"], ["o", "派发", "c", "T06/a1：签到契约与数据库迁移", "后端获得锁定的输入。", "S06.26"], ["c", "启动", "w", "T06/a1 空白会话", "后端开发开始。", "S06.27"], ["j", "发出", "o", "T07 Ready 事件", "导出可独立认领。", "S06.28"], ["o", "派发", "c", "T07/a1：CSV 契约与 roster_id", "导出和核心签到独立。", "S06.29"], ["c", "启动", "w", "T07/a1 空白会话", "导出开发开始。", "S06.30"]], [["w", "提交", "g", "T05 前端候选：扫码界面与离线队列", "待验收，不能提前放行集成。", "S07.01"], ["q", "验收入库", "g", "T05 同一候选 SHA 的断网入队与重放检查", "T05 合并证明生成。", "S07.02"], ["o", "确认完成", "j", "T05 的合并证明", "T05 Done；T08 仍 Blocked。", "S07.03"], ["w", "提交", "g", "T06/a1 签到服务候选", "后端实现待验收。", "S07.04"], ["w", "上报", "j", "T06/a1：实现已就绪，申请 Review", "Agent 的自报没有变成 Done。", "S07.05"], ["g", "请求验收", "q", "T06/a1 候选 SHA", "独立门禁执行双入口并发用例。", "S07.06"], ["q", "拒绝", "g", "同一场次同一票并发扫码被计数两次", "a1 不得进入保护分支。", "S07.07"], ["q", "回传", "o", "concurrent-two-gates.xml 与失败 SHA", "编排器有可复跑的失败证据。", "S07.08"], ["o", "记录失败", "j", "T06/a1 的门禁证明", "T06 Gate failed；T08 继续等待。", "S07.09"], ["o", "重置", "j", "T06 的本次重试申请；配置仍是 v1", "T06 回到 Ready。", "S07.10"], ["j", "发出", "o", "T06 新的 Ready 事件", "进入下一次合法认领。", "S07.11"], ["o", "派发", "c", "T06/a2：旧任务包 + 并发失败样例", "不把失败会话的聊天继承给新 Agent。", "S07.12"], ["c", "启动", "w", "T06/a2 空白会话", "新 Agent 修正事务和唯一约束。", "S07.13"], ["w", "提交", "g", "T06/a2 新候选 SHA", "旧 a1 候选不参与复验。", "S07.14"], ["q", "验收入库", "g", "T06/a2 的并发复验通过", "只有新 SHA 被合并。", "S07.15"], ["q", "回传", "o", "T06/a2 的合并证明", "编排器确认通过的是当前 attempt。", "S07.16"], ["o", "确认完成", "j", "T06/a2 的证明", "T06 Done；T08 仍等 T07。", "S07.17"]], [["w", "提交", "g", "T07/a1 的导出候选及合成 CSV", "过程分支中出现 phone 列，尚未合并。", "S08.01"], ["w", "检查", "b", "导出样例的 CSV 表头", "发现 Skill 提醒过少导出个人信息，但 v1 没有可执行列白名单。", "S08.02"], ["w", "标记待决", "j", "DEC-01：只用合成数据复现的 phone 样例", "候选主动挡在预演阶段，不进入合并。", "S08.03"], ["s", "查看", "j", "DEC-01 及其影响范围", "Supervisor 看到一个需裁决的产品问题。", "S08.04"], ["s", "请求暂停", "o", "只冻结 T07 → T08 → T09", "不撤销已验收的核心签到任务。", "S08.05"], ["o", "登记冻结", "l", "T07/T08/T09 的合并与放行锁", "旧候选不能趁变更窗口越过门禁。", "S08.06"]], [["s", "提出选择", "y", "不出名单，或只出场次、随机票根号、签到时间", "杨过能在明确的业务选项中裁决。", "S09.01"], ["y", "批准", "s", "只允许 session_id、roster_id、checkin_at", "“尽量少导出”变成明确规则。", "S09.02"], ["s", "记下决策", "j", "DEC-01 的裁决与允许字段", "审计可追到杨过的决定。", "S09.03"], ["s", "提交", "g", "v2 配置候选：CSV 切片与新增独立门禁", "Supervisor 只提交流程补丁，不写 App。", "S09.04"], ["g", "请求验收", "q", "配置补丁、示例和负向测试", "先验证可执行规则，再允许激活。", "S09.05"], ["q", "回传", "o", "配置校验通过证明", "v2 有资格切换，但尚未生效。", "S09.06"], ["o", "切换", "l", "NIGHT-017 的活动版本由 v1 改为 v2", "旧执行失去写入和解锁资格。", "S09.07"], ["o", "登记变更", "j", "v2 配置引用及其裁决链接", "Jira 清楚显示当前版本。", "S09.08"]], [["o", "读取", "g", "T03 的签到切片哈希与 CSV 切片差异", "签到切片未变；只有 CSV 契约要重开。", "S10.01"], ["o", "保留", "l", "T01、T02、T04、T05、T06 的有效证明", "五张已验收票不重做。", "S10.02"], ["o", "重开", "j", "T03 的 CSV 契约切片", "T03 签到切片仍可复用；CSV 部分重新验收。", "S10.03"], ["o", "替换输入", "j", "T07 后续必须读取 T03 的 v2 CSV 切片", "T07 等待新契约，旧 a1 不算通过。", "S10.04"], ["o", "重排", "j", "T08 使用 v2 导出构建与 v2 测试", "T08 尚未执行，不叫重跑。", "S10.05"], ["o", "重排", "j", "T09 等新的 T08 证据", "旧配置不能生成发布包。", "S10.06"], ["w", "补报", "o", "迟到的 T07/v1/a1 完成回报", "编排器发现票、版本与当前租约不符。", "S10.07"], ["o", "隔离", "l", "旧回报与旧候选 SHA", "只进审计，不覆写 Jira，不合并。", "S10.08"], ["j", "发出", "o", "T03/v2 的 Ready 事件", "重新进入校验与认领。", "S10.09"], ["o", "派发", "c", "T03/v2：只修改 CSV 契约", "任务包锁定原签到切片。", "S10.10"], ["c", "启动", "w", "T03/v2 空白会话", "开始修改允许的三列。", "S10.11"], ["w", "提交", "g", "新 CSV 契约与未改动的签到切片引用", "产生新的 CSV 切片哈希。", "S10.12"], ["q", "验收入库", "g", "T03/v2 候选；签到哈希不变、CSV 只含允许字段", "新契约可供 T07 使用。", "S10.13"], ["o", "确认完成", "j", "T03 的新 CSV 合并证明", "新的 CSV 依赖满足。", "S10.14"], ["o", "解锁", "j", "T07 引用已验收的 v2 CSV 契约", "T07 进入 Ready。", "S10.15"], ["j", "发出", "o", "T07/v2 的 Ready 事件", "编排器领取新版本的执行名额。", "S10.16"], ["o", "派发", "c", "T07/v2：列契约、合成样例、负向测试", "Agent 拿到可判定的输出要求。", "S10.17"], ["c", "启动", "w", "T07/v2 空白会话", "新会话实现最小名单。", "S10.18"], ["w", "提交", "g", "T07/v2 的导出代码与 CSV 样例", "只提交到任务分支。", "S10.19"], ["w", "上报", "j", "T07/v2 的 Review 和候选 SHA", "等待独立验收。", "S10.20"], ["q", "验收入库", "g", "T07/v2 的白名单与合成手机号用例", "多列或把手机号塞进允许列均不能通过。", "S10.21"], ["o", "确认完成", "j", "T07 的 v2 合并证明", "T07 Done；三个集成输入齐备。", "S10.22"]], [["o", "解锁", "j", "T08 的 v2 集成输入与有效证明", "可以开始正式全链路验收。", "S11.01"], ["j", "发出", "o", "T08 Ready 事件", "编排器可领取 T08。", "S11.02"], ["o", "派发", "c", "T08：集成提交、两场合成票据、验收标准", "集成验证使用锁定的提交。", "S11.03"], ["c", "启动", "w", "T08 空白会话", "启动两台模拟手机的离线场景。", "S11.04"], ["w", "录入", "b", "北入口离线扫第一场的票 A", "北入口显示待同步。", "S11.05"], ["w", "录入", "b", "南入口离线再扫同一张票 A", "南入口也显示待同步；本地尚不声称全局唯一。", "S11.06"], ["w", "恢复连接", "b", "两入口恢复同步", "服务端只记录一条票 A。", "S11.07"], ["w", "录入", "b", "第二场的票 B", "第二场名单单独记一条。", "S11.08"], ["w", "提交", "g", "离线、去重、场次隔离与导出的可复跑报告", "报告绑定集成提交。", "S11.09"], ["q", "复验", "b", "同一提交的集成场景与 CSV 隐私用例", "独立门禁验证去重且没有手机号。", "S11.10"], ["q", "回传", "o", "e2e.xml、roster-privacy.xml 与验收 SHA", "全部用例通过。", "S11.11"], ["o", "确认完成", "j", "T08 的有效通过证据", "T08 Done。", "S11.12"], ["o", "解锁", "j", "T09 的集成 SHA 及验收报告", "T09 Ready。", "S11.13"]], [["j", "发出", "o", "T09 Ready 事件", "发布准备被唤醒，不等于获得发布权。", "S12.01"], ["o", "派发", "c", "T09：批准的集成 SHA 与包内容约定", "任务 Agent 只制作交付包。", "S12.02"], ["c", "启动", "w", "T09 空白会话", "工作树只读已验收源码，另有打包输出目录。", "S12.03"], ["w", "提交", "g", "源码、迁移、部署说明、验收摘要、校验清单", "产生候选交付树，不含个人或过程数据。", "S12.04"], ["q", "验收入库", "g", "交付清单、允许文件及提交校验值", "发布内容固定。", "S12.05"], ["q", "回传", "o", "T09 的不可变交付清单与通过证明", "拥有发布候选，没有发布授权。", "S12.06"], ["o", "登记待交付", "j", "T09 已验收，项目 Ready to deliver", "远端未改变，实例尚未关闭。", "S12.07"], ["s", "查看", "j", "T09 通过证明与等待发布状态", "Supervisor 准备向用户确认。", "S12.08"], ["s", "请求确认", "y", "远端 festival/moon-ticket、交付树与标签 night-017-v1.0", "杨过能审核目的地和发布内容。", "S12.09"], ["y", "授权", "s", "仅推送本轮已验收的交付树到指定目标", "不授权推送中间分支和过程数据。", "S12.10"], ["s", "登记授权", "o", "明确目标、标签、交付 SHA", "Supervisor 不接触发布凭据。", "S12.11"], ["o", "发布", "d", "不可变交付树与指定标签", "只发布用户授权的成果。", "S12.12"], ["o", "读回", "d", "远端标签与提交引用", "和本地批准的交付 SHA 匹配。", "S12.13"], ["o", "关闭", "j", "可验证的远端回执", "项目 Closed；若无匹配的回执则保持 Ready to deliver。", "S12.14"], ["y", "验收", "b", "周五两场放映的签到版", "两个入口顺利签到，交付成果真正被用上。", "S12.15"]]];
+// Scenario state, not actual system telemetry. Each frame is replayed from the prior frame.
+const types=[
+ ['执行者','读、决定、提交或验收。看决定、执行进度和证据。',['y','s','o','w','q']],
+ ['执行容器','承载会话、运行环境和任务输入。看启动、派发和实例是否存在。',['c','x']],
+ ['状态载体','保存可回看、可对账的信息。看票据、分支、版本和持久记录。',['j','g','l','d']],
+ ['参考资料与被验对象','资料只读；App 的演练状态有自己的快照。',['r','b']]
+];
+const jiraNames=['需求定稿','操作流','API 契约','数据库','前端签到','后端签到','导出名单','全链路验收','制作交付包'];
+const seed={r:{'入口文件':'cafe/README.md（只读）'},j:{'服务':'已有本地 Jira，待核验'},x:{'本机环境':'可用；共享 Git 尚未启动'},d:{'发布引用':'本实例尚未发布'},y:{'交付授权':'尚未授权'}};
+const special={
+'S01.01':[['c','工作区','已打开']],
+'S01.02':[['s','会话','已创建；项目经理身份']],
+'S01.03':[['s','输入','cafe/README.md']],
+'S02.01':[['o','装配请求','本机基础设施预检']],
+'S02.03':[['l','服务登记','复用已有 Jira Data Center']],
+'S02.05':[['x','共享 Git','已启动'],['g','服务','本地 Git 服务可用；没有项目仓库']],
+'S02.06':[['q','执行器','已注册；使用独立验收凭据']],
+'S02.07':[['j','Webhook','已绑定本机编排器']],
+'S02.08':[['o','Webhook 连通性','测试事件已收到']],
+'S03.01':[['s','需求','两场电影、双入口、离线签到、分场名单；远端已指定']],
+'S03.02':[['o','所选模板','app-delivery']],
+'S03.03':[['l','实例','NIGHT-017'],['l','活动配置','v1']],
+'S03.04':[['g','实例仓库','NIGHT-017 · 过程仓库']],
+'S03.05':[['g','配置与输入','workflow@v1 · brief']],
+'S03.06':[['j','实例','NIGHT-017 · 已建票'],['j','依赖图','T01 根任务；T02–T09 有上游']],
+'S04.03':[['l','租约 T01','v1/a1 · 唯一执行名额']],
+'S04.05':[['g','工作树 T01','T01/a1 · 只可写候选分支']],
+'S04.08':[],
+'S04.09':[],
+'S07.07':[['g','候选 T06/a1','门禁拒绝；保护分支未变'],['q','T06 验收','a1 不通过；双入口同票记录两次']],
+'S08.01':[['g','候选 T07/a1','导出代码、合成 CSV（phone 列）；未合并']],
+'S08.02':[],
+'S08.03':[['j','T07','待人决定'],['j','DEC-01','待裁决：CSV 中出现合成手机号'],['w','执行 T07','待裁决：候选停在预演阶段']],
+'S08.05':[['o','范围变更请求','只冻结 T07 → T08 → T09']],
+'S08.06':[['l','冻结范围','T07 → T08 → T09；禁旧配置合并与放行']],
+'S09.01':[['y','待裁决项','DEC-01：不出名单 / 仅出最小名单']],
+'S09.02':[['y','DEC-01 裁决','仅允许 session_id、roster_id、checkin_at'],['s','收到裁决','最小名单；三个允许字段']],
+'S09.03':[['j','DEC-01','已裁决：session_id、roster_id、checkin_at']],
+'S09.04':[['g','配置候选','workflow@v2 · CSV 列白名单 + 负向测试；待验收']],
+'S09.05':[['q','配置验收','检查 v2 配置、示例、负向测试']],
+'S09.06':[['q','配置验收','v2 通过'],['o','配置证据','已收到 v2 配置通过证明'],['g','配置候选','v2 校验通过；待激活']],
+'S09.07':[['l','活动配置','v2'],['l','冻结范围','旧 v1 执行拒绝写入；v2 按依赖放行']],
+'S09.08':[['j','配置引用','v2 · DEC-01']],
+'S10.02':[['l','保留的证明','T01、T02、T04、T05、T06；T03 的签到切片']],
+'S10.03':[['j','T03','Ready'],['j','T03 输入约束','只重开 CSV 契约切片；签到切片保持']],
+'S10.04':[['j','T07','Blocked'],['j','T07 输入约束','等待 T03 的 v2 CSV 切片']],
+'S10.05':[['j','T08 输入约束','等待 v2 导出构建与测试配置']],
+'S10.06':[['j','T09 输入约束','等待有效 T08 验收证明']],
+'S10.07':[['o','迟到回报','T07/v1/a1；当前租约不接受']],
+'S10.08':[['l','旧回报审计','隔离 T07/v1/a1 回报与候选 SHA；不改 Jira / Git']],
+'S10.19':[['g','候选 T07/v2','列白名单导出模块及样例；未合并']],
+'S11.05':[['b','北入口队列','票 A 待同步']],
+'S11.06':[['b','南入口队列','票 A 待同步']],
+'S11.07':[['b','北入口队列','已同步'],['b','南入口队列','已同步（重复票）'],['b','第一场签到','票 A：唯一一条']],
+'S11.08':[['b','第二场签到','票 B：独立一条']],
+'S11.09':[['g','候选 T08','离线、去重、场次隔离与导出报告']],
+'S11.10':[['q','T08 验收','同一 SHA：离线、去重与隐私通过']],
+'S11.11':[['o','T08 验收证据','e2e.xml / roster-privacy.xml / integration SHA']],
+'S12.04':[['g','候选 T09','源码、迁移、部署说明、摘要和校验清单']],
+'S12.05':[['g','候选 T09','已通过；封存为不可变交付树'],['g','交付树','不可变；已验收；无个人数据及过程记录'],['q','T09 验收','发布包清单、允许文件和校验值通过']],
+'S12.06':[['o','交付证据','已收到 T09 的不可变清单和通过证明']],
+'S12.07':[['j','T09','Done'],['j','实例','NIGHT-017 · Ready to deliver'],['w','执行 T09','已验收']],
+'S12.09':[['y','待审批发布','festival/moon-ticket / night-017-v1.0']],
+'S12.10':[['y','交付授权','已授权指定 SHA、远端与标签'],['s','发布权限','已获杨过授权；不持有发布凭据']],
+'S12.11':[['o','发布授权','远端、标签、交付 SHA 已登记']],
+'S12.12':[['d','发布引用','festival/moon-ticket · night-017-v1.0 · 指向交付 SHA']],
+'S12.13':[['o','发布回执','读回标签与交付 SHA 匹配']],
+'S12.14':[['j','实例','NIGHT-017 · Closed'],['j','远端回执','标签 / 交付 SHA 匹配']],
+'S12.15':[['b','实际放映','周五两场签到已完成']]
+};
+function framePatch(a,step){
+ const [from,verb,to,payload]=a;
+ const t=payload.match(/T\d\d/)?.[0];
+ const attempt=payload.match(/T\d\d(?:\/(?:v\d|a\d))+/)?.[0]||t;
+ const patch=[...(special[step]||[])];
+ if(step==='S03.06')jiraNames.forEach((_,i)=>patch.push(['j','T'+String(i+1).padStart(2,'0'),'Blocked']));
+ if(special[step])return patch;
+ if(to==='j'&&t){
+  const state={'解锁':'Ready','更新':'Running','上报':'Review','确认完成':'Done','记录失败':'Gate failed','重置':'Ready'}[verb];
+  if(state)patch.push(['j',t,state]);
+  if(state==='Done'||state==='Gate failed')patch.push(['w','执行 '+t,state==='Done'?'已验收':'门禁失败']);
+ }
+ if(to==='c'&&verb==='派发'&&t)patch.push(['c','任务包 '+t,payload]);
+ if(from==='c'&&to==='w'&&t){
+  patch.push(['c','会话 '+t,attempt+' · 新会话'],['w','执行 '+t,attempt+' · 正在处理']);
+  // The text abbreviates repeat dispatches: only S04 lists every ledger/Jira transition on its own.
+  if(t!=='T01')patch.push(['j',t,'Running']);
+ }
+ if(to==='g'&&t){
+  if(verb==='提交')patch.push(['g','候选 '+attempt,payload+' · 未合并']);
+  if(verb==='准入'||verb==='验收入库'){
+   const k=({'S05.04':'T01/a1','S07.15':'T06/a2','S10.13':'T03/v2','S10.21':'T07/v2'})[step]||t;
+   patch.push(['g','保护分支 '+t,k+' · 验收通过的产物'],['g','候选 '+k,'已合并；版本仍可追溯'],['q',t+' 验收','通过 · '+k]);
+   // Keep unrelated historical candidates out of the active merge result.
+  }
+ }
+ if(step==='S10.12')patch.push(['g','候选 T03/v2','新版 CSV 契约；签到切片不变']);
+ if(to==='q'&&t&&['请求验收','触发'].includes(verb))patch.push(['q',t+' 验收','待检查 · '+attempt]);
+ if(to==='o'&&verb==='回传')patch.push(['o',(t||'独立门禁')+' 证据',payload]);
+ if(from==='j'&&to==='o'&&t&&['推送','发出'].includes(verb))patch.push(['o','最新唤醒',payload]);
+ return patch;
+}
+const frames={};
+const copied=s=>Object.fromEntries(Object.entries(s).map(([k,v])=>[k,{...v}]));
+function buildFrames(){
+ let now=copied(seed), prev='开场前';
+ atoms.forEach((list,ch)=>list.forEach((a,i)=>{
+  const step=atomId(ch,i);
+  const before=now, after=copied(now), delta=[];
+  framePatch(a,step).forEach(([key,field,value])=>{
+   const old=after[key]?.[field];
+   if(old===value)return;
+   (after[key]??={})[field]=value;
+   delta.push({key,field,old,value});
+  });
+  frames[step]={before,after,delta,prev};
+  now=after;prev=step;
+ }));
+}
+const noState='这一步有交互，但没有改动已追踪的状态。';
+const miniStatus={
+ 'Blocked':['阻','blocked'], 'Ready':['就','ready'], 'Running':['跑','running'],
+ 'Review':['审','review'], '待人决定':['决','waiting'], 'Gate failed':['拒','failed'], 'Done':['完','done']
+};
+const shortNames={y:'杨过',s:'Supervisor',o:'Cafe 编排',w:'Agent',q:'门禁',c:'Codex',x:'本机',j:'Jira',g:'Git',l:'状态库',d:'远端库',r:'README',b:'App'};
+const shortened=(value,limit=25)=>{const chars=Array.from(String(value));return chars.length>limit?chars.slice(0,limit-1).join('')+'…':value;};
+function inlineDelta(step){
+ const {after,delta}=frames[step];
+ const changes=k=>delta.filter(d=>d.key===k);
+ const has=(k,name)=>delta.some(d=>d.key===k&&d.field===name);
+ const latest=(v,match)=>Object.entries(v||{}).filter(([key])=>!match||match(key)).at(-1);
+ const changed=(k)=>changes(k).length>0;
+ const tooltip=(k)=>{
+  const diff=changes(k).map(d=>d.field+'：'+(d.old??'未记录')+' → '+d.value);
+  const data=Object.entries(after[k]||{}).map(([name,val])=>name+'：'+val);
+  return actors[k][0]+(diff.length?'｜本步变化：'+diff.join('；'):'')+'｜'+(data.join('；')||'尚无记录');
+ };
+ const chip=(k,value,title=tooltip(k))=>'<span class="miniChip'+(changed(k)?' hot':'')+'" style="--mini-ink:'+actors[k][1]+'" title="'+html(title)+'"><b>'+html(shortNames[k])+'</b><span>'+html(value||'—')+'</span></span>';
+ const value=(k,fallback)=>{const d=changes(k).at(-1);return shortened(d?.value||fallback||'—',22);};
+ const simple=(k,preferred)=>chip(k,value(k,preferred??latest(after[k])?.[1]));
+ const j=after.j||{};
+ const jiraState=(j['实例']?.split(' · ').at(-1)|| (j['Webhook']?'已绑定':'待核验'));
+ const jira='<div class="miniJira" aria-label="Jira 任务状态">'+chip('j',jiraState)+'<div class="miniTickets">'+jiraNames.map((name,i)=>{
+  const t='T'+String(i+1).padStart(2,'0'), status=j[t], [abbr,css]=miniStatus[status]||['·','empty'];
+  const dj=changes('j').find(p=>p.field===t);
+  const label=t+' '+name+'：'+(dj?(dj.old??'未创建')+' → ':'')+(status||'未创建');
+  return '<span class="ticketCell '+css+(dj?' hot':'')+'" title="'+html(label)+'" aria-label="'+html(label)+'"><b>'+t.slice(1)+'</b><span>'+abbr+'</span></span>';
+ }).join('')+'</div></div>';
+ const g=after.g||{};
+ const candidates=Object.entries(g).filter(([name])=>name.startsWith('候选 '));
+ const pending=candidates.filter(([,v])=>!/已合并|已通过|拒绝/.test(v)).length;
+ const rejected=candidates.filter(([,v])=>/拒绝/.test(v)).length;
+ const merged=Object.keys(g).filter(name=>name.startsWith('保护分支 ')).length;
+ const git='<div class="miniGit">'+chip('g',g['实例仓库']?'已建库':g['服务']?'服务就绪':'—')+(g['实例仓库']?'<span class="branchPill'+(changes('g').some(d=>d.field.startsWith('候选 '))?' hot':'')+'" title="候选分支中待处理、拒绝的记录">候 '+pending+(rejected?' · 拒 '+rejected:'')+'</span><span class="branchPill'+(changes('g').some(d=>d.field.startsWith('保护分支 ')||d.field==='交付树')?' hot':'')+'" title="保护分支中的已验收记录">护 '+merged+(g['交付树']?' · 已封包':'')+'</span>':'')+'</div>';
+ const w=after.w||{}, work=Object.entries(w).filter(([k])=>k.startsWith('执行 '));
+ const waiting=work.filter(([,v])=>/待裁决|失败/.test(v)).length;
+ const open=work.filter(([,v])=>v.includes('正在处理')).length;
+ const worker=chip('w',work.length?'进行 '+open+(waiting?' · 待处置 '+waiting:''):'—');
+ const c=after.c||{}, sessions=Object.keys(c).filter(k=>k.startsWith('会话 ')).length;
+ const cv=chip('c',sessions?sessions+' 组任务会话':c['工作区']?'工作区已开':'—');
+ const state=after.l||{}, storage=chip('l',(state['活动配置']||'')+(state['冻结范围']?(state['冻结范围'].startsWith('旧 v1')?' · v1 禁写':' · 冻结'):'')||(!state['服务登记']?'—':'已登记'));
+ const d=after.d?.['发布引用'];
+ return '<div class="miniFrame" aria-label="'+step+' 动作后快照"><div class="miniBand miniState"><span class="miniLabel">状态载体</span><div class="miniBandBody">'+jira+'<div class="miniChips">'+git+storage+chip('d',d?.includes('night-017')?'已发布':'未发布')+'</div></div></div>'
+  +'<div class="miniBand"><span class="miniLabel">执行者</span><div class="miniChips">'+simple('y',after.y?.['DEC-01 裁决']?'已裁决':after.y?.['交付授权'])+simple('s',after.s?.['输入']?'入口已收':after.s?.['会话'])+simple('o')+worker+simple('q')+'</div></div>'
+  +'<div class="miniBand miniTail"><span class="miniLabel">容器 / 对象</span><div class="miniChips">'+cv+simple('x',after.x?.['共享 Git']?'Git 已启动':'可用')+chip('r','只读')+simple('b')+'</div></div>'
+  +'<div class="miniFoot">'+(delta.length?'<span class="miniChange">'+delta.length+' 项变化</span>':'<span>无已追踪状态变化</span>')+'<button class="miniMore" data-snap="'+step+'" aria-haspopup="dialog" aria-label="查看 '+step+' 的详细快照">详情</button></div></div>';
+}
+
+const stageNames=['Blocked','Ready','Running','Review','待人决定','Gate failed','Done'];
+const fields=(obj,keys)=>Object.entries(obj||{}).filter(([k])=>!keys||keys(k));
+const pair=([key,val])=>'<div class="snapField"><dt>'+html(key)+'</dt><dd>'+html(val)+'</dd></div>';
+function jiraBoard(obj={}){
+ const tickets=fields(obj,k=>/^T\d\d$/.test(k));
+ return (tickets.length?'<div class="jiraBoard">'+stageNames.map(s=>[s,tickets.filter(p=>p[1]===s)]).filter(p=>p[1].length).map(([s,rs])=>'<section class="jiraLane"><h5>'+html(s)+'</h5>'+rs.map(([t])=>'<span title="'+jiraNames[Number(t.slice(1))-1]+'">'+t+'</span>').join('')+'</section>').join('')+'</div>':'<p class="quiet">尚无任务票</p>')+'<dl>'+fields(obj,k=>!/^T\d\d$/.test(k)).map(pair).join('')+'</dl>';
+}
+function gitBoard(obj={}){
+ const groups=[['候选 / 工作树',k=>k.startsWith('候选')||k.startsWith('工作树')],['保护分支 / 已验制品',k=>k.startsWith('保护分支')||k==='交付树'],['仓库 & 配置',k=>!(/^(候选|工作树|保护分支)/.test(k))&&k!=='交付树']];
+ return groups.map(([title,check])=>{const items=fields(obj,check); return '<section class="gitLane"><h5>'+title+'</h5>'+(items.length?'<dl>'+items.map(pair).join('')+'</dl>':'<p class="quiet">—</p>')+'</section>';}).join('');
+}
+function roleView(k,v){
+ const items=fields(v);
+ if(!items.length)return '<p class="quiet">尚未记录</p>';
+ if(k==='w')return '<ul class="execList">'+items.map(([name,value])=>'<li><span>'+html(name.replace('执行 ',''))+'</span><strong class="'+(/失败|待裁决/.test(value)?'needsAttention':/已验收/.test(value)?'passed':'')+'">'+html(value)+'</strong></li>').join('')+'</ul>';
+ if(k==='c')return ['会话','任务包'].map((label,i)=>{const rs=items.filter(([name])=>name.startsWith(label));return '<div class="containerLane"><h5>'+['已创建会话索引','已派发任务包'][i]+'</h5>'+(rs.length?'<dl>'+rs.map(pair).join('')+'</dl>':'<p class="quiet">—</p>')+'</div>';}).join('')+'<dl>'+items.filter(([name])=>!/^(会话|任务包)/.test(name)).map(pair).join('')+'</dl>';
+ if(k==='x')return '<div class="containerLane"><h5>服务与环境</h5><dl>'+items.map(pair).join('')+'</dl></div>';
+ if(['y','s','o','q'].includes(k))return '<div class="executorLog"><dl>'+items.map(pair).join('')+'</dl></div>';
+ return '<dl>'+items.map(pair).join('')+'</dl>';
+}
+function snapshotBody(state){
+ return types.map(([name,description,keys])=>'<section class="snapGroup"><div class="snapGroupHead"><h3>'+name+'</h3><p>'+description+'</p></div><div class="snapCards">'+keys.map(k=>{
+  const v=state[k]||{};
+  return '<article class="snapCard '+(['j','g','c'].includes(k)?'wide':'')+'"><h4>'+actor(k)+'</h4>'+(k==='j'?jiraBoard(v):k==='g'?gitBoard(v):roleView(k,v))+'</article>';
+ }).join('')+'</div></section>').join('');
+}
+let snapStep='', snapMode='after';
+function renderSnapshot(){
+ const {before,after,delta,prev}=frames[snapStep];
+ $('snapTitle').textContent=snapStep+' · 系统快照';
+ $('snapBasis').textContent='对照 '+prev+' → '+snapStep+'。这是故事演示状态，不连接真实系统。';
+ const full=snapMode==='before'?before:after;
+ $('snapModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snapmode===snapMode));
+ const all=delta.length?'<dl class="snapDiff">'+delta.map(d=>'<div><dt>'+actor(d.key)+' '+html(d.field)+'</dt><dd><del>'+html(d.old??'未记录')+'</del><span aria-hidden="true"> → </span><ins>'+html(d.value)+'</ins></dd></div>').join('')+'</dl>':'<p class="quiet">'+noState+'</p>';
+ $('snapContent').innerHTML=snapMode==='diff'?all:snapshotBody(full);
+}
+function openSnapshot(step){
+ if(!frames[step])return;
+ snapStep=step;snapMode='after';renderSnapshot();
+ const d=$('snapshotDialog');
+ if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}
+ $('snapContent').scrollTop=0;
+}
+
+const $=x=>document.getElementById(x);
+const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const id=i=>'S'+String(i+1).padStart(2,'0');
+const actor=k=>'<span class="actor" style="--ink:'+actors[k][1]+'">'+actors[k][0]+'</span>';
+const highlight=s=>html(s).replace(/\{(\w+)\}/g,(_,k)=>actor(k));
+const atomId=(ch,i)=>atoms[ch][i][5];
+const total=atoms.reduce((n,a)=>n+a.length,0);
+const relevant=(row,k)=>[row[0],row[2],...Array.from(row[3].matchAll(/\{(\w+)\}/g),m=>m[1])].includes(k);
+let filter='',version=1,task='T01';
+const sceneForTask={T01:'S05.01',T02:'S06.01',T03:'S06.04',T04:'S06.07',T05:'S06.19',T06:'S07.04',T07:'S08.01',T08:'S11.01',T09:'S12.01'};
+function renderTimeline(){
+ $('stepCount').textContent=total+' 个原子步骤';
+ $('legend').innerHTML=[['',['全部角色','#f4ebdb']]].concat(Object.entries(actors)).map(([k,a])=>'<button class="badge" style="--ink:'+a[1]+'" data-role="'+k+'" aria-pressed="'+(filter===k)+'" title="'+html(a[2]||'取消筛选')+'">'+a[0]+'</button>').join('');
+ const eligible=atoms.map(rows=>rows.filter(r=>!filter||relevant(r,filter)).length);
+ const current=eligible.reduce((n,m)=>n+m,0);
+ $('legendHelp').textContent=filter?actors[filter][0]+'：'+actors[filter][2]+'。显示 '+current+' / '+total+' 个步骤；其他互动已暂时隐藏。':'默认从上到下展示全部 '+total+' 步。可按角色筛选，也可以点击任一步编号生成定位链接。';
+ $('railNav').innerHTML='<div class="eyebrow">跳到某一段</div>'+scenes.map((s,ch)=>eligible[ch]?'<a href="#'+id(ch)+'"><code>'+id(ch)+'</code><span>'+html(s[2])+'</span></a>':'').join('');
+ $('chapterSelect').innerHTML='<option value="">选择故事段落</option>'+scenes.map((s,ch)=>eligible[ch]?'<option value="'+id(ch)+'">'+id(ch)+' · '+html(s[2])+'</option>':'').join('');
+ if(!$('timeline').innerHTML){
+  $('timeline').innerHTML=scenes.map((s,ch)=>'<section class="episode" id="'+id(ch)+'"><div class="episodeHead"><div class="eyebrow mono">第 '+String(ch+1).padStart(2,'0')+' 段 · '+html(s[1])+' / '+chapters[s[0]]+' · '+atoms[ch].length+' 步</div><h3>'+html(s[2])+'</h3><p class="muted">'+html(s[7])+'</p>'+([8,9].includes(ch)?'<p class="noteJump"><a href="#workflow" data-impact>查看 v2 依赖图</a></p>':'')+'</div><ol class="steps">'+atoms[ch].map((a,i)=>{
+   const [from,verb,to,payload,result]=a, step=atomId(ch,i);
+   return '<li class="atom" id="'+step+'" data-step="'+step+'"><div class="atomGrid"><a class="stepId mono" href="#'+step+'" aria-label="定位 '+step+'">'+step+'</a><div class="action">'+actor(from)+'<span class="verb">'+html(verb)+'</span><span class="arr" aria-hidden="true">→</span>'+actor(to)+'<span class="object">：'+highlight(payload)+'</span></div><div class="outcome"><b>结果</b>'+highlight(result)+'</div>'+inlineDelta(step)+'</div></li>';
+  }).join('')+'</ol></section>').join('');
+ }
+ atoms.forEach((list,ch)=>{$(id(ch)).hidden=eligible[ch]===0;list.forEach((a,i)=>{$(atomId(ch,i)).hidden=!!filter&&!relevant(a,filter);});});
+}
+$('legend').onclick=e=>{const b=e.target.closest('[data-role]');if(!b)return;filter=b.dataset.role;renderTimeline();$('legend').querySelector('[data-role="'+filter+'"]')?.focus({preventScroll:true});};
+$('chapterSelect').onchange=e=>{if(e.target.value)location.hash=e.target.value;};
+$('timeline').onclick=e=>{const b=e.target.closest('[data-snap]');if(b)openSnapshot(b.dataset.snap);else if(e.target.closest('[data-impact]'))setVersion(2);};
+$('snapExamples').onclick=e=>{const b=e.target.closest('[data-snap]');if(b)openSnapshot(b.dataset.snap);};
+$('snapModes').onclick=e=>{const b=e.target.closest('[data-snapmode]');if(b){snapMode=b.dataset.snapmode;renderSnapshot();$('snapContent').scrollTop=0;}};
+$('snapClose').onclick=()=>$('snapshotDialog').close();
+const positions={
+ T01:[8,50],T02:[25,20],T03:[25,50],T04:[25,80],T05:[46,20],T06:[46,50],T07:[46,80],T08:[69,50],T09:[91,50]
+};
+function taskDetail(t){
+ const [tid,name,deps,input,output,gate,skill,impact,sc]=t;
+ return '<b>'+tid+' · '+(version===2?(impact==='reuse'?'沿用已验收结果':tid==='T03'?'只重开 CSV 契约切片':tid==='T07'?'重做导出实现':'重排下游并使用 v2 输入'):'项目配置')+'</b><h3>'+name+'</h3><dl><dt>依赖</dt><dd>'+(deps.join('、')||'无')+'</dd><dt>输入</dt><dd>'+input+'</dd><dt>输出</dt><dd>'+output+'</dd><dt>门禁</dt><dd>'+(tid==='T07'&&version===1?'CSV 能解析、行数与记录数匹配；尚无列白名单':gate)+'</dd><dt>Skill</dt><dd><code>'+skill+'</code></dd></dl><a href="#'+sceneForTask[tid]+'" data-backscene="'+sceneForTask[tid]+'">定位 '+sceneForTask[tid]+'</a>';
+}
+function renderGraph(){
+  $('graphhelp').textContent=version===1?'从左向右读依赖。点一张票，查看输入、输出、Skill、验收门禁及对应场景。':'薄荷绿：已验收、保留。琥珀色：重开 CSV 切片／重做导出／重排下游。T05、T06 读到的签到切片未变。';
+  const paths=tasks.flatMap(([to,_,deps])=>deps.map(from=>{
+    const [ax,ay]=positions[from], [bx,by]=positions[to], start=(ax+6.6)*10,end=(bx-6.6)*10, ma=(start+end)/2;
+    const selected=task===to||task===from;
+    return '<path d="M '+start+' '+ay*2.74+' C '+ma+' '+ay*2.74+' '+ma+' '+by*2.74+' '+end+' '+by*2.74+'" stroke="'+(selected?'#fdd399':'#778a98')+'" stroke-width="'+(selected?'2.2':'1.2')+'" marker-end="url(#'+(selected?'arrowHi':'arrow')+')" fill="none"/>';
+  })).join('');
+  $('graph').innerHTML='<svg viewBox="0 0 1000 274" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#778a98"/></marker><marker id="arrowHi" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#fdd399"/></marker></defs>'+paths+'</svg>'+tasks.map(([t,n,_,a,b,c,d,kind])=>'<button class="node '+(version===2?kind:'')+'" data-task="'+t+'" style="left:'+positions[t][0]+'%;top:'+positions[t][1]+'%" aria-pressed="'+(t===task)+'"><small>'+t+(version===2?(kind==='reuse'?' · 保留':t==='T03'?' · 重开':t==='T07'?' · 重做':' · 重排'):'')+'</small>'+n+'</button>').join('');
+  $('taskDetail').innerHTML=taskDetail(tasks.find(t=>t[0]===task));
+}
+function setVersion(v){version=v;if(v===2&&task==='T01')task='T03';document.querySelectorAll('[data-version]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.version)===v));renderGraph();}
+$('versions').onclick=e=>{const b=e.target.closest('[data-version]');if(b)setVersion(+b.dataset.version);};
+$('graph').onclick=e=>{const b=e.target.closest('[data-task]');if(b){task=b.dataset.task;renderGraph();$('graph').querySelector('[data-task="'+task+'"]').focus({preventScroll:true});}};
+
+$('taskDetail').onclick=e=>{const b=e.target.closest('[data-backscene]');if(b&&filter){filter='';renderTimeline();}};
+window.addEventListener('hashchange',()=>{const target=$(location.hash.slice(1));if(target?.hidden&&filter){filter='';renderTimeline();target.scrollIntoView();}});
+$('printTasks').innerHTML=tasks.map(t=>'<article>'+taskDetail(t)+'</article>').join('');
+buildFrames();renderTimeline();renderGraph();
+if(location.hash)requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView());
+
+
+</script></body></html>
