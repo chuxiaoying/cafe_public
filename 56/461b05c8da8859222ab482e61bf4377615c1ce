@@ -1,0 +1,23 @@
+设计/01-总任务的委托与授权.md
+  s_a5107de38206bf::t_335bcf6f108517 3,7
+  s_a5107de38206bf::t_866b441ade2e86 5
+设计/02-任务图与监视器.md
+  s_a5107de38206bf::t_866b441ade2e86 3,5-15,22
+  s_a5107de38206bf::t_335bcf6f108517 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "56461b05c8da8859222ab482e61bf4377615c1ce",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
