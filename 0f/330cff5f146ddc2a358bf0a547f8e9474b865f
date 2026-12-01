@@ -1,0 +1,34 @@
+设计/01-总任务的委托与授权.md
+  s_a5107de38206bf::t_67ea726e4714df 5,7
+设计/07-Git权限.md
+  s_a5107de38206bf::t_b77521e4a1b170 15
+  s_a5107de38206bf::t_67ea726e4714df 1-14,16-19
+使用/README.md
+  s_a5107de38206bf::t_67ea726e4714df 35-38
+实现/README.md
+  s_a5107de38206bf::t_67ea726e4714df 30-35
+设计/02-任务图与监视器.md
+  s_a5107de38206bf::t_67ea726e4714df 22
+设计/08-Git成果与交付.md
+  s_a5107de38206bf::t_67ea726e4714df 5-6
+设计/10-常驻运行与故障恢复.md
+  s_a5107de38206bf::t_67ea726e4714df 15
+设计/总纲.md
+  s_a5107de38206bf::t_67ea726e4714df 15,23-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0f330cff5f146ddc2a358bf0a547f8e9474b865f",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
