@@ -1,0 +1,21 @@
+设计/01-任务图与监视器.md
+  s_a5107de38206bf::t_82e25eead9a7a2 3,5,7
+设计/08-反馈与代理人决策.md
+  s_a5107de38206bf::t_82e25eead9a7a2 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "82952d6c890bb25e7f404a69c2eecdeecdac12ba",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
