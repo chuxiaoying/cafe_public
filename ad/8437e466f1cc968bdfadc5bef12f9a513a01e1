@@ -1,0 +1,21 @@
+设计/README.md
+  s_a5107de38206bf::t_2637943b59c40b 9
+设计/代理人决策反馈.md
+  s_a5107de38206bf::t_2637943b59c40b 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ad8437e466f1cc968bdfadc5bef12f9a513a01e1",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
