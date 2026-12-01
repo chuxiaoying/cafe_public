@@ -145,6 +145,7 @@
   .diff-hunk[data-effect="message"] { --effect-head: #efe9fa; --effect-line: #c9badd; --effect-ink: #594478; }
   .diff-hunk[data-effect="branch"] { --effect-head: #faeaf0; --effect-line: #dcbac8; --effect-ink: #803e58; }
   .diff-hunk[data-effect="chat"] { --effect-head: #f8eee5; --effect-line: #dfc7b6; --effect-ink: #794630; }
+  .diff-hunk[data-effect="terminal"] { --effect-head: #e8edf3; --effect-line: #b9c3d0; --effect-ink: #3a465b; }
   .diff-hunk[data-effect="codex"] {
     --effect-head: #18291f; --effect-line: #355442; --effect-ink: #a2e4a7;
     background: #101813;
@@ -209,6 +210,17 @@
   .codex-change { padding: 0 5px; border-radius: 3px; font-size: .76rem; font-weight: 650; }
   .codex-change.diff-add { background: #203b28; color: #baf1b4; }
   .codex-change.diff-update { background: #383523; color: #efd494; }
+  .terminal-transcript {
+    padding: 10px 12px; background: #1e2530; color: #dfe7f3;
+    font: .84rem/1.55 ui-monospace, "Menlo", "PingFang SC", monospace;
+  }
+  .terminal-entry + .terminal-entry { margin-top: 7px; }
+  .terminal-entry p, .terminal-entry pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal-entry pre { font: inherit; }
+  .terminal-comment, .terminal-output { color: #bbc9d8; }
+  .terminal-prompt { color: #ffcc8e; }
+  .terminal-command { color: #f3f7fc; }
+  .effect-terminal-result { background: #f7f9fc; }
   .effect-message { border-inline-start: 3px solid var(--effect-line); background: #faf7fd; }
   .effect-branch-ref, .effect-branch-target { display: flex; align-items: baseline; gap: 4px 8px; }
   .effect-branch-ref { flex-wrap: wrap; margin: 0; }
@@ -507,7 +519,7 @@
     </dl>
     <p>两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。</p>
     <h3>案例</h3>
-    <p>序章讲用户委托安装 Agent 准备 Cafe 一体机。第二章从一份 PRD 和一个空仓库开始，直到交付体验版。各章单独编号，同一时点的多个动作可以并行。表格从空表开始展示，更新可按行标识追溯到此前新增。任务编号、分支名和提交短 SHA 都是示例。</p>
+    <p>序章讲用户委托安装 Agent 准备 Cafe 一体机。第二章从一份 PRD 和一个空仓库开始，直到交付体验版。各章单独编号，同一时点的多个动作可以并行。表格从空表开始展示，更新可按行标识追溯到此前新增。终端命令与输出是案例节选，任务编号、分支名和提交短 SHA 都是示例。</p>
     <p><a href="./时间线设计与校验规则.md">时间线设计与校验规则</a></p>
   </div>
 </dialog>
@@ -657,6 +669,8 @@ function reviewedOutputs(outputs) {
 
 const originalMessageWrite = "每次收到请求都写入一个新的消息记录";
 const integrationInputs = "后端 8c7d4e1、历史列表 a41e730、历史详情 b57c821、问诊发起 c6a9d42、问诊会话 d73f458";
+const defaultCodexHome = "/var/lib/cafe/codex-accounts/codex2";
+const defaultCodexEnvironment = "CODEX_HOME=" + defaultCodexHome;
 
 function workerCodex(worker, sign, processState, sessionState, facts = []) {
   const number = worker.slice("worker".length);
@@ -688,20 +702,39 @@ const installation = { title: "安装与交接", events: [
   ["用户", "把 Cafe 仓库和目标主机交给安装 Agent", [["chat", "安装对话", "仓库发你了，帮我把 Cafe 装到这台云主机上吧。"]], "", [
     ["Cafe Git 仓库", "git@github.com:chuxiaoying/cafe_public.git"],
     ["目标主机", "案例中的云主机 cafe-demo。用户提供获准的连接方式。"]]],
-  ["安装 Agent", "读安装手册并核对主机", [["status", "安装会话 / 主机盘点", "已完成盘点", [["检查项", "系统、磁盘、服务与端口"]]]], "安装 Agent 按手册盘点主机，列出本次安装需要用户确认的事项。", [
+  ["安装 Agent", "读安装手册并核对主机", [
+    ["terminal", "目标主机 / 主机盘点", [
+      ["确认目标主机的操作系统。", "uname -s", "Linux"],
+      ["查看根分区还有多少可用空间。", "df -h --output=avail /", "Avail\n  71G"]
+    ], ["已完成盘点", [["检查项", "系统、磁盘、服务与端口"]]]]
+  ], "安装 Agent 按手册盘点主机，列出本次安装需要用户确认的事项。", [
     installationGuide,
     ["待确认事项", "主机用途和需要保留的服务、获准接入的 Codex 执行账号，以及默认使用哪个执行账号。"]]],
   ["安装 Agent", "确认主机用途和执行账号", [["chat", "安装对话", "这台机器上还有要留的东西吗？哪几个 Codex 账号可以用来跑任务？平时先用哪个？"]]],
   ["用户", "确认接入三个执行账号", [["chat", "安装对话", "这台就给 Cafe 用。这三个 Codex 账号都可以接进来，平时先用 codex2。要授权的时候叫我。"]], "", [
     ["获准接入的账号", "codex2、codex3、codex4"]]],
-  ["安装 Agent", "安装 Cafe 执行机", [["file", "目标主机", [["+", "etc/systemd/system/cafe.service"], ["+", "etc/systemd/system/cafe-worker.service"], ["+", "etc/cafe/cafe.env"]]]], "按使用区手册运行仓库中的安装脚本，落地 Cafe 代码、服务单元和本机任务存储。", [
+  ["安装 Agent", "安装 Cafe 执行机", [
+    ["terminal", "目标主机 / 执行机安装", [
+      ["从仓库根目录运行安装脚本，准备服务单元、环境文件和数据库。", "sudo ./实现/打包/安装执行机.sh", "已生成 /etc/cafe/cafe.env，请先填写并确认 Codex 账号，再启动 worker。\ninitialized /var/lib/cafe/cafe.db"]
+    ], ["安装文件与本机数据库已就绪", [["本机数据库", "/var/lib/cafe/cafe.db"]]]],
+    ["file", "目标主机", [["+", "etc/systemd/system/cafe.service"], ["+", "etc/systemd/system/cafe-worker.service"], ["+", "etc/cafe/cafe.env"]]]
+  ], "按使用区手册运行仓库中的安装脚本，落地 Cafe 代码、服务单元和本机任务存储。", [
     installationGuide,
     ["etc/systemd/system/cafe.service", "Cafe 控制面服务单元，使用本机 SQLite 保存任务状态。"],
     ["etc/systemd/system/cafe-worker.service", "Cafe 执行服务单元，使用用户确认的本机 Codex 配置。"],
     ["etc/cafe/cafe.env", "从仓库模板创建的本机环境文件，等待填写获准的账号目录。"]]],
-  ["Cafe 服务", "启动本机控制面", [["status", "本机 / 控制面", "已启动", [["监听地址", "127.0.0.1:8787"], ["任务板", "可用"]]]], "安装脚本启动控制面，后续由安装 Agent 验证它能否接收委托。", [
+  ["Cafe 服务", "启动本机控制面", [
+    ["terminal", "本机 / 控制面", [
+      ["安装脚本启动控制面后，用本机地址检查服务是否已响应。", "curl -fsS http://127.0.0.1:8787/healthz", '{"ok": true, "service": "cafe"}']
+    ], ["已启动", [["监听地址", "127.0.0.1:8787"], ["健康检查", "通过"]]]]
+  ], "安装脚本启动控制面，本机健康检查通过。", [
     ["形式化依据", "安装脚本写入的 Cafe 服务单元、本机 SQLite 文件及启动记录。"]]],
-  ["用户", "完成三个 Codex 执行账号的授权", [["status", "目标主机 / 执行账号", "三个账号均已登录", [["账号", "codex2、codex3、codex4"]]]], "用户按安装 Agent 提供的入口分别完成授权。三个执行账号各有一个受限的本机登录目录。"],
+  ["用户", "完成三个 Codex 执行账号的授权", [
+    ["terminal", "目标主机 / 执行账号", [
+      ["以 codex2 为例，在这个账号自己的目录启动设备授权，用户在浏览器完成确认。", defaultCodexEnvironment + " codex login --device-auth", "…\nSuccessfully logged in"],
+      ["授权结束后，用同一个目录检查登录状态。", defaultCodexEnvironment + " codex login status", "Logged in using ChatGPT"]
+    ], ["三个账号均已登录", [["账号", "codex2、codex3、codex4"]]]]
+  ], "安装 Agent 为各账号分别启动授权，用户在浏览器完成确认。每个执行账号有独立的本机登录目录。"],
   ["安装 Agent", "登记执行账号和默认配置", [
     ["table", "执行账号表", ["账号标签", "登录状态", "接入自检", "用途"], [
       ["+", "codex2", "已登录", "待试跑", "默认账号"],
@@ -709,17 +742,28 @@ const installation = { title: "安装与交接", events: [
       ["+", "codex4", "已登录", "待试跑", "候选账号"]
     ]],
     ["table", "执行配置表", ["配置编号", "执行账号", "模型", "推理档位", "用途"], [["+", "配置01", "codex2", "gpt-5.6-terra", "low", "默认"]]],
+    ["terminal", "目标主机 / 默认执行账号", [
+      ["在环境文件里填入默认账号的登录目录。", "sudoedit /etc/cafe/cafe.env", ""],
+      ["读回目录配置，确认执行服务将使用 codex2。", "sudo grep '^CAFE_CODEX_HOME=' /etc/cafe/cafe.env", "CAFE_CODEX_HOME=" + defaultCodexHome]
+    ], ["默认登录目录已写入", [["默认账号", "codex2"]]]],
     ["file", "目标主机", [["~", "etc/cafe/cafe.env"]]]
   ], "安装 Agent 将三个账号分别关联到各自的本机登录目录，并为默认配置01选用 codex2。", [
-    ["etc/cafe/cafe.env", "CAFE_CODEX_BIN 指向本机 Codex CLI\nCAFE_CODEX_HOME 指向默认账号 codex2 的本机登录目录\nCAFE_WORK_ROOT 指向本机执行工作区"]]],
-  ["安装 Agent", "启用执行服务", [["status", "本机 / 执行服务", "已启用", [["默认配置", "配置01"], ["默认账号", "codex2"]]]], "安装 Agent 启动执行服务，服务加载时点 08 登记的默认配置01。"],
+    ["etc/cafe/cafe.env", "CAFE_CODEX_BIN=/root/.local/bin/codex\n# 默认账号 codex2 的本机登录目录\nCAFE_CODEX_HOME=" + defaultCodexHome + "\nCAFE_WORK_ROOT=/var/lib/cafe/work"]]],
+  ["安装 Agent", "启用执行服务", [
+    ["terminal", "本机 / 执行服务", [
+      ["载入已写好的账号与工作区配置，启动执行服务。", "sudo systemctl start cafe-worker.service", ""],
+      ["检查执行服务当前是否处于活动状态。", "systemctl is-active cafe-worker.service", "active"]
+    ], ["执行服务已运行", [["默认配置", "配置01"], ["默认账号", "codex2"]]]]
+  ], "安装 Agent 启动执行服务，服务加载时点 08 登记的默认配置01。"],
   ["Cafe 服务", "验证三个执行账号可以跑任务", [
     ["table", "执行账号表", ["账号标签", "接入自检"], [
       ["~", "codex2", ["待试跑", "通过"]],
       ["~", "codex3", ["待试跑", "通过"]],
       ["~", "codex4", ["待试跑", "通过"]]
     ]],
-    ["status", "本机 / 安装自检", "自检通过", [["已验证", "控制面、三个账号的只读试跑和结果回传"]]],
+    ["terminal", "本机 / 安装自检", [
+      ["以 codex2 为例，使用配置01的模型和推理档位做一次只读试跑。", defaultCodexEnvironment + " codex exec --ephemeral --sandbox read-only --skip-git-repo-check -m gpt-5.6-terra -c model_reasoning_effort=low '只输出 READY。'", "…\nREADY"]
+    ], ["自检通过", [["已验证", "控制面、三个账号的只读试跑和结果回传"]]]],
     ...["codex2", "codex3", "codex4"].map((account, index) => [
       "codex", "本机 / 接入自检",
       ["+", "自检进程0" + (index + 1), [["状态", "试跑后已退出"], ["执行账号", account], ["模型", "gpt-5.6-terra"], ["推理档位", "low"]]],
@@ -775,7 +819,11 @@ const phases = [
       ["依赖和通过条件", "用通过本节点验收的成果放行下游。集成是任务图节点，整体验收归总任务。"],
       ["分支约定", "后端与接手修复使用工作分支 work/consult-backend。集成 worker 将候选推到交付分支 delivery/consult-app。"],
       ["本单执行配置", "选用序章时点 08 登记的配置01。一个配置可以有多个并发名额，监视器按实际占用派工。执行结束后，Cafe 按本机进程退出记录归还名额。"]]],
-    ["Cafe CLI", "向本机 Cafe 服务提交委托", [["message", "命令行 / 提交状态", "创建请求已发至本机", [["受理回执", "等待中"]]]], "代理人在代理人会话01中调用 Cafe CLI，本机服务从经授权的会话识别委托归属。", [
+    ["Cafe CLI", "向本机 Cafe 服务提交委托", [
+      ["terminal", "代理人 / 本机命令行", [
+        ["在代理人工作目录调用 Cafe CLI。这里节选标题和任务图参数。", "PYTHONPATH=/opt/cafe/实现 python3 -m cafe.cli create-task --title '在线问诊 App' --instructions \"$(cat 委托材料/任务图.json)\"", ""]
+      ], ["创建请求已发至本机", [["受理回执", "等待中"]]]]
+    ], "代理人在代理人会话01中调用 Cafe CLI，本机服务从经授权的会话识别委托归属。", [
       ["形式化依据", "开户和登录后建立的会话归属，以及代理人提交的任务图版本、PRD 引用和仓库地址。"],
       ["请求携带的材料", "本次任务图、PRD 及目标仓库地址。"], workflowMaterial]]
   ] },
@@ -819,7 +867,11 @@ const phases = [
       ["形式化依据", "本机 CLI 送达的创建请求、已核对的调用会话及其账号绑定、任务图和资料引用。"],
       ["任务板记录", "总任务 CAFE-001 归 user01，绑定代理人会话01。受理事件记录计划版本、需求和仓库引用。"]]],
     ["Cafe 服务", "启动该总任务的监视器", [["status", "本机 / 任务监视器", "已启动轮询", [["总任务", "CAFE-001"], ["任务图", "v1"]]]], "", [["形式化依据", "Cafe 服务已保存的总任务编号及该单的任务图。"]]],
-    ["Cafe CLI", "把任务编号交回代理人", [["message", "代理人 / 命令行回执", "委托已受理", [["总任务", "CAFE-001"], ["会话", "代理人会话01"]]]], "代理人收到受理回执。执行期间，需要它处理的事件由 Cafe 送达绑定的会话。", [["形式化依据", "时点 07 登记的受理事件、总任务编号及会话绑定。"]]],
+    ["Cafe CLI", "把任务编号交回代理人", [
+      ["terminal", "代理人 / 本机命令行", [
+        ["前面发起的 create-task 打印受理响应。这里节选总任务编号。", "", '"id": "CAFE-001"']
+      ], ["委托已受理", [["总任务", "CAFE-001"], ["会话", "代理人会话01"]]]]
+    ], "代理人收到受理回执。执行期间，需要它处理的事件由 Cafe 送达绑定的会话。", [["形式化依据", "时点 07 登记的受理事件、总任务编号及会话绑定。"]]],
     ["任务监视器", "判断首项工作是否就绪", [["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["待检查", "就绪"]]]]], "首次轮询中，监视器确认建模所需的资料已到位，页面动线设计仍缺少上游成果。同一轮继续为建模选择资源并派工。", [
       ["形式化依据", "代理人写入图中的输入要求和依赖。PRD 与建模指南可取得，领域模型尚无可用成果记录。"],
       ["领域建模所需材料", "相关 PRD 和已约定的建模指南。"],
@@ -1105,8 +1157,14 @@ const phases = [
     ["worker15", "修正重复写入", [["file", "修复工作区", [["~", "后端/消息写入实现"]]]], "", [
       ["后端/消息写入实现", "修改前\n  " + originalMessageWrite + "\n\n修改后\n  查找相同发送标识的记录\n  找到时返回已有消息\n  找不到时写入新消息"]]],
     ["worker15", "重跑接口用例", [["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "记录"], [["+", "事件12", "重复写入修复", "执行15", "本地复测通过", "重跑发送重试用例：预期和实际均为 1 条消息"]]]], "worker15 将本次复测结果写入任务板。此前的失败回报仍可按原任务查到。"],
-    ["worker15", "登记待推送的修复版本", [["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件13", "重复写入修复", "登记待推送版本", "执行15 · work/consult-backend → 8c7d4e1"]]]]],
-    ["worker15", "推送修复提交", [["branch", "代码托管库 / 工作分支", "work/consult-backend", ["8c7d4e1", "包含重复写入修复"]]], "worker 把成果写入本单获准使用的工作分支。", [
+    ["worker15", "登记待推送的修复版本", [
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件13", "重复写入修复", "登记待推送版本", "执行15 · work/consult-backend → 8c7d4e1"]]],
+      ["terminal", "修复工作区 / 本地提交", [["读出当前提交编号，用于登记待推送版本。", "git rev-parse --short HEAD", "8c7d4e1"]], ["已取得待推送提交", [["提交", "8c7d4e1"]]]]
+    ]],
+    ["worker15", "推送修复提交", [
+      ["branch", "代码托管库 / 工作分支", "work/consult-backend", ["8c7d4e1", "包含重复写入修复"]],
+      ["terminal", "修复工作区 / 推送", [["把当前提交推到本单获准使用的工作分支。", "git push origin HEAD:refs/heads/work/consult-backend", "…\n * [new branch] HEAD -> work/consult-backend"]], ["修复提交已推送", [["提交", "8c7d4e1"]]]]
+    ], "worker 把成果写入本单获准使用的工作分支。", [
       ["推送范围", "本次叶子任务获准使用的项目仓库及工作分支。"],
       ["远端成果", "包含重复写入修复的提交。"]]],
     ["任务监视器", "发现 worker15 超时未回报", [["table", "执行记录表", ["执行编号", "状态"], [["~", "执行15", ["运行中", "待核对"]]]]], "worker15 在推送完成后失联。", [["形式化依据", "worker15 最近一次回报的时间、该次执行采用的等待期限，以及仍缺的完成回报。"]]],
@@ -1114,7 +1172,8 @@ const phases = [
       ["table", "执行记录表", ["执行编号", "状态"], [["~", "执行15", ["待核对", "已退出"]]]],
       stopWorkerCodex("worker15", "已中断"),
       ["table", "任务表", ["任务编号", "状态"], [["~", "重复写入修复", ["运行中", "待接手"]]]],
-      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件14", "重复写入修复", "接续核对完成", "远端 work/consult-backend 与执行15 登记的 8c7d4e1 一致"]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件14", "重复写入修复", "接续核对完成", "远端 work/consult-backend 与执行15 登记的 8c7d4e1 一致"]]],
+      ["terminal", "代码托管库 / 工作分支核对", [["查询远端实际指向的提交，与事件13登记的提交核对。", "git ls-remote origin refs/heads/work/consult-backend", "8c7d4e1…\trefs/heads/work/consult-backend"]], ["远端修复提交与登记一致", [["提交", "8c7d4e1"]]]]
     ], "监视器检查原 Codex 进程已停止，核对远端工作分支是否指向 worker15 登记的提交 SHA。", [
       ["形式化依据", "worker15 推送前登记的目标分支和提交 SHA、代码托管库返回的分支指向，以及本机进程退出记录。"],
       ["任务板", "缺少原执行者的最终回报。"],
@@ -1199,14 +1258,18 @@ const phases = [
       ["形式化依据", "集成节点声明的整组依赖、四页和后端的版本验收、获准的交付分支与本单配置01。"],
       ["本次集成输入", integrationInputs]]],
     ["worker21", "登记交付候选版本", [
-      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录", "集成输入"], [["+", "事件16", "集成", "登记交付候选", "执行21 · delivery/consult-app → e52a907", integrationInputs]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录", "集成输入"], [["+", "事件16", "集成", "登记交付候选", "执行21 · delivery/consult-app → e52a907", integrationInputs]]],
+      ["terminal", "集成工作区 / 本地提交", [["读取集成完成后的当前提交，随输入清单一起登记。", "git rev-parse --short HEAD", "e52a907"]], ["已取得交付候选提交", [["提交", "e52a907"]]]]
     ], "worker21 将后端和页面成果汇成候选提交，写入输入清单。推送前登记候选 SHA、目标分支及这份清单。", [["候选包含的提交", integrationInputs]]],
-    ["worker21", "推送交付候选提交", [["branch", "代码托管库 / 交付分支", "delivery/consult-app", ["e52a907", "包含后端与四页实现"]]], "", [
+    ["worker21", "推送交付候选提交", [
+      ["branch", "代码托管库 / 交付分支", "delivery/consult-app", ["e52a907", "包含后端与四页实现"]],
+      ["terminal", "集成工作区 / 推送", [["把候选提交推到本单指定的交付分支，供后续验收取用。", "git push origin HEAD:refs/heads/delivery/consult-app", "…\n * [new branch] HEAD -> delivery/consult-app"]], ["候选提交已推送", [["提交", "e52a907"]]]]
+    ], "", [
       ["集成输入", "通过接口测试的后端提交与各页面的提交。"],
       ["集成输出", "交付分支上的候选提交。"]]],
     ["Cafe 一体机", "在集成回报前重启", [
       ["status", "本机 / 任务监视器", "重启前的监视器已退出", [["总任务", "CAFE-001"]]],
-      ["status", "本机 / 系统", "已重新启动", []],
+      ["terminal", "本机 / 系统启动记录", [["查看最近的启动记录，确认当前启动编号已经变化。", "journalctl --list-boots --no-pager", "-1  4d831c2a…\n 0  6792baf0…"]], ["已重新启动", []]],
       stopWorkerCodex("worker21", "已中断"),
       ["codex", "本机 / 代理人",
         ["~", "代理人进程01", [["状态", ["运行中", "已退出"]], ["用途", "托管代理人"]]],
@@ -1225,7 +1288,8 @@ const phases = [
         ["+", "集成验收", "集成", "e52a907", "通过"],
         ["+", "验收03", "CAFE-001", "e52a907", "就绪"]
       ]],
-      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件17", "集成", "远端已核对", "交付分支匹配执行21 登记的候选 e52a907"]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件17", "集成", "远端已核对", "交付分支匹配执行21 登记的候选 e52a907"]]],
+      ["terminal", "代码托管库 / 交付分支核对", [["查询远端交付分支当前指向的提交，核对执行21登记的候选。", "git ls-remote origin refs/heads/delivery/consult-app", "e52a907…\trefs/heads/delivery/consult-app"]], ["远端候选与登记一致", [["提交", "e52a907"]]]]
     ], "监视器核对远端交付分支和候选所含的五份输入。核对通过后登记集成成果，并为总任务建立针对该版本的整体验收任务。", [
       ["形式化依据", "worker21 推送前登记的分支、候选 SHA 和输入清单，与远端读取到的分支指向及候选的输入清单。"],
       ["任务板状态", "还有一项集成回报未收到。"],
@@ -1321,7 +1385,7 @@ function element(tag, className, value) {
   return node;
 }
 
-const effectLabels = { table: "数据表", file: "文件", codex: "Codex", status: "状态", message: "消息", branch: "仓库状态" };
+const effectLabels = { table: "数据表", file: "文件", codex: "Codex", terminal: "终端命令", status: "状态", message: "消息", branch: "仓库状态" };
 const taskboardTables = new Set(["任务表", "任务依赖表", "验收任务表", "执行记录表", "任务事件表"]);
 const tableChanges = {
   "+": ["diff-add", "新增"],
@@ -1413,6 +1477,24 @@ function renderOutcome(form, title, facts) {
   result.append(element("p", "effect-result-title", title));
   if (facts.length) result.append(renderFacts(facts));
   return result;
+}
+
+function renderTerminal(excerpts) {
+  const transcript = element("div", "terminal-transcript");
+  for (const [comment, command, output] of excerpts) {
+    const entry = element("div", "terminal-entry");
+    entry.append(element("p", "terminal-comment", "# " + comment));
+    if (command) {
+      const line = element("pre", "terminal-command");
+      const prompt = element("span", "terminal-prompt", "$ ");
+      prompt.setAttribute("aria-hidden", "true");
+      line.append(prompt, document.createTextNode(command));
+      entry.append(line);
+    }
+    if (output) entry.append(element("pre", "terminal-output", output));
+    transcript.append(entry);
+  }
+  return transcript;
 }
 
 function renderBranch(branch, [commit, note]) {
@@ -1798,6 +1880,7 @@ function renderChanges(changes, index) {
     }
     if (form === "file") hunk.append(diffFiles(before, events[index].materials));
     if (form === "codex") hunk.append(renderCodex(before, after));
+    if (form === "terminal") hunk.append(renderTerminal(before), renderOutcome("terminal-result", ...after));
     if (form === "chat") hunk.append(diffChat(index, location));
     if (form === "status" || form === "message") hunk.append(renderOutcome(form, before, after));
     if (form === "branch") hunk.append(renderBranch(before, after));
@@ -1824,6 +1907,7 @@ function summarizeChange(changes) {
     return location + " · " + (sign === "-" ? "移除 " : "") + preview + (count > 1 ? " 等 " + count + " 行" : "");
   }
   if (form === "codex") return location + " · " + before[1] + " / " + after[1];
+  if (form === "terminal") return location + " · " + after[0];
   if (form === "branch") return location + " · " + before + " → " + after[0];
   if (form === "chat") return location + " · " + before.split("\n")[0];
   return location + " · " + before;
