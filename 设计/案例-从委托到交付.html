@@ -524,8 +524,8 @@
     </dl>
     <p>两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。</p>
     <h3>案例</h3>
-    <p>序章讲用户委托安装 Agent 准备 Cafe 一体机。第二章从一份 PRD 和一个空仓库开始，经开发、接续、验收和签收，直到任务收工。各章单独编号，同一时点的多个动作可以并行。表格从空表开始展示，更新可按行标识追溯到此前新增。终端命令、任务编号和提交 SHA 都是目标系统的案例示例。</p>
-    <p><a href="./时间线设计与校验规则.md">时间线设计与校验规则</a></p>
+    <p>序章讲用户委托安装 Agent 准备 Cafe 一体机。第二章从 PRD 和空仓库开始，经开发、接续和验收交付体验版。第三章展示账号额度耗尽后的等待与接续。第四章展示两位用户各自提交的任务怎样并行，以及其中一单取消后另一单怎样继续。各章单独编号，同一时点的多个动作可以并行。终端命令、任务编号和提交 SHA 都是目标系统的案例示例。</p>
+    <p><a href="./专题索引.md">设计专题索引</a> · <a href="./时间线设计与校验规则.md">时间线设计与校验规则</a></p>
   </div>
 </dialog>
 <dialog class="design-overview web-design-dialog" id="web-design-dialog" aria-labelledby="web-design-title">
@@ -679,7 +679,7 @@
 </template>
 <template id="modeling-resource-selection-detail">
   <p class="detail-description">本次任务图的首选是序章登记的配置01。它对应已授权且自检通过的 codex2，本轮也有可用名额，监视器选中它启动 worker01。</p>
-  <p class="detail-description">相关专题　<a href="./资源调度与配置选择.md" target="_blank" rel="noopener">资源调度与配置选择</a>（待写）</p>
+  <p class="detail-description">相关专题　<a href="./资源调度与配置选择.md" target="_blank" rel="noopener">资源调度与配置选择</a></p>
 </template>
 <template id="git-cleanup-detail">
   <p class="detail-description">监视器确认交付分支仍指向已签收版本，再核对五条工作分支各自的提交与合入记录。Cafe 按登记的分支和预期提交清理。</p>
@@ -744,7 +744,9 @@ const workflowExcerpt = JSON.stringify({
   "总任务验收": "对集成候选版本做整体验收"
 }, null, 2);
 
-function submitDesign(worker, action, task, version, path, excerpt, { requirementVersion = 1, parallel = false } = {}) {
+function submitArtifact(worker, action, task, version, path, excerpt, {
+  requirementVersion = 1, parallel = false, config = "配置01", directory = "本次任务的成果目录"
+} = {}) {
   const output = version + " · " + path;
   return [
     worker, action,
@@ -753,8 +755,8 @@ function submitDesign(worker, action, task, version, path, excerpt, { requiremen
       ["table", "验收任务表", ["验收编号", "所属任务", "验收版本", "要求版本", "状态"], [
         ["+", task + "验收", task, output, requirementVersion, "就绪"]
       ]],
-      ["file", "本次任务的成果目录", [["+", path]]],
-      ...completedExecution("执行" + worker.slice("worker".length))
+      ["file", directory, [["+", path]]],
+      ...completedExecution("执行" + worker.slice("worker".length), config)
     ],
     "", [[path, excerpt]], parallel
   ];
@@ -771,10 +773,10 @@ function reviewedOutputs(outputs, eventId) {
   ];
 }
 
-function reviewReady(eventId, tasks) {
+function reviewReady(eventId, tasks, commission = "CAFE-001") {
   return [
     ["table", "任务事件表", ["事件编号", "任务编号", "事件", "验收清单"],
-      [["+", eventId, "CAFE-001", "待代理人验收", tasks.map(task => task + "验收").join("、")]]],
+      [["+", eventId, commission, "待代理人验收", tasks.map(task => task + "验收").join("、")]]],
     ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["+", eventId, "代理人会话01", "待领取"]]],
     ["message", "代理人会话01 / 唤醒提示", "有新的验收事项", [["事件", eventId]]]
   ];
@@ -1080,11 +1082,11 @@ const phases = [
       ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件07", "CAFE-001", "待确认", "已结束问诊能否编辑｜关联历史详情页与服务写入规则｜依据：事件05、事件06"]]],
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["+", "事件07", "代理人会话01", "待领取"]]]
     ], "监视器根据 worker05 和 worker06 的回报登记待决事项。问诊发起页、会话页和历史列表页继续设计。"],
-    submitDesign("worker07", "提交问诊发起页设计", "页面设计/问诊发起", "问诊发起页设计·第 1 版",
+    submitArtifact("worker07", "提交问诊发起页设计", "页面设计/问诊发起", "问诊发起页设计·第 1 版",
       "设计/页面/问诊发起.md", "填写并提交后，可进入问诊会话页，也可复制这次问诊的接诊链接。"),
-    submitDesign("worker08", "提交问诊会话页设计", "页面设计/问诊会话", "问诊会话页设计·第 1 版",
+    submitArtifact("worker08", "提交问诊会话页设计", "页面设计/问诊会话", "问诊会话页设计·第 1 版",
       "设计/页面/问诊会话.md", "双方打开同一个问诊会话。医生看到接诊与结束操作，两方均可交流，发送失败时可重试。", { parallel: true }),
-    submitDesign("worker09", "提交历史列表页设计", "页面设计/历史列表", "历史列表页设计·第 1 版",
+    submitArtifact("worker09", "提交历史列表页设计", "页面设计/历史列表", "历史列表页设计·第 1 版",
       "设计/页面/历史列表.md", "列出当前用户的已结束记录，可以打开每项详情。", { parallel: true }),
     ["Cafe 服务", "唤起代理人处理阻塞", [
       ["message", "代理人会话01 / 唤醒提示", "有新的待确认事项", [["总任务", "CAFE-001"], ["事件", "事件07"]]]
@@ -1127,9 +1129,9 @@ const phases = [
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件09", "执行06", ["待读取", "已读取"]]]],
       ["table", "执行记录表", ["执行编号", "要求版本"], [["~", "执行06", [1, 2]]]]
     ], "worker06 按执行06 读取事件09，将拒绝写入的条件纳入设计。", [], true],
-    submitDesign("worker05", "提交只读的历史详情页设计", "页面设计/历史详情", "历史详情页设计·第 1 版（只读）",
+    submitArtifact("worker05", "提交只读的历史详情页设计", "页面设计/历史详情", "历史详情页设计·第 1 版（只读）",
       "设计/页面/历史详情.md", "展示已结束记录及关联消息，操作区只有返回入口。", { requirementVersion: 2 }),
-    submitDesign("worker06", "提交领域服务设计", "服务设计", "领域服务设计·第 1 版（拒绝修改已结束记录）",
+    submitArtifact("worker06", "提交领域服务设计", "服务设计", "领域服务设计·第 1 版（拒绝修改已结束记录）",
       "设计/领域服务.md", "先读取问诊状态。已结束的记录可查询，写入请求返回拒绝结果。", { requirementVersion: 2, parallel: true }),
     ["任务监视器", "通知代理人验收四页设计和领域服务设计", reviewReady("事件10", ["页面设计/问诊发起", "页面设计/问诊会话", "页面设计/历史列表", "页面设计/历史详情", "服务设计"]), "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。"],
     ["代理人", "验收四页设计和领域服务设计", reviewedOutputs(["页面设计/问诊发起", "页面设计/问诊会话", "页面设计/历史列表", "页面设计/历史详情", "服务设计"], "事件10"), "代理人通过 CLI 读取并领取事件10。按页面动线和当前要求逐项验收。历史详情与服务采用更新后的只读要求，另外三页沿用未变更的要求。结果登记到这批待验记录。", [pageListMaterial]],
@@ -1138,7 +1140,7 @@ const phases = [
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行10", "数据库设计", "worker10", "配置01", "运行中"]]],
       startWorkerCodex("worker10", [["任务", "数据库设计"], ["输入", "《领域服务设计》v1"]])
     ], "领域服务设计第 1 版验收通过后，监视器将该版成果交给 worker10。"],
-    submitDesign("worker10", "提交数据库设计", "数据库设计", "数据库设计·第 1 版",
+    submitArtifact("worker10", "提交数据库设计", "数据库设计", "数据库设计·第 1 版",
       "设计/数据库.md", "问诊记录保存状态，消息关联问诊。发送标识在同一次问诊和同一发送者内唯一，冲突时在事务内读回原消息。"),
     ["任务监视器", "通知代理人验收数据库设计", reviewReady("事件11", ["数据库设计"]), "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。"],
     ["代理人", "验收数据库设计", reviewedOutputs(["数据库设计"], "事件11"), "代理人通过 CLI 读取并领取事件11。对照已验收的服务设计，确认数据结构能保存问诊状态，并能唯一识别一次发送。结果登记到这批待验记录。"],
@@ -1147,7 +1149,7 @@ const phases = [
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行11", "接口设计", "worker11", "配置01", "运行中"]]],
       startWorkerCodex("worker11", [["任务", "接口设计"], ["输入", "四页设计、领域服务设计与数据库设计"]])
     ], "四页设计、领域服务设计和数据库设计都验收通过后，监视器启动 worker11。"],
-    submitDesign("worker11", "提交各页面的后端接口约定", "接口设计", "后端接口约定·第 1 版",
+    submitArtifact("worker11", "提交各页面的后端接口约定", "接口设计", "后端接口约定·第 1 版",
       "设计/接口约定.md", "接口覆盖发起、接诊、发送、结束、历史列表及详情。接诊和结束限医生身份。消息发送接受问诊编号和发送标识，重复发送返回同一条消息，已结束记录拒绝写入。"),
     ["任务监视器", "通知代理人验收后端接口约定", reviewReady("事件12", ["接口设计"]), "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。"],
     ["代理人", "验收后端接口约定", reviewedOutputs(["接口设计"], "事件12"), "代理人通过 CLI 读取并领取事件12。把接口的输入、响应和拒绝写入条件对照四页设计及服务规则。结果登记到这批待验记录。"],
@@ -1161,9 +1163,9 @@ const phases = [
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行13", "接口用例", "worker13", "配置01", "运行中"]]],
       startWorkerCodex("worker13", [["任务", "接口用例设计"], ["输入", "接口约定与领域服务规则"]])
     ], "监视器将已验收的接口约定和领域服务规则交给 worker13，用于第 8 步的接口用例设计。", [], true],
-    submitDesign("worker12", "提交页面用例", "页面用例", "页面用例·第 1 版（含只读页面）",
+    submitArtifact("worker12", "提交页面用例", "页面用例", "页面用例·第 1 版（含只读页面）",
       "测试设计/页面用例.md", "会话页：用两个角色打开同一问诊，预期只有医生看得到接诊和结束操作。\n历史详情：打开已结束记录，预期能看到历史消息，页面无编辑入口。"),
-    submitDesign("worker13", "提交接口用例", "接口用例", "接口用例·第 1 版（含发送重试和拒绝写入）",
+    submitArtifact("worker13", "提交接口用例", "接口用例", "接口用例·第 1 版（含发送重试和拒绝写入）",
       "测试设计/接口用例.md", "用同一发送标识发送两次，预期只保存一条消息。给已结束记录发送新消息，预期请求被拒绝。", { parallel: true }),
     ["任务监视器", "通知代理人验收页面用例和接口用例", reviewReady("事件13", ["页面用例", "接口用例"]), "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。"],
     ["代理人", "验收页面用例和接口用例", reviewedOutputs(["页面用例", "接口用例"], "事件13"), "代理人通过 CLI 读取并领取事件13。核对每份用例的输入和预期结果，确认页面只读、服务拒绝写入与发送重试都有可复验的断言。结果登记到这批待验记录。"]
@@ -1434,21 +1436,267 @@ const phases = [
   ] }
 ];
 
+const resourceCase = [
+  { title: "额度耗尽与暂停", events: [
+    ["用户", "委托一单值班交接说明", [
+      ["chat", "值班交接对话", "帮我把团队值班清单整理成一页交接说明。复核后把文档发在这里，这单就算交了。"],
+      ["file", "会话01附件", [["+", "团队值班清单.md"]]]
+    ], "用户在原代理人会话发起一项独立委托，附团队值班清单。", [
+      ["团队值班清单.md", "交班时记录未结束事项、下一位负责人和需要确认的时间。"]], false, [
+      ["Cafe 对话页 · 提交值班说明", "mock-cafe-chat", ["团队值班清单.md"]]]],
+    ["Cafe 服务", "为新委托启动代理人进程03", [
+      ["codex", "本机 / 代理人",
+        ["+", "代理人进程03", [["状态", "运行中"], ["执行配置", "配置01"]]],
+        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程03"]]]]
+      ],
+      ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程03"]]]]
+    ], "会话01有新消息，Cafe 接回原会话。此时配置01可用。"],
+    ["代理人", "编排并提交值班交接任务", [
+      ["file", "代理人工作区", [["+", "值班委托/任务图.json"]]]
+    ], "代理人为这份文档提交一张独立的任务图。交付前由代理人按清单复核。", [
+      ["值班委托/任务图.json", JSON.stringify({
+        "输入": "团队值班清单.md",
+        "叶子": "整理值班说明",
+        "验收": "每个条目能指向相应的待办、负责人和确认时间",
+        "配置优先次序": ["配置01", "配置02", "配置03"],
+        "交付条件": "通过验收并向委托会话发送文档"
+      }, null, 2)]]],
+    ["Cafe 服务", "登记新总任务并启动监视器", [
+      ["file", "本次任务的输入目录", [["+", "委托材料/团队值班清单.md"]]],
+      ["table", "任务表", ["任务编号", "类型", "状态", "所属账号", "需求引用"], [
+        ["+", "CAFE-002", "总任务", "进行中", "user01", "值班清单·第 1 版 · 委托材料/团队值班清单.md"]
+      ]],
+      ["table", "任务表", ["任务编号", "上级任务", "类型", "状态"], [["+", "整理值班说明", "CAFE-002", "执行叶子", "就绪"]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件"], [["+", "事件26", "CAFE-002", "已受理"]]],
+      ["status", "本机 / 任务监视器", "已启动轮询", [["总任务", "CAFE-002"]]]
+    ], "Cafe 保存输入和任务图，启动这单自己的监视器。"],
+    ["任务监视器", "用配置01启动 worker23", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "整理值班说明", ["就绪", "运行中"]]]],
+      ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行23", "整理值班说明", "worker23", "配置01", "运行中"]]],
+      startWorkerCodex("worker23", [["任务", "整理值班说明"], ["输入", "团队值班清单·第 1 版"]])
+    ], "监视器核对值班清单与可用配置后派工。"],
+    ["worker23", "保存可接续的值班提纲", [
+      ["file", "本次任务的成果目录", [["+", "接续/值班交接提纲.md"]]]
+    ], "worker23 存下已经整理好的结构，后续尝试可以从这份提纲继续。", [
+      ["接续/值班交接提纲.md", "## 交班前\n盘点未结束事项。\n## 交班时\n逐项确认负责人和确认时间。"]]],
+    ["Cafe 服务", "确认本期额度用尽且候补暂不可用", [
+      ["status", "账号健康 / codex2", "暂缓分配新执行", [["执行23返回", "本期使用额度耗尽"], ["下一次探测", "到达重试时间后"]]],
+      ["status", "账号健康 / codex3", "临时速率受限", [["配置", "配置02"], ["后续动作", "按重试时间退避"]]],
+      ["status", "账号健康 / codex4", "授权失效", [["配置", "配置03"], ["后续动作", "等待维护人员重新授权"]]],
+      ["codex", "本机 / 代理人",
+        ["~", "代理人进程03", [["状态", ["运行中", "已退出"]], ["执行配置", "配置01"]]],
+        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程03", "—"]]]]
+      ],
+      ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["代理人进程03", "—"]]]]
+    ], "worker23 的模型调用返回额度用尽。Cafe 核对两个候补配置也不可用，停止用 codex2 分配新轮次，并结束已经空闲的代理人进程03。"],
+    ["任务监视器", "回收旧执行并登记等待资源", [
+      ["table", "执行记录表", ["执行编号", "状态"], [["~", "执行23", ["运行中", "已中断"]]]],
+      stopWorkerCodex("worker23", "已中断"),
+      ["table", "任务表", ["任务编号", "状态"], [["~", "整理值班说明", ["运行中", "等待资源"]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "接续材料"], [
+        ["+", "事件27", "整理值班说明", "执行23", "等待合格配置", "接续/值班交接提纲.md"]
+      ]],
+      ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["+", "事件27", "代理人会话01", "待领取"]]]
+    ], "监视器确认旧进程树退出后释放占用。任务板已显示等待原因，原代理人会话有待办。Cafe 暂时没有合格配置来运行代理人。"]
+  ] },
+  { title: "候补恢复与交付", events: [
+    ["Cafe 服务", "确认候补账号 codex3 恢复", [
+      ["status", "账号健康 / codex3", "可分配新执行", [["配置", "配置02"], ["验证结果", "重试时间已到，短任务通过"]]],
+      ["codex", "本机 / 代理人",
+        ["+", "代理人进程04", [["状态", "运行中"], ["执行配置", "配置02"]]],
+        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程04"]]]]
+      ],
+      ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程04"]]]],
+      ["message", "代理人会话01 / 唤醒提示", "待处理事项", [["事件", "事件27"]]]
+    ], "Cafe 用配置02通过探测后，先把一份可用名额给原代理人会话。进程04通过 Cafe 保存的会话记录与待办继续。"],
+    ["代理人", "读取等待记录并回应用户", [
+      ["chat", "值班交接对话", "刚才执行账号的额度用完了，提纲已经保存。备用账号已恢复，可以接着整理。"],
+      ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件27", "代理人会话01", ["待领取", "已处理"]]]]
+    ], "代理人通过 CLI 读取事件27和当前资源状态，向用户更新进展。该轮结束后释放推理名额。"],
+    ["任务监视器", "用配置02启动接手 worker24", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "整理值班说明", ["等待资源", "运行中"]]]],
+      ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行24", "整理值班说明", "worker24", "配置02", "运行中"]]],
+      startWorkerCodex("worker24", [["任务", "整理值班说明"], ["接续材料", "接续/值班交接提纲.md"]], "配置02")
+    ], "配置02已有名额，监视器按原计划启动下一次执行并交付上次保存的提纲。"],
+    ["Cafe 服务", "确认 codex2 的使用额度已经恢复", [
+      ["status", "账号健康 / codex2", "可分配新执行", [["配置", "配置01"], ["验证结果", "额度恢复后短任务通过"], ["执行24", "继续使用配置02"]]]
+    ], "codex2 恢复分配资格。执行24沿用本次配置直到结束。"],
+    submitArtifact("worker24", "提交值班交接说明", "整理值班说明", "值班交接说明·第 1 版",
+      "交付/值班交接.md", "列出未结束事项，并为每项填写下一位负责人和需要确认的时间。交班时由接班者逐项确认。", { config: "配置02" }),
+    ["任务监视器", "提醒代理人复核值班交接说明", reviewReady("事件28", ["整理值班说明"], "CAFE-002"), "成果已保存，监视器登记验收事项并唤醒原代理人会话。"],
+    ["代理人", "复核并交付值班交接说明", [
+      ...reviewedOutputs(["整理值班说明"], "事件28"),
+      ["chat", "值班交接对话", "整理好了。每一项都有负责人和确认时间，我把复核过的《值班交接说明》发给你。"],
+      ["message", "代理人会话01 / 交付附件", "可以查看和下载", [["已验收文档", "交付/值班交接.md"]]],
+      ["table", "任务表", ["任务编号", "状态", "成果引用"], [
+        ["~", "CAFE-002", ["进行中", "待收尾"], ["—", "值班交接说明·第 1 版 · 交付/值班交接.md"]]
+      ]]
+    ], "代理人核对清单并登记验收通过，再按用户约定交付原会话。", [], false, [
+      ["Cafe 对话页 · 交付值班说明", "mock-cafe-chat", ["值班交接.md"]]]],
+    ["任务监视器", "关闭值班交接任务", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "CAFE-002", ["待收尾", "已完成"]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件"], [["+", "事件29", "CAFE-002", "已完成"]]],
+      ["status", "本机 / 任务监视器", "已停止本单轮询", [["总任务", "CAFE-002"]]]
+    ], "监视器核对已验收文档发送成功、两次执行均已退出，完成本单。"],
+    ["Cafe 服务", "回收空闲的代理人进程04", [
+      ["codex", "本机 / 代理人",
+        ["~", "代理人进程04", [["状态", ["运行中", "已退出"]], ["执行配置", "配置02"]]],
+        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程04", "—"]]]]
+      ],
+      ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["代理人进程04", "—"]]]]
+    ], "没有可立即处理的新输入，空闲时间到期后退出进程。会话和已验收文档可继续查阅。"]
+  ] }
+];
+
+function proxySessionChange(user, session, process, config, starting) {
+  const binding = starting ? ["—", process] : [process, "—"];
+  return [
+    ["codex", "本机 / 代理人",
+      [starting ? "+" : "~", process, [["状态", starting ? "运行中" : ["运行中", "已退出"]], ["执行配置", config]]],
+      ["~", session, [["所属用户", user], ["承载进程", binding]]]
+    ],
+    ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", session, binding]]]
+  ];
+}
+
+const cooperationCase = [
+  { title: "两单进入 Cafe", events: [
+    ["用户02", "启用账号并进入自己的代理人会话", [
+      ["table", "用户账号表", ["登录名", "密码校验信息", "当前启用链接", "状态"], [
+        ["~", "user02", ["未设置", "已保存"], ["已签发", "—"], ["待启用", "已启用"]]
+      ]],
+      ["status", "登录入口 / 用户身份", "进入已开通的会话", [["账号", "user02"], ["会话", "代理人会话02"]]]
+    ], "同事使用尚在有效期内的专属链接，在 Cafe 页面设密后，从首页选择 user02 登录。", [], false, [
+      ["Cafe 启用页 · user02", "mock-cafe-activate", [], { account: "user02" }],
+      ["Cafe 首页 · user02 登录", "mock-cafe-login", [], { account: "user02" }]]],
+    ["用户01", "发送手册复核委托", [
+      ["chat", "手册复核对话", "按这份清单复核团队手册，给我一份复核结果就行。"],
+      ["file", "会话01附件", [["+", "手册复核清单.md"]]]
+    ], "", [["手册复核清单.md", "检查安装步骤和升级步骤是否明确，列出检查结果。"]], false, [
+      ["Cafe 对话页 · 手册复核", "mock-cafe-chat", ["手册复核清单.md"], { chatTitle: "手册复核" }]]],
+    ["用户02", "发送资料整理委托", [
+      ["chat", "资料整理对话", "帮我按这份清单整理这次会议的资料，先给我一份草稿。"],
+      ["file", "会话02附件", [["+", "会议资料清单.md"]]]
+    ], "", [["会议资料清单.md", "整理会议议程、决定和后续事项三类资料。"]], true, [
+      ["Cafe 对话页 · 资料整理", "mock-cafe-chat", ["会议资料清单.md"], { chatTitle: "资料整理" }]]],
+    ["Cafe 服务", "按各自会话接入两个代理人", [
+      ...proxySessionChange("user01", "代理人会话01", "代理人进程05", "配置01", true),
+      ...proxySessionChange("user02", "代理人会话02", "代理人进程06", "配置01", true)
+    ], "两个账户各有待处理消息。Cafe 按会话归属分别启动进程，每个进程只收到自己的输入。"],
+    ["代理人01", "提交手册复核任务图", [
+      ["message", "Cafe CLI / 收到委托", "提交手册复核", [["会话", "代理人会话01"], ["输入", "手册复核清单.md"], ["交付", "代理人确认后发送复核结果"]]]
+    ]],
+    ["代理人02", "提交资料整理任务图", [
+      ["message", "Cafe CLI / 收到委托", "提交资料整理", [["会话", "代理人会话02"], ["输入", "会议资料清单.md"], ["交付", "代理人确认后发送整理草稿"]]]
+    ], "", [], true],
+    ["Cafe 服务", "登记两单各自的输入与监视器", [
+      ["file", "CAFE-003 的输入目录", [["+", "委托材料/手册复核清单.md"]]],
+      ["file", "CAFE-004 的输入目录", [["+", "委托材料/会议资料清单.md"]]],
+      ["table", "任务表", ["任务编号", "类型", "状态", "所属账号", "需求引用"], [
+        ["+", "CAFE-003", "总任务", "进行中", "user01", "复核清单·第 1 版 · 委托材料/手册复核清单.md"],
+        ["+", "CAFE-004", "总任务", "进行中", "user02", "资料清单·第 1 版 · 委托材料/会议资料清单.md"]
+      ]],
+      ["table", "任务表", ["任务编号", "上级任务", "类型", "状态"], [
+        ["+", "复核手册", "CAFE-003", "执行叶子", "就绪"],
+        ["+", "整理会议资料", "CAFE-004", "执行叶子", "就绪"]
+      ]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件"], [["+", "事件30", "CAFE-003", "已受理"], ["+", "事件31", "CAFE-004", "已受理"]]],
+      ["status", "本机 / 任务监视器", "已启动轮询", [["总任务", "CAFE-003"], ["监视器", "任务监视器03"]]],
+      ["status", "本机 / 任务监视器", "已启动轮询", [["总任务", "CAFE-004"], ["监视器", "任务监视器04"]]]
+    ], "每单在各自的输入目录保存清单，使用独立任务图与监视器。提交轮次结束后，两位代理人归还推理名额，会话进程仍可接收新消息。"],
+    ["任务监视器03", "启动手册复核 worker25", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "复核手册", ["就绪", "运行中"]]]],
+      ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行25", "复核手册", "worker25", "配置01", "运行中"]]],
+      startWorkerCodex("worker25", [["任务", "复核手册"], ["输入", "本单授权的手册和复核清单"]])
+    ]],
+    ["任务监视器04", "启动资料整理 worker26", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "整理会议资料", ["就绪", "运行中"]]]],
+      ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行26", "整理会议资料", "worker26", "配置01", "运行中"]]],
+      startWorkerCodex("worker26", [["任务", "整理会议资料"], ["输入", "本单授权的会议资料和清单"]])
+    ], "此时配置01有两个可用名额，各单分别取得一个。", [], true]
+  ] },
+  { title: "一单取消，另一单继续", events: [
+    ["用户02", "在自己的会话里取消资料整理", [
+      ["chat", "资料整理对话", "那场会议取消了，资料不用再整理，这单停一下。"]
+    ], "", [], false, [["Cafe 对话页 · 取消资料整理", "mock-cafe-chat", [], { chatTitle: "资料整理" }]]],
+    ["代理人02", "登记取消决定", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "CAFE-004", ["进行中", "取消中"]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "来源"], [["+", "事件32", "CAFE-004", "取消已请求", "user02 在代理人会话02的指令"]]]
+    ], "代理人经 CLI 对本账号的 CAFE-004 请求取消。Cafe 停止该总任务的新派工。"],
+    ["任务监视器04", "向执行26发送停止信号", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "整理会议资料", ["运行中", "取消中"]]]],
+      ["message", "执行26 / 停止信号", "停止当前工作并退出", [["总任务", "CAFE-004"], ["来源", "事件32"]]]
+    ], "监视器按取消记录通知归属于本单的执行26收尾。执行25仍在自己的工作区运行。"],
+    ["worker26", "保存已整理的草稿并退出", [
+      ["file", "CAFE-004 的成果目录", [["+", "接续/会议资料草稿.md"]]],
+      ["table", "执行记录表", ["执行编号", "状态"], [["~", "执行26", ["运行中", "已中断"]]]],
+      stopWorkerCodex("worker26", "已中断")
+    ], "worker26 在退出前按停止信号回报，草稿按这单的权限保留。", [["接续/会议资料草稿.md", "会议议程已汇总，决定与后续事项尚未整理。"]]],
+    ["任务监视器04", "结束资料整理任务", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "整理会议资料", ["取消中", "已取消"]], ["~", "CAFE-004", ["取消中", "已取消"]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件"], [["+", "事件33", "CAFE-004", "取消完成"]]],
+      ["message", "代理人会话02 / 任务状态", "CAFE-004 已取消", [["草稿", "接续/会议资料草稿.md"]]],
+      ["status", "本机 / 任务监视器", "已停止本单轮询", [["总任务", "CAFE-004"]]]
+    ], "监视器确认执行26已退出后归还名额，结束本单轮询。保留草稿由会话02按权限查看。"],
+    submitArtifact("worker25", "提交手册复核结果", "复核手册", "手册复核·第 1 版",
+      "交付/手册复核.md", "安装：手册包含账号授权和试跑。\n升级：手册包含暂停新派工、持久数据恢复检查及升级后复验。", { directory: "CAFE-003 的成果目录" }),
+    ["任务监视器03", "提醒代理人复核交付材料", reviewReady("事件34", ["复核手册"], "CAFE-003"), "按本单计划提醒会话01读取待验材料。"],
+    ["代理人01", "验收并交付手册复核结果", [
+      ...reviewedOutputs(["复核手册"], "事件34"),
+      ["chat", "手册复核对话", "复核完了，安装和升级步骤的检查结果都在附件里。"],
+      ["message", "代理人会话01 / 交付附件", "可以查看和下载", [["文档", "交付/手册复核.md"]]],
+      ["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "CAFE-003", ["进行中", "待收尾"], ["—", "手册复核·第 1 版 · 交付/手册复核.md"]]]]
+    ], "代理人01确认两项检查的结果和来源齐全，把成果发到对应会话。", [], false, [
+      ["Cafe 对话页 · 手册复核结果", "mock-cafe-chat", ["手册复核.md"], { chatTitle: "手册复核" }]]],
+    ["任务监视器03", "完成手册复核任务", [
+      ["table", "任务表", ["任务编号", "状态"], [["~", "CAFE-003", ["待收尾", "已完成"]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件"], [["+", "事件35", "CAFE-003", "已完成"]]],
+      ["status", "本机 / 任务监视器", "已停止本单轮询", [["总任务", "CAFE-003"]]]
+    ], "该单按自己的交付要求完成。总任务和验收记录继续保留。"],
+    ["Cafe 服务", "按各自空闲时间收回两个代理人进程", [
+      ...proxySessionChange("user01", "代理人会话01", "代理人进程05", "配置01", false),
+      ...proxySessionChange("user02", "代理人会话02", "代理人进程06", "配置01", false)
+    ], "两条会话继续各自保存。进程退出后，用户仍能查看各自的任务和会话记录。"]
+  ] }
+];
+
 const chapters = [
   { id: "installation", label: "序章", title: "准备 Cafe 一体机", phases: [installation] },
-  { id: "delivery", label: "第二章", title: "从委托到交付", phases }
+  { id: "delivery", label: "第二章", title: "从委托到交付", phases },
+  { id: "resource", label: "第三章", title: "执行账号额度耗尽", phases: resourceCase },
+  { id: "cooperation", label: "第四章", title: "并行委托中的取消", phases: cooperationCase }
 ];
 const chapterPhases = chapters.flatMap((chapter, chapterIndex) => chapter.phases.map(
-  (phase, index) => ({ ...phase, chapterIndex, id: chapter.id === "delivery" ? "phase-" + (index + 1) : "installation-phase-" + (index + 1) })
+  (phase, index) => ({ ...phase, chapterIndex, id: chapter.id === "delivery" ? "phase-" + (index + 1) : chapter.id + "-phase-" + (index + 1) })
 ));
+const actionTopics = {
+  "为两人开通账号和专属会话": "多用户与任务隔离",
+  "编排本次任务图": "委托与任务上下文",
+  "执行领域建模门禁验收": "门禁与成果验收",
+  "按页面清单展开单页面设计": "任务图与增量调度",
+  "唤起代理人处理阻塞": "任务反馈与代理人决策",
+  "发现 worker15 超时未回报": "运行观测与排障",
+  "恢复任务板和本机接续": "恢复取消与收尾",
+  "核验候选确实合入全部交付输入": "Git权限与交付",
+  "确认本期额度用尽且候补暂不可用": "资源调度与配置选择",
+  "确认候补账号 codex3 恢复": "一体机codex进程生命周期",
+  "登记两单各自的输入与监视器": "多用户与任务隔离",
+  "向执行26发送停止信号": "恢复取消与收尾"
+};
 const actorKinds = {
   "用户": ["human", "人类"],
+  "用户01": ["human", "人类"],
+  "用户02": ["human", "人类"],
   "安装 Agent": ["agent", "Agent"],
   "代理人": ["agent", "Agent"],
+  "代理人01": ["agent", "Agent"],
+  "代理人02": ["agent", "Agent"],
   "Cafe CLI": ["engineering", "工程"],
   "Cafe 服务": ["engineering", "工程"],
   "Cafe 一体机": ["engineering", "工程"],
-  "任务监视器": ["engineering", "工程"]
+  "任务监视器": ["engineering", "工程"],
+  "任务监视器03": ["engineering", "工程"],
+  "任务监视器04": ["engineering", "工程"]
 };
 
 const timeline = document.getElementById("timeline");
@@ -1667,7 +1915,7 @@ function diffChat(index, location) {
   for (const [i, [who, message]] of messages.entries()) {
     const current = i === messages.length - 1;
     const item = element("li", "chat-message");
-    item.dataset.speaker = who;
+    item.dataset.speaker = who.replace(/\d+$/, "");
     if (current) item.dataset.current = "";
     const speaker = who + (current ? " · 本步消息" : "");
     item.append(element("div", "chat-speaker", speaker), element("p", "chat-bubble", message));
@@ -1676,8 +1924,9 @@ function diffChat(index, location) {
   return list;
 }
 
-function renderWebDesign(template, index, attachments) {
+function renderWebDesign(template, index, attachments, { account, chatTitle } = {}) {
   const screen = document.getElementById(template).content.cloneNode(true);
+  if (account) screen.querySelector(".mock-login-account strong").textContent = account;
   const accountList = screen.querySelector(".mock-account-list");
   if (accountList) {
     const currentLogin = screen.querySelector(".mock-login-account strong").textContent;
@@ -1687,7 +1936,7 @@ function renderWebDesign(template, index, attachments) {
         account.dataset.selected = "";
         account.append(element("span", "", "已选择"));
       }
-      if (login === accountList.dataset.pendingAccount) {
+      if (login !== account && login === accountList.dataset.pendingAccount) {
         account.append(element("span", "", "待启用"));
       }
       accountList.append(account);
@@ -1695,15 +1944,22 @@ function renderWebDesign(template, index, attachments) {
   }
   const log = screen.querySelector(".mock-chat-log");
   if (!log) return screen;
-  const messages = recentChat(index, "委托对话").slice(-2);
+  const location = events[index].changes.find(([kind]) => kind === "chat")?.[1] || "委托对话";
+  const messages = recentChat(index, location).slice(-2);
+  const thread = chatTitle || (location === "值班交接对话" ? "值班交接说明" : "");
+  if (thread) {
+    screen.querySelector(".mock-thread").textContent = thread;
+    screen.querySelector(".mock-chat-main > header").textContent = thread;
+  }
   if (!messages.length) {
     screen.querySelector(".mock-thread").textContent = "我的代理人";
     screen.querySelector(".mock-chat-main > header").textContent = "我的代理人";
   }
   for (const [i, [who, message]] of messages.entries()) {
     const turn = element("li", "mock-turn");
-    turn.dataset.speaker = who;
-    turn.append(element("span", "", who === "代理人" ? "助手" : "我"), element("p", "", message));
+    const speaker = who.replace(/\d+$/, "");
+    turn.dataset.speaker = speaker;
+    turn.append(element("span", "", speaker === "代理人" ? "助手" : "我"), element("p", "", message));
     if (i === messages.length - 1 && attachments.length) {
       const files = element("div", "mock-attachments");
       files.append(...attachments.map(name => element("span", "", name)));
@@ -1717,7 +1973,7 @@ function renderWebDesign(template, index, attachments) {
 function renderWebDesigns(designs, index) {
   const gallery = element("section", "web-designs");
   gallery.setAttribute("aria-label", "网页设计稿");
-  for (const [title, template, attachments = []] of designs) {
+  for (const [title, template, attachments = [], options] of designs) {
     const card = element("figure", "web-design");
     const caption = element("figcaption", "");
     const button = element("button", "web-design-toggle");
@@ -1726,11 +1982,11 @@ function renderWebDesigns(designs, index) {
     button.append(element("span", "", title), element("span", "", "放大查看"));
     const preview = element("div", "web-design-preview web-design-frame");
     preview.setAttribute("aria-hidden", "true");
-    preview.append(renderWebDesign(template, index, attachments));
+    preview.append(renderWebDesign(template, index, attachments, options));
     button.addEventListener("click", () => {
       button.focus({ preventScroll: true });
       webDesignTitle.textContent = title;
-      webDesignFull.replaceChildren(renderWebDesign(template, index, attachments));
+      webDesignFull.replaceChildren(renderWebDesign(template, index, attachments, options));
       webDesignDialog.showModal();
       webDesignDialog.scrollTop = 0;
     });
@@ -2089,7 +2345,8 @@ function rememberSelection() {
   try {
     sessionStorage.setItem(selectionStorageKey, JSON.stringify({
       action: events[activeIndex].key,
-      detailOpen: detail.classList.contains("is-open")
+      detailOpen: detail.classList.contains("is-open"),
+      anchor: location.hash
     }));
   } catch {
     // Some embedded previews restrict browser storage.
@@ -2129,6 +2386,17 @@ function select(index, options = {}) {
     detailBody.append(typeof event.description === "string"
       ? element("p", "detail-description", event.description)
       : event.description.cloneNode(true));
+  }
+  const topic = actionTopics[event.action];
+  if (topic) {
+    const label = element("p", "detail-description", "相关专题　");
+    const title = { "恢复取消与收尾": "恢复、取消与收尾", "Git权限与交付": "Git 权限与交付", "一体机codex进程生命周期": "一体机 Codex 进程生命周期" };
+    const link = element("a", "", title[topic] || topic);
+    link.href = "./" + topic + ".md";
+    link.target = "_blank";
+    link.rel = "noopener";
+    label.append(link);
+    detailBody.append(label);
   }
   if (event.webDesigns.length) detailBody.append(renderWebDesigns(event.webDesigns, index));
   detailBody.append(renderChanges(event.changes, index));
@@ -2225,7 +2493,17 @@ try {
   // Use the first action when storage is unavailable or invalid.
 }
 const restoredIndex = events.findIndex(event => event.key === savedSelection?.action);
-if (restoredIndex >= 0) {
+function linkedAction() {
+  return events.findIndex(event =>
+    location.hash === "#chapter-" + chapters[event.chapterIndex].id ||
+    location.hash === "#" + chapterPhases[event.phaseIndex].id
+  );
+}
+window.addEventListener("hashchange", () => select(linkedAction(), { scroll: true }));
+const linkedIndex = linkedAction();
+if (linkedIndex >= 0 && (restoredIndex < 0 || savedSelection.anchor !== location.hash)) {
+  select(linkedIndex, { scroll: true });
+} else if (restoredIndex >= 0) {
   select(restoredIndex, { scroll: true, open: savedSelection.detailOpen });
   if (!detail.classList.contains("is-open")) events[restoredIndex].button.focus({ preventScroll: true });
 } else {
