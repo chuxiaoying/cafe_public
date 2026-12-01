@@ -1452,7 +1452,7 @@ function select(index, options = {}) {
         entry.tabIndex = -1;
         entry.append(element("h4", "", label));
       } else {
-        entry.open = materialIndex === 0 || label === wiringMaterial[0];
+        entry.open = true;
         entry.append(element("summary", "", label));
       }
       const textTag = filePaths.has(label) ? "pre" : "p";
