@@ -1,0 +1,25 @@
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_a43db732e312b5 510-512,669-670,801-802,804-805,807,812-814,817,841
+  s_a5107de38206bf::t_7b069cd0cbffa6 1036-1037,1054,1056-1062,1066,1076,1083-1089,1093,1096,1172-1173,1181,1183-1189,1194
+  s_a5107de38206bf::t_55928775ddfe10 1337-1338,1371-1372,1379,1383-1389,1392,1449
+设计/时间线设计与校验规则.md
+  s_a5107de38206bf::t_55928775ddfe10 21,33-34,53
+实现/README.md
+  s_a5107de38206bf::t_55928775ddfe10 41-42,44-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "40bcce0bfedbf3679f2b1eb6ef359b5504bcac12",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
