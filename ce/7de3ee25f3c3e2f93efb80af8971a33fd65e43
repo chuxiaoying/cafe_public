@@ -1,0 +1,32 @@
+设计/待写专题/执行资源选择.md
+  s_a5107de38206bf::t_e03a1da052ea16 1
+设计/案例-从委托到交付.md
+  s_a5107de38206bf::t_c0429e661a9c82 7,17,29
+  s_a5107de38206bf::t_e03a1da052ea16 3,9,11,13,15,19,21,23,25-28
+"设计/待写专题/Git 权限.md"
+  s_a5107de38206bf::t_e03a1da052ea16 1
+设计/待写专题/验收证据与放行.md
+  s_a5107de38206bf::t_e03a1da052ea16 1
+设计/待写专题/任务图的就绪判断与变更.md
+  s_a5107de38206bf::t_e03a1da052ea16 1
+设计/待写专题/执行中断后的接续.md
+  s_a5107de38206bf::t_e03a1da052ea16 1
+设计/总纲.md
+  s_a5107de38206bf::t_e03a1da052ea16 13,15,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ce7de3ee25f3c3e2f93efb80af8971a33fd65e43",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
