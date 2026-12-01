@@ -1,0 +1,28 @@
+设计/决策记录.md
+  s_a5107de38206bf::t_ac2ce41536a347 12-19
+实现/cafe/domain.py
+  s_a5107de38206bf::t_ac2ce41536a347 1-3,6-8,15,18-31,35-37,41
+  s_a5107de38206bf::t_3b316a84d40704 4-5,9-14,16-17,32-34,38-40
+实现/cafe/adapters.py
+  s_a5107de38206bf::t_51fb22d4334f14 1-37
+实现/cafe/reconcile.py
+  s_a5107de38206bf::t_1f227d7ad576c2 1-23
+实现/tests/test_domain.py
+  s_a5107de38206bf::t_75592ea81f3aa1 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "127fdeced6caabf641ad90b7b96a2fdbe1905ac3",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
