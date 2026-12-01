@@ -1,0 +1,41 @@
+设计/案例-从委托到交付.md
+  s_a5107de38206bf::t_4549acd19d15c1 45,52-54,57-59,62,70,106-116,124,135,156-158
+设计/总纲.md
+  s_a5107de38206bf::t_d550ca97ddf1b4 7,9,15-22
+  s_85b97adf1e602f::t_83f02f80c8ab64 23
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_3bf470d6f07570 399,423,450,454-462,546-547,648,692
+  s_a5107de38206bf::t_7d8234291099c1 685-689,693
+  s_a5107de38206bf::t_eeba61b1093908 740,742,747-748,755-756,952,1028,1041-1103,1154,1287
+  s_a5107de38206bf::t_739eb21aaf268e 202-207,381,383,385-386
+  s_a5107de38206bf::t_f439cf00402a9c 189-201,378-380,382,384,387-390,394,550
+  s_a5107de38206bf::t_2d86d3ba158ed9 400-401,424,445,451-453,463,487-490,492-493,497-498,513,519-520,524-525
+  s_a5107de38206bf::t_0e768ce28dab1e 1125-1127
+实现/README.md
+  s_a5107de38206bf::t_f3f945ca8cde40 38
+  s_a5107de38206bf::t_36d6a01e1a9377 37,39-40,45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5913eac012ba65e9bf1120374c8c5c8bc57971b2",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
