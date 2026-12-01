@@ -1,0 +1,44 @@
+cafe/scheduler.py
+  s_a5107de38206bf::t_3982105b900f6c 1-6
+cafe/api.py
+  s_a5107de38206bf::t_3982105b900f6c 1-2,5-7,12-117
+  s_a5107de38206bf::t_6bdf0088581fa8 3-4,8-11
+cafe/worker.py
+  s_a5107de38206bf::t_3982105b900f6c 1-78,80-122
+  s_a5107de38206bf::t_6bdf0088581fa8 79
+cafe/cli.py
+  s_a5107de38206bf::t_3982105b900f6c 1-55
+deploy/cafe.service
+  s_a5107de38206bf::t_3982105b900f6c 1-13
+tests/test_store.py
+  s_a5107de38206bf::t_3982105b900f6c 1-32
+README.md
+  s_a5107de38206bf::t_3982105b900f6c 3,5,7-11,13,15-18,20-59
+.gitignore
+  s_a5107de38206bf::t_3982105b900f6c 1-8
+cafe/__init__.py
+  s_a5107de38206bf::t_3982105b900f6c 1-3
+deploy/cafe-worker.service
+  s_a5107de38206bf::t_3982105b900f6c 1-18
+cafe/db.py
+  s_a5107de38206bf::t_3982105b900f6c 1-203,205-211,214-217,219-225,228-237
+  s_a5107de38206bf::t_928398deb90a7d 204,212-213,218,226-227
+docs/architecture.md
+  s_a5107de38206bf::t_3982105b900f6c 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9b8ecbe4a9073e1d124e5216d6af0e29f34d483a",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
