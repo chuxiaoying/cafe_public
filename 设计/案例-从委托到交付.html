@@ -502,7 +502,7 @@
     <h3>架构与分工</h3>
     <dl>
       <dt>代理人编排工作</dt>
-      <dd>用户和代理人先约定可复用的研发 SOP，保存到团队资料库。代理人再结合本次需求与仓库，编排可变更的任务图（workflow），对图、子任务上下文和指导执行的 skill 负责。任务图声明依赖、输入输出、适用的 skill 和验收门禁。父任务组织工作，叶子任务承担执行，集成是执行节点。验收任务属于被验收的节点，总任务的验收针对交付候选版本。</dd>
+      <dd>Cafe 为会话加载代理人 Skill。代理人据此复用适用的团队 SOP，遇到需要确认的流程再和用户商定。代理人结合本次需求与仓库编排可变更的任务图（workflow），对图、子任务上下文和指导执行的 skill 负责。任务图声明依赖、输入输出、适用的 skill 和验收门禁。父任务组织工作，叶子任务承担执行，集成是执行节点。验收任务属于被验收的节点，总任务的验收针对交付候选版本。</dd>
       <dt>监视器推进任务图</dt>
       <dd>任务板（taskboard）记录任务图、讨论、决定和验收结果。每个总任务有一个工程监视器，按依赖和门禁判断就绪，再按资源策略选择账号、模型和推理档位来启动 Codex worker。任务板关联执行尝试与 worker 编号，worker 据此回报进展、成果或阻塞。监视器核对验收结论和成果版本，再放行下游。同一叶子可以有多次执行尝试。正常轮询和重启恢复都以任务板上的当前计划及未完成事项为依据。</dd>
       <dt>工程依据可读取的记录采取动作</dt>
@@ -675,7 +675,7 @@
   <p>安装 Agent 从用户发来的 Cafe Git 仓库读取使用区，以仓库里的安装流程为依据。<a href="../使用/初始化执行机.md">查看初始化执行机手册</a></p>
 </template>
 <template id="first-codex-start-detail">
-  <p class="detail-description">用户发来首条消息后，Cafe 启动代理人进程01，接入开户时已经建立的代理人会话01，把这条消息交给代理人处理。</p>
+  <p class="detail-description">用户发来首条消息后，Cafe 启动代理人进程01，接入开户时已建立的会话，先加载序章安装的代理人 Skill，再把首条消息与委托材料交给代理人。</p>
   <p class="detail-description">相关专题　<a href="./一体机codex进程生命周期.md" target="_blank" rel="noopener">一体机codex进程生命周期</a>（初稿）</p>
 </template>
 <template id="modeling-resource-selection-detail">
@@ -689,6 +689,10 @@
 <script>
 const pageListMaterial = ["页面清单", document.getElementById("page-list-material").content];
 const sopMaterial = ["团队研发 SOP（十步流程）", document.getElementById("development-sop-material").content];
+const proxySkillVersion = "Cafe 代理人 Skill · 第 1 版";
+const proxySkillPath = "opt/cafe/skills/cafe-proxy/SKILL.md";
+const proxySopPath = "opt/cafe/skills/cafe-proxy/references/应用研发流程.md";
+const proxySkillExcerpt = "# Cafe 代理人 · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据本次目标和参考资料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再编排本单任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。";
 const wiringMaterial = ["接线示例 · 页面内容、样式与接口", document.getElementById("wiring-example").content];
 const installationGuide = ["安装依据", document.getElementById("installation-guide").content];
 const cafeAccounts = [
@@ -836,8 +840,9 @@ const installation = { title: "安装与交接", events: [
     ["terminal", "目标主机 / 执行机安装", [
       ["从仓库根目录运行安装脚本，准备服务单元、环境文件和数据库。", "sudo ./实现/打包/安装执行机.sh", "已生成 /etc/cafe/cafe.env，请先填写并确认 Codex 账号，再启动 worker。\ninitialized /var/lib/cafe/cafe.db"]
     ], ["安装文件与本机数据库已就绪", [["本机数据库", "/var/lib/cafe/cafe.db"]]]],
-    ["file", "目标主机", [["+", "etc/systemd/system/cafe.service"], ["+", "etc/systemd/system/cafe-worker.service"], ["+", "etc/cafe/cafe.env"]]]
-  ], "安装 Agent 按使用区手册运行仓库中的安装脚本，落地 Cafe 代码、服务单元和本机任务存储。"],
+    ["file", "目标主机", [["+", "etc/systemd/system/cafe.service"], ["+", "etc/systemd/system/cafe-worker.service"], ["+", "etc/cafe/cafe.env"], ["+", proxySkillPath], ["+", proxySopPath]]]
+  ], "安装 Agent 安装 Cafe 代码、服务单元和本机任务存储，同时装入案例发布包提供的代理人 Skill 与参考流程。", [
+    [proxySkillPath, proxySkillExcerpt], [proxySopPath, sopMaterial[1]]]],
   ["Cafe 服务", "启动本机控制面", [
     ["terminal", "本机 / 控制面", [
       ["安装脚本启动控制面后，用本机地址检查服务是否已响应。", "curl -fsS http://127.0.0.1:8787/healthz", '{"ok": true, "service": "cafe"}']
@@ -930,12 +935,12 @@ const phases = [
       ["codex", "本机 / 代理人",
         ["+", "代理人进程01", [["状态", "运行中"], ["用途", "托管代理人"]]],
         ["~", "代理人会话01", [
-          ["所属用户", "user01"], ["承载进程", ["—", "代理人进程01"]]
+          ["所属用户", "user01"], ["承载进程", ["—", "代理人进程01"]], ["已加载 Skill", proxySkillVersion]
         ]]
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程01"]]]]
     ], document.getElementById("first-codex-start-detail").content],
-    ["代理人", "拟定开发计划", [["chat", "委托对话", "开工前，我们先把每一步要用什么、交什么、怎么验定下来。我拟了一份十步计划，你看看。"]], "代理人发来十步 SOP 草案，用后端开发举例，拿到设计和接口用例后，交回可运行的代码和可以复查的测试结果。", [
+    ["代理人", "提议先确认研发流程", [["chat", "委托对话", "这单要从空仓库做到能试用。开工前，我们先定一下每一步要用什么、交什么、怎么验。我根据你的需求拟了十步，你看看。"]], "代理人按启动时加载的 Skill 查团队资料库。这是从零开发到交付的委托，目前没有已确认的适用 SOP。它参考随包提供的应用研发流程，结合 PRD 起草十步方案，请用户确认。", [
       ["十步研发 SOP 草案", sopMaterial[1]]]],
     ["用户", "确认研发流程和验收要求", [["chat", "委托对话", "流程就按这版，存到团队资料库。体验版我确认后，这单已经合进去的工作分支可以清掉。"]], "用户确认可复用的研发流程，并约定本单签收后的工作分支清理范围。", [], false, [
       ["Cafe 对话页 · 确认计划", "mock-cafe-chat"]]],
@@ -1388,12 +1393,12 @@ const phases = [
         ["+", "代理人进程02", [["状态", "运行中"], ["用途", "托管代理人"]]],
         ["~", "代理人会话01", [
           ["所属用户", "user01"], ["总任务", "CAFE-001"],
-          ["承载进程", ["—", "代理人进程02"]]
+          ["承载进程", ["—", "代理人进程02"]], ["已加载 Skill", proxySkillVersion]
         ]]
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程02"]]]],
       ["message", "代理人会话01 / 唤醒提示", "有新的交付结果", [["总任务", "CAFE-001"], ["事件", "事件23"]]]
-    ], "事件23登记后，Cafe 启动代理人进程02，接回代理人会话01并提示读取交付结果。此时 user01 还没有登录。"],
+    ], "事件23登记后，Cafe 启动代理人进程02，沿用代理人会话01的 Skill 版本，接回原会话并提示读取交付结果。此时 user01 还没有登录。"],
     ["代理人", "读取交付与验收记录", [
       ["message", "代理人 / 会话输入", "可交付版本 e52a907，附构建产物与验收记录", [["总任务", "CAFE-001"], ["事件", "事件23"]]],
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件23", "代理人会话01", ["待领取", "处理中"]]]]
@@ -1466,7 +1471,7 @@ const resourceCase = [
     ["Cafe 服务", "为新委托启动代理人进程03", [
       ["codex", "本机 / 代理人",
         ["+", "代理人进程03", [["状态", "运行中"], ["执行配置", "配置01"]]],
-        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程03"]]]]
+        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程03"]], ["已加载 Skill", proxySkillVersion]]]
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程03"]]]]
     ], "会话01有新消息，Cafe 接回原会话。此时配置01可用。"],
@@ -1523,7 +1528,7 @@ const resourceCase = [
       ["status", "账号健康 / codex3", "可分配新执行", [["配置", "配置02"], ["验证结果", "重试时间已到，短任务通过"]]],
       ["codex", "本机 / 代理人",
         ["+", "代理人进程04", [["状态", "运行中"], ["执行配置", "配置02"]]],
-        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程04"]]]]
+        ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程04"]], ["已加载 Skill", proxySkillVersion]]]
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程04"]]]],
       ["message", "代理人会话01 / 唤醒提示", "待处理事项", [["事件", "事件28"]]]
@@ -1569,10 +1574,12 @@ const resourceCase = [
 
 function proxySessionChange(user, session, process, config, starting) {
   const binding = starting ? ["—", process] : [process, "—"];
+  const sessionFacts = [["所属用户", user], ["承载进程", binding]];
+  if (starting) sessionFacts.push(["已加载 Skill", proxySkillVersion]);
   return [
     ["codex", "本机 / 代理人",
       [starting ? "+" : "~", process, [["状态", starting ? "运行中" : ["运行中", "已退出"]], ["执行配置", config]]],
-      ["~", session, [["所属用户", user], ["承载进程", binding]]]
+      ["~", session, sessionFacts]
     ],
     ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", session, binding]]]
   ];
@@ -1899,6 +1906,7 @@ const chapterPhases = chapters.flatMap((chapter, chapterIndex) => chapter.phases
 ));
 const actionTopics = {
   "为两人开通账号和专属会话": "多用户与任务隔离",
+  "提议先确认研发流程": "代理人Skill设计",
   "编排本次任务图": "委托与任务上下文",
   "执行领域建模门禁验收": "门禁与成果验收",
   "按页面清单展开单页面设计": "任务图与增量调度",
@@ -2634,7 +2642,7 @@ function select(index, options = {}) {
   const topic = actionTopics[event.action];
   if (topic) {
     const label = element("p", "detail-description", "相关专题　");
-    const title = { "恢复取消与收尾": "恢复、取消与收尾", "Git权限与交付": "Git 权限与交付", "一体机codex进程生命周期": "一体机 Codex 进程生命周期" };
+    const title = { "恢复取消与收尾": "恢复、取消与收尾", "Git权限与交付": "Git 权限与交付", "一体机codex进程生命周期": "一体机 Codex 进程生命周期", "代理人Skill设计": "代理人 Skill 设计" };
     const link = element("a", "", title[topic] || topic);
     link.href = "./" + topic + ".md";
     link.target = "_blank";
