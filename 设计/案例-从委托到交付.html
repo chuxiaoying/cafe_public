@@ -136,16 +136,26 @@
   .effect-heading h3 { margin: 0; }
   .effect-heading a { font-size: .78rem; }
   .diff-hunk {
-    margin: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+    margin: 0; border: 1px solid var(--effect-line); border-radius: 4px; overflow: hidden;
     font-size: .87rem; line-height: 1.55;
+  }
+  .diff-hunk[data-effect="table"] { --effect-head: #e9f2fb; --effect-line: #b7cce2; --effect-ink: #254d76; }
+  .diff-hunk[data-effect="file"] { --effect-head: #fff1d9; --effect-line: #ddc193; --effect-ink: #795019; }
+  .diff-hunk[data-effect="status"] { --effect-head: #e4f2ef; --effect-line: #acd0c8; --effect-ink: #205b51; }
+  .diff-hunk[data-effect="message"] { --effect-head: #efe9fa; --effect-line: #c9badd; --effect-ink: #594478; }
+  .diff-hunk[data-effect="branch"] { --effect-head: #faeaf0; --effect-line: #dcbac8; --effect-ink: #803e58; }
+  .diff-hunk[data-effect="chat"] { --effect-head: #f8eee5; --effect-line: #dfc7b6; --effect-ink: #794630; }
+  .diff-hunk[data-effect="codex"] {
+    --effect-head: #18291f; --effect-line: #355442; --effect-ink: #a2e4a7;
+    background: #101813;
   }
   .diff-hunk + .diff-hunk { margin-top: 9px; }
   .diff-location {
-    padding: 6px 10px; border-bottom: 1px solid var(--line); color: var(--navy);
+    padding: 6px 10px; border-bottom: 1px solid var(--effect-line); color: var(--effect-ink);
     display: flex; align-items: baseline; gap: 8px;
-    background: var(--rail); font-weight: 650; overflow-wrap: anywhere;
+    background: var(--effect-head); font-weight: 650; overflow-wrap: anywhere;
   }
-  .diff-kind { flex: none; color: var(--muted); font-size: .78rem; font-weight: 600; }
+  .diff-kind { flex: none; color: inherit; font-size: .78rem; font-weight: 600; }
   .file-tree, .file-children { list-style: none; }
   .file-tree { margin: 0; padding: 9px 10px; }
   .file-children { margin: 2px 0 3px 9px; padding: 0 0 0 10px; border-inline-start: 1px solid var(--line); }
@@ -183,20 +193,26 @@
   .effect-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 6px 0 0; }
   .effect-facts dt { color: var(--muted); }
   .effect-facts dd { margin: 0; overflow-wrap: anywhere; }
-  .codex-process { padding: 10px 12px; }
+  .codex-process { padding: 11px 13px 13px; color: #b3eab7; font-family: ui-monospace, "Menlo", "PingFang SC", monospace; }
+  .codex-process .effect-facts dt, .codex-node-kind { color: #9aae9f; }
+  .codex-process .diff-cell-old, .codex-process .diff-cell-arrow { color: #a1aea7; }
+  .codex-process .diff-cell-new { color: #b8f7a0; }
   .codex-session {
-    margin-top: 10px; margin-inline-start: 10px; padding: 8px 10px;
-    border-inline-start: 2px solid #a9c5c6; border-radius: 0 4px 4px 0; background: #f5f8f9;
+    position: relative; margin: 10px 0 0 5px; padding-inline-start: 20px;
+  }
+  .codex-session::before {
+    content: ""; position: absolute; inset: -9px auto auto 0; width: 13px; height: calc(9px + .76em);
+    border-inline-start: 1px solid #70a982; border-bottom: 1px solid #70a982;
   }
   .codex-node-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
-  .codex-node-kind { color: var(--muted); }
-  .codex-node-id { color: var(--navy); font-size: .95rem; overflow-wrap: anywhere; }
+  .codex-node-id { color: #d2f9cb; font-size: .95rem; overflow-wrap: anywhere; }
   .codex-change { padding: 0 5px; border-radius: 3px; font-size: .76rem; font-weight: 650; }
-  .codex-change.diff-update { background: #fdf1f2; color: #a22135; }
-  .effect-message { border-inline-start: 3px solid #9ab6c7; background: #f6f9fb; }
+  .codex-change.diff-add { background: #203b28; color: #baf1b4; }
+  .codex-change.diff-update { background: #383523; color: #efd494; }
+  .effect-message { border-inline-start: 3px solid var(--effect-line); background: #faf7fd; }
   .effect-branch-ref, .effect-branch-target { display: flex; align-items: baseline; gap: 4px 8px; }
   .effect-branch-ref { flex-wrap: wrap; margin: 0; }
-  .effect-branch-ref code { padding: 1px 6px; background: var(--rail); border-radius: 3px; overflow-wrap: anywhere; }
+  .effect-branch-ref code { padding: 1px 6px; background: var(--effect-head); border-radius: 3px; overflow-wrap: anywhere; }
   .effect-branch-note { margin: 6px 0 0; color: var(--muted); }
   .chat-messages { display: grid; gap: 12px; margin: 0; padding: 13px; list-style: none; }
   .chat-message { justify-self: start; max-width: min(88%, 420px); }
@@ -1540,6 +1556,7 @@ function renderChanges(changes, index) {
   effect.append(title, templateExpansion(changes, index));
   for (const [form, location, before, after] of changes) {
     const hunk = element("figure", "diff-hunk");
+    hunk.dataset.effect = form;
     const caption = element("figcaption", "diff-location");
     if (form === "chat") caption.textContent = location;
     else caption.append(element("span", "diff-kind", effectLabels[form]), element("span", "", location));
