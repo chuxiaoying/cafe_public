@@ -1,0 +1,25 @@
+设计/总纲.md
+  s_a5107de38206bf::t_f83c547ad2d42f 3,9
+使用/README.md
+  s_a5107de38206bf::t_f83c547ad2d42f 20,22,31,37
+实现/README.md
+  s_a5107de38206bf::t_f83c547ad2d42f 29
+README.md
+  s_a5107de38206bf::t_f83c547ad2d42f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7feaa590a623dd7d8eb144c454cef9dde8f6d7cb",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
