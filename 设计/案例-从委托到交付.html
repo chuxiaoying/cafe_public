@@ -100,6 +100,8 @@
   .event-box { border: 1px solid transparent; border-radius: 5px; min-width: 0; padding: 8px 12px; }
   .event:hover .event-box { background: #e2ebee; }
   .event[aria-current] .event-box { background: var(--active-bg); border-color: #98c3b6; }
+  .event[aria-current]:focus-visible { outline: none; }
+  .event[aria-current]:focus-visible .event-box { border-color: var(--active); }
   .event[aria-current] .tick { color: var(--active); font-weight: 720; }
   .event[aria-current] .dot { background: var(--active); outline: 1px solid var(--active); }
   .actor-label { display: inline-flex; align-items: baseline; gap: 7px; border-radius: 4px; }
