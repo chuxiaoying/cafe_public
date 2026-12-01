@@ -1,0 +1,27 @@
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_06c591d120fecf 276,279,284,286-287,289,292,294,305-306,310,314,319,323-325,335,338,350,355-356,365,369,372,377-380,392-393,395,399,405-406
+  s_a5107de38206bf::t_d4e1db19b3c5ad 318,320-322,340
+  s_a5107de38206bf::t_4e55f65b1dac06 301,308,344-345,363,387
+设计/总纲.md
+  s_a5107de38206bf::t_06c591d120fecf 11-12
+设计/案例-从委托到交付.md
+  s_a5107de38206bf::t_4e55f65b1dac06 5-6,9-16,39-56,64-66,68,72-85,87-91,106-129,135-148
+  s_a5107de38206bf::t_d4e1db19b3c5ad 67,69-71,86,93
+  s_a5107de38206bf::t_526816df7e1a78 92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0dc57f42e35b3bd5e1ba7e61f2879d470e90a59f",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
