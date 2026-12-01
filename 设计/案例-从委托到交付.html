@@ -501,7 +501,7 @@
     <h3>架构与分工</h3>
     <dl>
       <dt>代理人编排工作</dt>
-      <dd>代理人把用户目标组织成可变更的任务图（workflow），对图、子任务上下文和指导执行的 skill 负责。任务图声明依赖、输入输出、适用的 skill 和验收门禁。父任务组织工作，叶子任务承担执行，集成是执行节点。验收任务属于被验收的节点，总任务的验收针对交付候选版本。</dd>
+      <dd>用户和代理人先约定可复用的研发 SOP，保存到团队资料库。代理人再结合本次需求与仓库，编排可变更的任务图（workflow），对图、子任务上下文和指导执行的 skill 负责。任务图声明依赖、输入输出、适用的 skill 和验收门禁。父任务组织工作，叶子任务承担执行，集成是执行节点。验收任务属于被验收的节点，总任务的验收针对交付候选版本。</dd>
       <dt>监视器推进任务图</dt>
       <dd>任务板（taskboard）记录任务图、讨论、决定和验收结果。每个总任务有一个工程监视器，按依赖和门禁判断就绪，再按资源策略选择账号、模型和推理档位来启动 Codex worker。任务板关联执行尝试与 worker 编号，worker 据此回报进展、成果或阻塞。监视器核对验收结论和成果版本，再放行下游。同一叶子可以有多次执行尝试。</dd>
       <dt>工程依据可读取的记录采取动作</dt>
@@ -595,9 +595,9 @@
     </div>
   </div>
 </template>
-<template id="workflow-material">
+<template id="development-sop-material">
   <figure class="task-graph">
-    <figcaption>箭头指向需要上游成果的任务。汇合点等两条分支都交出成果。</figcaption>
+    <figcaption>用户和代理人约定的十步研发流程。第 3、4 步可以并行，汇合处等相关步骤的成果通过验收。</figcaption>
     <div class="graph-step is-full" data-step="1"><b>01</b><span>领域建模</span></div>
     <div class="graph-down" aria-hidden="true"></div>
     <div class="graph-step is-full" data-step="2"><b>02</b><span>页面动线</span></div>
@@ -666,19 +666,41 @@
 </template>
 <script>
 const pageListMaterial = ["页面清单", document.getElementById("page-list-material").content];
-const workflowMaterial = ["本次任务图（十步 SOP）", document.getElementById("workflow-material").content];
+const sopMaterial = ["团队研发 SOP（十步流程）", document.getElementById("development-sop-material").content];
 const wiringMaterial = ["接线示例 · 页面内容、样式与接口", document.getElementById("wiring-example").content];
 const installationGuide = ["安装依据", document.getElementById("installation-guide").content];
 const cafeAccounts = [
   ["user01", "用户", "代理人会话01"],
   ["user02", "同事", "代理人会话02"]
 ];
+const initialTaskDependencies = [
+  ["动线", "建模", "领域模型通过所属节点的验收"],
+  ["页面设计", "动线", "动线和同一版本的页面清单通过验收"],
+  ["服务设计", "动线", "动线通过所属节点的验收"],
+  ["数据库设计", "服务设计", "服务设计已验收"],
+  ["接口设计", "数据库设计", "数据库设计已验收"],
+  ["接口设计", "页面设计", "本版清单已展开，所有页面设计成果均已验收"],
+  ["页面用例", "接口设计", "接口约定已验收"],
+  ["接口用例", "接口设计", "接口约定已验收"],
+  ["后端开发", "接口用例", "接口用例已验收"],
+  ["前端开发", "页面用例", "各页用例已验收"],
+  ["前端开发", "后端开发", "同一提交的接口用例通过"],
+  ["集成", "前端开发", "本版清单已展开，各页提交与用例通过记录齐全"],
+  ["集成", "后端开发", "同一提交的接口用例通过"]
+].map(([to, from, condition]) => [to, from, "逻辑接线", condition]);
+const initialTaskGraphMaterial = ["本次委托的任务图 v1", dependencyGraph(
+  initialTaskDependencies.map(edge => ["", ...edge]), [], "commission-v1", "在线问诊 App · 初始任务依赖"
+)];
 const workflowExcerpt = JSON.stringify({
   "计划版本": 1,
   "流程依据": "应用研发手册.md 第 1 版",
+  "需求引用": "在线问诊 PRD·第 1 版",
+  "仓库引用": "在线问诊 App 空仓库",
   "单页面设计": { "输入": "已通过验收的页面清单", "展开规则": "每个页面标识生成一个可派工的执行叶子" },
-  "接口设计": { "上游": "页面设计", "接线方式": "逻辑接线", "条件": "本版清单的所有页面设计成果已验收" },
   "前端开发": { "输入": "通过接口用例的后端提交与已验收的页面用例", "展开规则": "沿用页面清单，每页一个开发任务" },
+  "任务依赖": initialTaskDependencies.map(([to, from, wiring, condition]) => ({
+    "下游任务": to, "上游任务": from, "接线方式": wiring, "放行条件": condition
+  })),
   "执行配置": "配置01",
   "工作分支": "work/consult-backend",
   "交付分支": "delivery/consult-app",
@@ -835,11 +857,11 @@ const phases = [
     ["用户", "确认研发流程和验收要求", [["chat", "委托对话", "流程、每步的操作指南和验收方式就按这版来。把它存到团队资料库，以后做类似的 App 可以继续用。"]], "用户在 Cafe 对话里看过计划后，发送确认消息，请助手把这套约定存进团队资料库。", [], false, [
       ["Cafe 对话页 · 确认计划", "mock-cafe-chat"]]],
     ["代理人", "把共识存入团队资料库", [["file", "团队资料库", [["+", "研发流程/应用研发手册.md"]]]], "代理人把双方确认的流程、操作指南与验收规则一起存入资料库。", [
-      ["研发流程/应用研发手册.md", "# 应用研发手册 · 第 1 版\n\n按下方十步研发流程执行。\n每一步记录输入、交付物、操作指南和验收方式。"],
-      workflowMaterial]],
-    ["代理人", "编排本次任务图", [["file", "代理人工作区", [["+", "委托材料/任务图.json"]]]], "代理人引用团队手册，为本次委托编排上游依赖、可用资料、技能、交付物和放行条件，并把结果保存为提交材料。", [
-      ["委托材料/任务图.json", workflowExcerpt],
-      workflowMaterial]],
+      ["研发流程/应用研发手册.md", "# 应用研发手册 · 第 1 版\n\n按团队约定的十步研发流程执行。每一步规定输入、交付物、操作指南和验收方式。\n\n例如，后端开发拿到已验收的设计和接口用例，交付可运行的代码和可复查的测试结果。"],
+      sopMaterial]],
+    ["代理人", "编排本次任务图", [["file", "代理人工作区", [["+", "委托材料/任务图.json"]]]], "代理人引用团队 SOP，结合本次 PRD 和空仓库编排任务图，确定按页面展开的任务、各节点的放行条件和交付分支，并把图保存为提交材料。", [
+      initialTaskGraphMaterial,
+      ["委托材料/任务图.json", workflowExcerpt]]],
     ["Cafe CLI", "向本机 Cafe 服务提交委托", [
       ["terminal", "代理人 / 本机命令行", [
         ["在代理人工作目录调用 Cafe CLI。这里节选标题和任务图参数。", "PYTHONPATH=/opt/cafe/实现 python3 -m cafe.cli create-task --title '在线问诊 App' --instructions \"$(cat 委托材料/任务图.json)\"", ""]
@@ -867,21 +889,7 @@ const phases = [
       ["table", "任务表", ["任务编号", "上级任务", "类型", "状态", "要求", "验收条件"], [
         ["+", "服务设计", "CAFE-001", "执行叶子", "等上游", "提供历史查询", "可查询已结束记录"]
       ]],
-      ["table", "任务依赖表", ["下游任务", "上游任务", "接线方式", "放行条件"], [
-        ["+", "动线", "建模", "逻辑接线", "领域模型通过所属节点的验收"],
-        ["+", "页面设计", "动线", "逻辑接线", "动线和同一版本的页面清单通过验收"],
-        ["+", "服务设计", "动线", "逻辑接线", "动线通过所属节点的验收"],
-        ["+", "数据库设计", "服务设计", "逻辑接线", "服务设计已验收"],
-        ["+", "接口设计", "数据库设计", "逻辑接线", "数据库设计已验收"],
-        ["+", "接口设计", "页面设计", "逻辑接线", "本版清单已展开，所有页面设计成果均已验收"],
-        ["+", "页面用例", "接口设计", "逻辑接线", "接口约定已验收"],
-        ["+", "接口用例", "接口设计", "逻辑接线", "接口约定已验收"],
-        ["+", "后端开发", "接口用例", "逻辑接线", "接口用例已验收"],
-        ["+", "前端开发", "页面用例", "逻辑接线", "各页用例已验收"],
-        ["+", "前端开发", "后端开发", "逻辑接线", "同一提交的接口用例通过"],
-        ["+", "集成", "前端开发", "逻辑接线", "本版清单已展开，各页提交与用例通过记录齐全"],
-        ["+", "集成", "后端开发", "逻辑接线", "同一提交的接口用例通过"]
-      ]]
+      ["table", "任务依赖表", ["下游任务", "上游任务", "接线方式", "放行条件"], initialTaskDependencies.map(edge => ["+", ...edge])]
     ], "Cafe 服务按请求的会话确定委托人，在同一次受理中登记总任务、会话绑定、初始任务图和受理事件。"],
     ["Cafe 服务", "启动该总任务的监视器", [["status", "本机 / 任务监视器", "已启动轮询", [["总任务", "CAFE-001"], ["任务图", "v1"]]]]],
     ["Cafe CLI", "把任务编号交回代理人", [
@@ -889,7 +897,7 @@ const phases = [
         ["前面发起的 create-task 打印受理响应。这里节选总任务编号。", "", '"id": "CAFE-001"']
       ], ["委托已受理", [["总任务", "CAFE-001"], ["会话", "代理人会话01"]]]]
     ], "代理人收到 CAFE-001 的受理回执。执行期间，Cafe 可以唤醒绑定的会话，代理人通过 CLI 读取新事件。"],
-    ["任务监视器", "判断首项工作是否就绪", [["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["待检查", "就绪"]]]]], "首次轮询中，监视器确认建模所需的 PRD 和建模指南已到位。页面动线设计还在等领域模型通过验收。", [workflowMaterial]],
+    ["任务监视器", "判断首项工作是否就绪", [["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["待检查", "就绪"]]]]], "首次轮询中，监视器确认建模所需的 PRD 和建模指南已到位。页面动线设计还在等领域模型通过验收。", [initialTaskGraphMaterial]],
     ["任务监视器", "为领域建模选定执行资源", [["status", "本轮派工 / 领域建模", "已选执行配置", [["执行配置", "配置01"], ["执行账号", "codex2"]]]], "建模就绪后，监视器选中本单指定的配置01，用于本轮派工。"],
     ["任务监视器", "启动领域建模 worker01", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["就绪", "运行中"]]]],
@@ -948,7 +956,7 @@ const phases = [
         ["~", "页面设计", "展开模板", ["等上游", "待展开"]],
         ["~", "服务设计", "执行叶子", ["等上游", "就绪"]]
       ]]
-    ], "监视器确认验收02通过的是当前页面动线和页面清单，放行两条分支。页面设计接下来按清单展开，领域服务设计已经可以直接派工。", [workflowMaterial]]
+    ], "监视器确认验收02通过的是当前页面动线和页面清单，放行两条分支。页面设计接下来按清单展开，领域服务设计已经可以直接派工。", [initialTaskGraphMaterial]]
   ] },
   { title: "并行设计与改图", events: [
     ["任务监视器", "按页面清单展开单页面设计", [
@@ -1201,7 +1209,7 @@ const phases = [
       ]],
       ["table", "任务表", ["任务编号", "类型", "状态"], [["~", "前端开发", "展开模板", ["等上游", "已展开"]]]]
     ], "各页用例已验收，worker16 也确认后端 8c7d4e1 通过接口用例。监视器按模板和页面清单展开四项前端开发任务。集成沿逻辑接线等四页都通过用例并提交。", [
-      pageListMaterial, workflowMaterial]],
+      pageListMaterial]],
     ["任务监视器", "启动列表页开发 worker17", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "前端开发/历史列表", ["就绪", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行17", "前端开发/历史列表", "worker17", "配置01", "运行中"]]],
@@ -1641,10 +1649,10 @@ function svgElement(tag, attributes) {
   return node;
 }
 
-function dependencyGraph(rows, changes, index) {
+function dependencyGraph(rows, changes, index, title = "局部依赖图") {
   const graph = element("figure", "dependency-graph");
   const caption = element("figcaption", "dependency-caption");
-  caption.append(element("strong", "", "局部依赖图"));
+  caption.append(element("strong", "", title));
   const canvas = element("div", "dependency-canvas");
   const edges = rows.map(([sign, to, from, mode, condition]) => ({ sign, from, to, mode, condition }));
   const pending = new Set(edges.flatMap(({from, to}) => [from, to]));
@@ -1688,6 +1696,7 @@ function dependencyGraph(rows, changes, index) {
   const defs = svgElement("defs", {});
   drawing.append(defs);
   const paints = {
+    "": { color: "#56717e" },
     "+": { color: "#28724a", legend: "+ 新增" },
     "-": { color: "#a22135", legend: "− 移除" },
     "~": { color: "#a22135", legend: "~ 条件变更" }
@@ -1695,9 +1704,11 @@ function dependencyGraph(rows, changes, index) {
   const signs = [...new Set(edges.map(({sign}) => sign))];
   for (const [signIndex, sign] of signs.entries()) {
     const {color, legend} = paints[sign];
-    const label = element("span", "dependency-legend", legend);
-    label.dataset.change = sign;
-    caption.append(label);
+    if (legend) {
+      const label = element("span", "dependency-legend", legend);
+      label.dataset.change = sign;
+      caption.append(label);
+    }
     const markerId = "dependency-arrow-" + index + "-" + signIndex;
     const arrow = svgElement("marker", {
       id: markerId, viewBox: "0 0 10 10", refX: 9, refY: 5,
@@ -1727,7 +1738,7 @@ function dependencyGraph(rows, changes, index) {
       drawing.append(path);
     }
   }
-  if ([...positions.keys()].some(task => !nodeSigns.has(task))) {
+  if (changes.length && [...positions.keys()].some(task => !nodeSigns.has(task))) {
     caption.append(element("span", "dependency-legend", "灰框为已有任务"));
   }
   canvas.prepend(drawing);
