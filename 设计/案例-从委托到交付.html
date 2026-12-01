@@ -301,15 +301,22 @@
   .mock-window h3, .mock-window p { margin: 0; }
   .mock-login { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
   .mock-login-aside, .mock-sidebar { background: var(--mock-dark); color: #edf6ef; }
-  .mock-login-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 2.1em; }
+  .mock-login-aside { display: flex; flex-direction: column; gap: 1.7em; padding: 2.1em; }
   .mock-brand { display: flex; align-items: center; gap: .55em; font-weight: 730; font-size: 1.25em; }
   .mock-brand span:first-child {
     display: grid; place-items: center; inline-size: 1.5em; block-size: 1.5em;
     border: 1px solid currentColor; border-radius: .3em; font-family: Georgia, serif;
   }
-  .mock-login-aside > p { max-width: 10em; font-size: 1.65em; font-weight: 630; line-height: 1.28; }
+  .mock-account-list { display: grid; gap: .5em; margin: .55em 0 0; padding: 0; list-style: none; }
+  .mock-account {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4em;
+    padding: .5em .75em; border: 1px solid #547b6e; border-radius: .35em; font-weight: 610;
+  }
+  .mock-account[data-selected] { background: #2c5148; border-color: #c5e6d3; }
+  .mock-account span { font-size: .83em; color: #e2f2e8; }
   .mock-login-body { align-self: center; padding: 2.1em 2.25em; }
-  .mock-login-body h3 { margin-bottom: 1.1em; font-size: 1.65em; }
+  .mock-login-body h3 { margin-bottom: .5em; font-size: 1.65em; }
+  .mock-login-body .mock-login-account { margin-bottom: 1.1em; color: #476258; }
   .mock-field { display: grid; gap: .35em; margin-bottom: .9em; font-weight: 610; }
   .mock-field span {
     padding: .55em .72em; background: #fff; border: 1px solid var(--mock-line); border-radius: .35em;
@@ -349,7 +356,7 @@
   @container (max-width: 480px) {
     .web-design-full .mock-login, .web-design-full .mock-chat { grid-template-columns: minmax(0, 1fr); }
     .web-design-full .mock-login-aside, .web-design-full .mock-sidebar { padding: .8em 1.1em; }
-    .web-design-full .mock-login-aside > p, .web-design-full .mock-sidebar .mock-thread,
+    .web-design-full .mock-sidebar .mock-thread,
     .web-design-full .mock-sidebar > p:last-child { display: none; }
     .web-design-full .mock-login-body { padding: 1.15em 1.35em 1.6em; }
   }
@@ -475,7 +482,7 @@
     </form>
   </header>
   <div class="overview-body">
-    <p>Cafe 是供团队使用的常驻自治执行机。安装 Agent 为每位使用者开通 Cafe 账号并交付登录凭据。Cafe 在用户首次登录成功后为该账号建立独立的 Codex 代理人会话，之后登录时接回同一会话及其历史。代理人在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可承接多个用户的多个总任务。各总任务彼此独立，共享获准使用的执行资源。</p>
+    <p>Cafe 是供团队使用的常驻自治执行机。安装 Agent 确认用户人数、各自的登录名和初始密码，再在本机数据库开通账号。用户在首页选择自己的账号，输入密码。Cafe 在该账号首次登录成功后建立独立的 Codex 代理人会话，之后登录时接回同一会话及其历史。代理人在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可承接多个用户的多个总任务。各总任务彼此独立，共享获准使用的执行资源。</p>
     <h3>架构与分工</h3>
     <dl>
       <dt>代理人编排工作</dt>
@@ -517,11 +524,14 @@
   <div class="mock-window mock-login">
     <div class="mock-login-aside">
       <div class="mock-brand"><span aria-hidden="true">C</span><span>Cafe</span></div>
-      <p>团队工作台</p>
+      <div>
+        <strong>选择账号</strong>
+        <ul class="mock-account-list" aria-label="可登录的账号"></ul>
+      </div>
     </div>
     <div class="mock-login-body">
       <h3>登录 Cafe</h3>
-      <div class="mock-field">账号<span>user01</span></div>
+      <p class="mock-login-account">当前账号 <strong>user01</strong></p>
       <div class="mock-field">密码<span aria-label="示例密码已遮挡">••••••••</span></div>
       <span class="mock-primary">登录</span>
     </div>
@@ -625,6 +635,7 @@ const pageListMaterial = ["页面清单", document.getElementById("page-list-mat
 const workflowMaterial = ["本次任务图（十步 SOP）", document.getElementById("workflow-material").content];
 const wiringMaterial = ["接线示例 · 页面内容、样式与接口", document.getElementById("wiring-example").content];
 const installationGuide = ["安装依据", document.getElementById("installation-guide").content];
+const cafeAccounts = [["user01", "用户"], ["user02", "同事"]];
 const workflowExcerpt = JSON.stringify({
   "计划版本": 1,
   "流程依据": "应用研发手册.md 第 1 版",
@@ -679,9 +690,9 @@ const installation = { title: "安装与交接", events: [
     ["目标主机", "案例中的云主机 cafe-demo。用户提供获准的连接方式。"]]],
   ["安装 Agent", "读安装手册并核对主机", [["status", "安装会话 / 主机盘点", "已完成盘点", [["检查项", "系统、磁盘、服务与端口"]]]], "安装 Agent 按手册盘点主机，列出本次安装需要用户确认的事项。", [
     installationGuide,
-    ["待确认事项", "主机用途和需要保留的服务、获准接入的 Codex 执行账号、默认使用哪个执行账号，以及先为谁开通 Cafe 账号。"]]],
-  ["安装 Agent", "确认主机用途、执行账号和开户对象", [["chat", "安装对话", "这台机器上还有要留的东西吗？哪几个 Codex 账号可以用来跑任务？Cafe 装好后，先给你开个账号吗？"]]],
-  ["用户", "确认接入三个执行账号并请安装 Agent 开户", [["chat", "安装对话", "这台就给 Cafe 用。这三个 Codex 账号都可以接进来，平时先用 codex2。要授权的时候叫我。Cafe 先给我开一个账号。"]], "", [
+    ["待确认事项", "主机用途和需要保留的服务、获准接入的 Codex 执行账号，以及默认使用哪个执行账号。"]]],
+  ["安装 Agent", "确认主机用途和执行账号", [["chat", "安装对话", "这台机器上还有要留的东西吗？哪几个 Codex 账号可以用来跑任务？平时先用哪个？"]]],
+  ["用户", "确认接入三个执行账号", [["chat", "安装对话", "这台就给 Cafe 用。这三个 Codex 账号都可以接进来，平时先用 codex2。要授权的时候叫我。"]], "", [
     ["获准接入的账号", "codex2、codex3、codex4"]]],
   ["安装 Agent", "安装 Cafe 执行机", [["file", "目标主机", [["+", "etc/systemd/system/cafe.service"], ["+", "etc/systemd/system/cafe-worker.service"], ["+", "etc/cafe/cafe.env"]]]], "按使用区手册运行仓库中的安装脚本，落地 Cafe 代码、服务单元和本机任务存储。", [
     installationGuide,
@@ -718,13 +729,18 @@ const installation = { title: "安装与交接", events: [
     ["形式化依据", "安装手册的自检要求、序章时点 08 登记的配置01、控制面的健康检查响应和各账号的登录记录。"],
     ["试跑回执", "三个试跑使用同一只读任务及配置01的模型和档位，各自使用对应的登录目录。三个账号均返回了结果。"],
     ["自检结论", "三个账号都具备执行任务的基本条件。速度、可用额度和模型档位在资源调度时再检测。"]]],
-  ["安装 Agent", "给用户开通 Cafe 账号", [["table", "用户账号表", ["登录名", "状态"], [["+", "user01", "已开通"]]]], "安装 Agent 使用获准的开户权限创建用户账号 user01，为它分配初始密码。团队新增使用者时，也为每人单独开户。", [
-    ["开户依据", "用户确认的开户对象，以及安装 Agent 获准使用的开户权限。"]]],
-  ["安装 Agent", "把登录入口和账密交给用户", [["chat", "安装对话", "装好了。这是登录地址和你的账号，初始密码我单独发给你了。你登进去就能跟自己的助手聊。"]], "安装 Agent 私下交付 user01 的登录地址、用户名和初始密码。", [
-    ["交接内容", "Cafe 登录入口和用户名 user01。初始密码单独交给账号本人。"]]],
-  ["用户", "用自己的 Cafe 账密登录", [["status", "登录入口 / 用户身份", "登录通过", [["账号", "user01"]]]], "用户在浏览器打开 Cafe，输入自己的账号和密码，点击「登录」。Cafe 核验通过，确认登录者是 user01。", [
-    ["账密校验", "Cafe 用收到的登录请求核对开户时保存的账号状态和密码校验信息。"]], false, [
-    ["Cafe 登录页", "mock-cafe-login"]]],
+  ["安装 Agent", "询问需要开通的 Cafe 账号", [["chat", "安装对话", "这台 Cafe 有几个人用？每个人的用户名想用什么？初始密码各设什么，分开私下发我就行。"]]],
+  ["用户", "确认两个用户名和初始密码", [["chat", "安装对话", "我和同事两个人。我用 user01，他用 user02。两个初始密码我已经分开私下发给你了。"]], "", [
+    ["开户清单", "用户用 user01，同事用 user02。两份初始密码已分别确认。"]]],
+  ["安装 Agent", "给用户和同事开通 Cafe 账号", [
+    ["table", "用户账号表", ["登录名", "使用者", "密码校验信息", "状态"],
+      cafeAccounts.map(([login, owner]) => ["+", login, owner, "已保存", "已开通"])]
+  ], "安装 Agent 使用开户权限，将两个登录名和各自的密码校验信息写入 Cafe 本机数据库。", [
+    ["开户依据", "用户确认的两人开户清单、对应的初始密码，以及安装 Agent 获准使用的开户权限。"]]],
+  ["安装 Agent", "把 Cafe 首页发给用户", [["chat", "安装对话", "首页地址发你了。你选 user01，同事选 user02，然后各自输入刚才设好的密码。"]], "安装 Agent 把 Cafe 首页地址交给用户，两人从同一入口选各自的账号。"],
+  ["用户", "用自己的 Cafe 账密登录", [["status", "登录入口 / 用户身份", "登录通过", [["账号", "user01"]]]], "用户在浏览器打开 Cafe 首页，看到 user01 和 user02，选中自己的 user01，输入密码并点击「登录」。Cafe 核验通过，确认登录者是 user01。", [
+    ["账号列表与校验", "首页从本机数据库读取已开通的登录名。Cafe 用所选账号对应的密码校验信息核验这次登录。"]], false, [
+    ["Cafe 首页 · 账号登录", "mock-cafe-login"]]],
   ["Cafe 服务", "为用户建立专属 Codex 会话", [
     ["table", "代理人会话表", ["会话编号", "所属账号"], [["+", "代理人会话01", "user01"]]],
     ["codex", "本机 / 代理人",
@@ -733,7 +749,7 @@ const installation = { title: "安装与交接", events: [
     ]
   ], "Cafe 按已认证的账号查找会话。user01 首次登录，Cafe 启动 Codex 并保存会话归属，随后打开该会话。再次登录时，user01 接回同一个会话及其历史。", [
     ["形式化依据", "登录通过后确认的账号、该账号的会话绑定查询结果，以及 Codex 返回的会话标识。"],
-    ["账号与会话", "例如，user02 首次登录时会得到代理人会话02。user01 和 user02 各自访问自己的对话历史和任务。"]]]
+    ["账号与会话", "user02 已开通账号。等同事首次登录通过，Cafe 再为他建立独立的会话。"]]]
 ] };
 
 const phases = [
@@ -1487,6 +1503,18 @@ function diffChat(index, location) {
 
 function renderWebDesign(template, index, attachments) {
   const screen = document.getElementById(template).content.cloneNode(true);
+  const accountList = screen.querySelector(".mock-account-list");
+  if (accountList) {
+    const currentLogin = screen.querySelector(".mock-login-account strong").textContent;
+    for (const [login] of cafeAccounts) {
+      const account = element("li", "mock-account", login);
+      if (login === currentLogin) {
+        account.dataset.selected = "";
+        account.append(element("span", "", "已选择"));
+      }
+      accountList.append(account);
+    }
+  }
   const log = screen.querySelector(".mock-chat-log");
   if (!log) return screen;
   const messages = recentChat(index, "委托对话").slice(-2);
