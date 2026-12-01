@@ -660,6 +660,9 @@
 <template id="installation-guide">
   <p>安装 Agent 从用户发来的 Cafe Git 仓库读取使用区，以仓库里的安装流程为依据。<a href="../使用/初始化执行机.md">查看初始化执行机手册</a></p>
 </template>
+<template id="codex-lifecycle-topic">
+  <p><a href="./一体机codex进程生命周期.md" target="_blank" rel="noopener">一体机codex进程生命周期</a>（待写）</p>
+</template>
 <script>
 const pageListMaterial = ["页面清单", document.getElementById("page-list-material").content];
 const workflowMaterial = ["本次任务图（十步 SOP）", document.getElementById("workflow-material").content];
@@ -843,7 +846,8 @@ const phases = [
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程01"]]]]
     ], "Cafe 启动代理人进程01，接入开户时已建立的代理人会话01，把用户的首条消息交给代理人处理。", [
-      ["形式化依据", "会话内已登记的首条消息和材料、开户时保存的账号与会话绑定，以及当前没有承载进程的记录。"]]],
+      ["形式化依据", "会话内已登记的首条消息和材料、开户时保存的账号与会话绑定，以及当前没有承载进程的记录。"],
+      ["相关专题", document.getElementById("codex-lifecycle-topic").content]]],
     ["代理人", "拟定开发计划", [["chat", "委托对话", "开工前，我们先把每一步要用什么、交什么、怎么验定下来。我拟了一份十步计划，你看看。"]], "代理人用后端开发举例，成果应包含可运行的代码和能复查的测试结果。", [
       ["计划的输入", "PRD 和目标仓库。"],
       ["后端开发交付示例", "拿到设计和接口用例，交回可运行代码和与之对应的测试结果。"]]],
