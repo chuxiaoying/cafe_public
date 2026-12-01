@@ -1,0 +1,35 @@
+设计/04-门禁与验收.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 9
+设计/06-Worker的执行与接续.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 7
+设计/08-反馈与代理人决策.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 9
+设计/07-Git成果与交付.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 7
+设计/03-子任务的上下文.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 5,7
+设计/总纲.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 29-39
+设计/02-任务图与监视器.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 9
+设计/05-资源选择与调度.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 13
+设计/01-总任务的委托与授权.md
+  s_a5107de38206bf::t_cb5eeb77d0ef58 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "705df1fd077f6518e413dcfdd04072cfbc2163db",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
