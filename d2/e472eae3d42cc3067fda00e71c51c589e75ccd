@@ -1,0 +1,41 @@
+设计/10-多用户与权限.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+README.md
+  s_a5107de38206bf::t_c8b488d9dc265e 3,13,23
+设计/02-门禁与验收.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1,13
+设计/03-反馈与决策.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1
+设计/07-Worker生命周期.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+设计/01-任务图与监视器.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1
+设计/06-资源调度.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+设计/08-Git交付.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+设计/05-子任务上下文.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+设计/04-任务与CLI.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+设计/总纲.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-40
+设计/09-运维与恢复.md
+  s_a5107de38206bf::t_d5f4ee653b2711 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d2e472eae3d42cc3067fda00e71c51c589e75ccd",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
