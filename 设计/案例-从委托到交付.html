@@ -664,6 +664,10 @@
   <p class="detail-description">用户发来首条消息后，Cafe 启动代理人进程01，接入开户时已经建立的代理人会话01，把这条消息交给代理人处理。</p>
   <p class="detail-description">相关专题　<a href="./一体机codex进程生命周期.md" target="_blank" rel="noopener">一体机codex进程生命周期</a>（初稿）</p>
 </template>
+<template id="modeling-resource-selection-detail">
+  <p class="detail-description">本次任务图给出的执行配置是序章登记的配置01。建模就绪后，监视器在本轮选中配置01，下一步用它启动 worker01。</p>
+  <p class="detail-description">相关专题　<a href="./资源调度与配置选择.md" target="_blank" rel="noopener">资源调度与配置选择</a>（待写）</p>
+</template>
 <script>
 const pageListMaterial = ["页面清单", document.getElementById("page-list-material").content];
 const sopMaterial = ["团队研发 SOP（十步流程）", document.getElementById("development-sop-material").content];
@@ -893,7 +897,7 @@ const phases = [
     ], "Cafe 服务按请求的会话确定委托人，在同一次受理中登记总任务、会话绑定、初始任务图和受理事件。"],
     ["Cafe 服务", "启动该总任务的监视器", [["status", "本机 / 任务监视器", "已启动轮询", [["总任务", "CAFE-001"], ["任务图", "v1"]]]]],
     ["任务监视器", "判断首项工作是否就绪", [["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["待检查", "就绪"]]]]], "首次轮询中，监视器确认建模所需的 PRD 和建模指南已到位。页面动线设计还在等领域模型通过验收。", [initialTaskGraphMaterial]],
-    ["任务监视器", "为领域建模选定执行资源", [["status", "本轮派工 / 领域建模", "已选执行配置", [["执行配置", "配置01"], ["执行账号", "codex2"]]]], "建模就绪后，监视器选中本单指定的配置01，用于本轮派工。"],
+    ["任务监视器", "为领域建模选定执行资源", [["status", "本轮派工 / 领域建模", "已选执行配置", [["执行配置", "配置01"], ["执行账号", "codex2"]]]], document.getElementById("modeling-resource-selection-detail").content],
     ["任务监视器", "启动领域建模 worker01", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["就绪", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行01", "建模", "worker01", "配置01", "运行中"]]],
@@ -1167,7 +1171,7 @@ const phases = [
     ["worker15", "登记待推送的修复版本", [
       ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交"], [["+", "事件13", "重复写入修复", "执行15", "登记待推送版本", "work/consult-backend", "8c7d4e1"]]],
       ["terminal", "修复工作区 / 本地提交", [["读出当前提交编号，用于登记待推送版本。", "git rev-parse --short HEAD", "8c7d4e1"]], ["已取得待推送提交", [["提交", "8c7d4e1"]]]]
-    ]],
+    ], "事件12登记的本地复测已通过，worker15 把准备推送的工作分支和提交登记到事件13。"],
     ["worker15", "推送修复提交", [
       ["branch", "代码托管库 / 工作分支", "work/consult-backend", ["8c7d4e1", "包含重复写入修复"]],
       ["terminal", "修复工作区 / 推送", [["把当前提交推到本单获准使用的工作分支。", "git push origin HEAD:refs/heads/work/consult-backend", "…\n * [new branch] HEAD -> work/consult-backend"]], ["修复提交已推送", [["提交", "8c7d4e1"]]]]
