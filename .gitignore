@@ -6,3 +6,5 @@ var/
 *.db-*
 .venv/
 .cafe-work/
+dist/
+实现/.cafe-work/

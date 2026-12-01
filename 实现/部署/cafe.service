@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/cafe
+WorkingDirectory=/opt/cafe/实现
 ExecStart=/usr/bin/python3 -m cafe.cli serve --db /var/lib/cafe/cafe.db --host 127.0.0.1 --port 8787
 Restart=always
 Environment=PYTHONUNBUFFERED=1

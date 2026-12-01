@@ -1,59 +1,24 @@
 # Cafe
 
-Cafe 是面向内部团队的 Codex 云池。当前版本只接入已经验证过的 `codex2` 资源，先解决粗粒度任务的排队、认领、执行、回报和验收；细粒度任务拆解会在云池稳定后单独建设。
+Cafe 是一个常驻的 Codex 执行机器系统。它从 Forgejo 获取代码、按 Vikunja 或其他任务入口接收粗粒度任务，在本机调度 Codex 账号和 worker，并把代码提交、PR 和验收结果写回资料机。
 
-## 当前能力
-
-- SQLite 持久化任务、执行尝试、租约、心跳和事件。
-- HTTP 控制面：创建任务、查看队列、认领任务、续租、回报、完成和验收。
-- 一个可替换的调度器，当前只选择 `codex2 / gpt-5.6-terra / low / priority`。
-- 一个 worker，使用独立工作目录调用 Codex CLI，并把 JSONL 事件回传控制面。
-- `/` 提供一个不依赖前端构建工具的任务看板，便于先观察系统状态。
-
-## 快速启动
-
-```bash
-python3 -m cafe.cli init-db --db ./var/cafe.db
-python3 -m cafe.cli serve --db ./var/cafe.db --host 127.0.0.1 --port 8787
-```
-
-另开一个终端启动 worker：
-
-```bash
-CAFE_API=http://127.0.0.1:8787 \
-CAFE_CODEX_HOME=/opt/codex-speed/account2 \
-CAFE_CODEX_BIN=codex \
-python3 -m cafe.cli worker
-```
-
-创建一个粗粒度任务：
-
-```bash
-python3 -m cafe.cli create-task \
-  --api http://127.0.0.1:8787 \
-  --title "修复接口" \
-  --instructions "检查并修复当前仓库中的接口问题" \
-  --acceptance "测试通过，并说明修改了哪些文件" \
-  --repo-path /srv/example-repo
-```
-
-默认只绑定 `127.0.0.1`。如果要通过反向代理提供给团队使用，必须在代理层增加身份认证、TLS 和访问审计；不要把 Codex 登录目录或 `auth.json` 放进仓库或 HTTP 响应。
-
-## 任务生命周期
-
-`queued -> claimed -> running -> awaiting_review -> accepted`
-
-异常路径为 `failed`、`rejected`、`cancelled`。`execution_completed` 和 `accepted` 是两个不同阶段：worker 只负责报告执行结果，任务发起方或后续审查器负责验收。
-
-## 目录
+仓库根目录严格分为三个区域：
 
 ```text
-cafe/       控制面、调度器、worker 和命令行入口
-deploy/     systemd 示例
-docs/       稳定架构和接口说明
-tests/      可重复的 SQLite 状态流转测试
+使用/    给接手 Cafe 的 agent 和操作者看的使用契约、初始化流程和故障接续手册
+设计/    长期保留的设计思想、边界、状态模型和决策记录
+实现/    可测试、可打包、可发布到 Cafe 执行机器的运行时实现
 ```
 
-## 当前边界
+先读 [使用入口](使用/README.md)。需要理解为什么这样设计时读 [设计入口](设计/README.md)；需要构建或部署运行时才进入 [实现入口](实现/README.md)。
 
-本版本是可运行的云池骨架，不承诺生产级多租户隔离、细粒度规划、复杂优先级策略或多账号自动轮换。新增账号时只扩展 `resources` 和调度策略，不改变任务协议。
+## 当前阶段
+
+- Cafe 是常驻执行机，不主动牺牲或频繁重装；“可重建”只表示出现故障时可以恢复。
+- 任务仍是粗粒度云端派发；细粒度拆解、依赖图和子任务汇聚后续再做。
+- 当前运行时只接入 `codex2`，账号配置必须由操作者确认，认证信息不进入 Git。
+- 资料机保存 Forgejo 仓库、Vikunja 任务、PR、提交和验收事实；Cafe 本地保存调度、租约、worker 和临时工作状态。
+
+## 运行原则
+
+Cafe 的执行状态不是业务资料真源。Cafe 宕机后，通过资料机上的任务、分支、commit 和 PR 检查点恢复本地调度；已经形成的外部事实不能只留在 Cafe 内存里。
