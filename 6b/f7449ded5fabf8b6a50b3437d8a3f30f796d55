@@ -1,0 +1,24 @@
+设计/总纲.md
+  s_a5107de38206bf::t_33a6902efe59bd 29,41-42
+设计/01-任务与CLI.md
+  s_a5107de38206bf::t_33a6902efe59bd 7,40
+  s_a5107de38206bf::t_99d2deb1e47c01 41
+设计/09-反馈与决策.md
+  s_a5107de38206bf::t_33a6902efe59bd 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6bf7449ded5fabf8b6a50b3437d8a3f30f796d55",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
