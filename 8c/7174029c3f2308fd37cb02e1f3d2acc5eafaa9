@@ -1,0 +1,28 @@
+设计/专题索引.md
+  s_a5107de38206bf::t_32d1c628b517e4 9-19
+设计/委托与任务上下文.md
+  s_a5107de38206bf::t_a2aff115bfc109 7-8
+设计/代理人Skill设计.md
+  s_a5107de38206bf::t_0a6a62b2106ddb 1-22
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_a2aff115bfc109 505,1396,1401,1474,1531,1577-1578,1582
+  s_a5107de38206bf::t_0a6a62b2106ddb 678,692-695,843-845,938,943,1909,2645
+设计/一体机codex进程生命周期.md
+  s_a5107de38206bf::t_a2aff115bfc109 9-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8c7174029c3f2308fd37cb02e1f3d2acc5eafaa9",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
