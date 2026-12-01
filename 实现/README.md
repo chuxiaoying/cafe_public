@@ -26,4 +26,4 @@ python3 -m compileall -q cafe tests
 - 当前资源表只接入 codex2；
 - worker 的任务工作区是临时目录；
 - 真实账号通过执行机本地 env 配置，不进入 Git；
-- Forgejo/Vikunja 适配器和远程检查点回写是下一阶段实现。
+- 任务板由 Cafe 提供。当前任务记录保存在 SQLite，代码托管集成保留适配接口。

@@ -1,6 +1,6 @@
 # Cafe
 
-Cafe 的设计目标是一台常驻的自治工作机。用户代理人通过 CLI 提交任务，Cafe 在内置任务板上管理 workflow，通过 Codex worker 执行工作，并将代码成果交付到外部 codebase。
+Cafe 的设计目标是一台常驻的自治工作机。用户代理人通过 CLI 提交任务，Cafe 按任务图调度 Codex worker，并将代码成果交付到外部 codebase。
 
 仓库根目录严格分为三个区域：
 
