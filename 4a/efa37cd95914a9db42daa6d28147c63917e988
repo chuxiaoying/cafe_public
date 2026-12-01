@@ -1,0 +1,21 @@
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_e2f3d081bc8f35 304,310-316,318-319,359,485,527-530,534,638,693-695,732-742,752
+  s_a5107de38206bf::t_d0bf6852ad526e 743
+  s_a5107de38206bf::t_56395086a35343 1506-1517
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4aefa37cd95914a9db42daa6d28147c63917e988",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
