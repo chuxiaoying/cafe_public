@@ -1,0 +1,21 @@
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_f372ef675bc7d1 663-665,849-850
+设计/一体机codex进程生命周期.md
+  s_a5107de38206bf::t_f372ef675bc7d1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "856643a14bafe61c474b2aa119a6221a58f3a3b4",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
