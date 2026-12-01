@@ -53,16 +53,21 @@
   .overview-body dl { margin: 0 0 11px; }
   .overview-body dt { font-weight: 680; }
   .overview-body dd { margin: 0 0 8px; color: var(--muted); }
-  .phase-nav {
+  .chapter-nav, .phase-nav {
     display: flex; gap: 4px; padding: 8px clamp(16px, 3.8vw, 60px);
     border-bottom: 1px solid var(--line); overflow-x: auto; background: var(--paper);
   }
-  .phase-nav a {
+  .chapter-nav a, .phase-nav a {
     flex: none; color: var(--muted); text-decoration: none; padding: 5px 12px;
     border-radius: 4px; white-space: nowrap; font-size: .88rem;
   }
-  .phase-nav a:hover { background: var(--rail); }
-  .phase-nav a[aria-current] { color: var(--active); background: var(--active-bg); font-weight: 650; }
+  .chapter-nav a:hover, .phase-nav a:hover { background: var(--rail); }
+  .chapter-nav a[aria-current], .phase-nav a[aria-current] {
+    color: var(--active); background: var(--active-bg); font-weight: 650;
+  }
+  .chapter-nav a { font-weight: 650; }
+  .phase-nav { padding-block: 4px; }
+  .phase-nav[hidden] { display: none; }
   .workspace { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); flex: 1; min-height: 0; }
   .left { background: var(--rail); min-width: 0; border-right: 1px solid var(--line); }
   .list-heading {
@@ -73,8 +78,11 @@
   .list-heading span { color: var(--muted); font-size: .84rem; }
   .list-heading .shortcut-hint { margin-inline-start: 10px; white-space: nowrap; }
   .timeline { padding: 0 clamp(16px, 3.1vw, 49px) 30px; }
-  .phase { padding: 18px 0 4px; scroll-margin-top: 60px; }
-  .phase h3 {
+  .chapter { padding: 18px 0 6px; scroll-margin-top: 60px; }
+  .chapter + .chapter { margin-top: 12px; border-top: 1px solid var(--line); }
+  .chapter h3 { margin: 0; padding-left: 59px; font-size: 1.15rem; color: var(--navy); }
+  .phase { padding: 12px 0 4px; scroll-margin-top: 60px; }
+  .phase h4 {
     margin: 0 0 8px; font-size: 1rem; padding: 0 0 0 59px; color: var(--navy);
   }
   .events { list-style: none; margin: 0; padding: 0; position: relative; }
@@ -297,7 +305,8 @@
   @media (max-width: 840px) {
     .masthead { align-items: flex-start; padding: 17px 20px; }
     .brand { margin-top: 0; }
-    .phase-nav { position: sticky; top: 0; z-index: 3; }
+    .timeline-navigation { position: sticky; top: 0; z-index: 3; }
+    .chapter, .phase, .event { scroll-margin-top: 107px; }
     .workspace { display: block; }
     .left { border: 0; }
     .detail { display: none; position: fixed; inset: 0; z-index: 5; overflow-y: auto; }
@@ -320,7 +329,10 @@
     </div>
     <button type="button" class="overview-button" id="open-overview" aria-haspopup="dialog">总纲与术语</button>
   </header>
-  <nav id="phase-nav" class="phase-nav" aria-label="时间线阶段"></nav>
+  <div class="timeline-navigation" id="timeline-navigation">
+    <nav id="chapter-nav" class="chapter-nav" aria-label="故事章节"></nav>
+    <nav id="phase-nav" class="phase-nav" aria-label="当前章节的阶段"></nav>
+  </div>
   <main class="workspace">
     <section class="left" id="left" aria-labelledby="timeline-title" aria-keyshortcuts="ArrowUp ArrowDown">
       <div class="list-heading">
@@ -352,7 +364,7 @@
     </form>
   </header>
   <div class="overview-body">
-    <p>Cafe 是供团队使用的常驻自治执行机。用户通过自己的代理人，用 CLI 向指定机器提交总任务、查看进展、调整要求并取得交付结果。同一台 Cafe 可承接多个用户的多个总任务。各总任务彼此独立，共享获准使用的执行资源。</p>
+    <p>Cafe 是供团队使用的常驻自治执行机。用户从自己的客户端与 Cafe 一体机上的代理人会话沟通。代理人在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可承接多个用户的多个总任务。各总任务彼此独立，共享获准使用的执行资源。</p>
     <h3>架构与分工</h3>
     <dl>
       <dt>代理人编排工作</dt>
@@ -362,7 +374,7 @@
       <dt>工程依据可读取的记录采取动作</dt>
       <dd>代理人和 worker 把依赖、约束、产物版本、验收结论及决策写成工程可读取的材料。受理回执、资源状态和进程退出记录也可以作为依据。材料缺失时记录待补项。需要理解需求、评价成果或做取舍时，由代理人、验收 worker 或用户判断，并把结论写回任务。</dd>
       <dt>代理人根据反馈决定如何继续</dt>
-      <dd>监视器把超出既有约定的问题和证据留在任务板上。代理人持续用总任务编号查询进展，拿到待处理事项后自行处理或与用户商定，再更新任务图供监视器接续。代码成果推送到外部代码托管库（codebase）。收工时，代理人能查到可交付的成果、对应版本的验收结论及已知限制。</dd>
+      <dd>监视器把需要代理人处理的问题和证据留在任务板上。本机 Cafe 服务按总任务绑定的会话投递事件，记录哪些事件已开始处理、哪些仍待用户答复。重启后读回会话绑定和处理状态，以便补投递待处理的事件。代理人自行处理或与用户商定后更新任务图，监视器据此接续。代码成果推送到外部代码托管库（codebase）。</dd>
     </dl>
     <h3>任务图术语</h3>
     <dl>
@@ -377,7 +389,7 @@
     </dl>
     <p>两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。</p>
     <h3>案例</h3>
-    <p>时间线从一份 PRD 和一个空仓库开始，直到交付体验版。同一时点的多个动作可以并行。表格从空表开始展示，更新可按行标识追溯到此前新增。任务编号、分支名和提交短 SHA 都是示例。</p>
+    <p>序章讲用户委托安装 Agent 准备 Cafe 一体机。第二章从一份 PRD 和一个空仓库开始，直到交付体验版。各章单独编号，同一时点的多个动作可以并行。表格从空表开始展示，更新可按行标识追溯到此前新增。任务编号、分支名和提交短 SHA 都是示例。</p>
   </div>
 </dialog>
 <template id="workflow-material">
@@ -442,10 +454,14 @@
     </table>
   </figure>
 </template>
+<template id="installation-guide">
+  <p>安装 Agent 从用户发来的 Cafe Git 仓库读取使用区，以仓库里的安装流程为依据。<a href="../使用/初始化执行机.md">查看初始化执行机手册</a></p>
+</template>
 <script>
 const pageListMaterial = ["页面清单", document.getElementById("page-list-material").content];
 const workflowMaterial = ["本次任务图（十步 SOP）", document.getElementById("workflow-material").content];
 const wiringMaterial = ["接线示例 · 页面内容、样式与接口", document.getElementById("wiring-example").content];
+const installationGuide = ["安装依据", document.getElementById("installation-guide").content];
 const workflowExcerpt = JSON.stringify({
   "计划版本": 1,
   "流程依据": "应用研发手册.md 第 1 版",
@@ -457,9 +473,38 @@ const workflowExcerpt = JSON.stringify({
 
 // 表级效果中的 "~" 表示更新，变动单元格使用 [旧值, 新值]。
 // 编号、分支名和提交短 SHA 都是示例。
+const installation = { title: "安装与交接", events: [
+  ["用户", "把 Cafe 仓库和目标主机交给安装 Agent", [["env", "安装对话", "", "这是 Cafe 的 Git 仓库。请按使用区的手册把这台云主机准备好，代理人也放在上面。"]], "", [
+    ["Cafe Git 仓库", "git@github.com:chuxiaoying/cafe_public.git"],
+    ["目标主机", "案例中的云主机 cafe-demo。用户提供获准的连接方式。"]]],
+  ["安装 Agent", "读安装手册并核对主机", [["env", "安装会话 / 盘点结果", "", "已核对目标主机的系统、磁盘、服务与端口"]], "安装 Agent 先确认这台主机适合安装，再据手册列出需要用户确认的机器用途和账号。", [
+    installationGuide,
+    ["待确认事项", "主机是否专用于 Cafe，哪些服务需要保留，以及可用的 Codex 账号。"]]],
+  ["安装 Agent", "请用户确认专机用途和账号", [["env", "安装对话", "", "这台云主机作为 Cafe 专机，本机代理人和执行服务的账号也需要确认。这次先启用哪个账号？"]]],
+  ["用户", "确认主机用途和首个账号", [["env", "安装对话", "", "这台就专门跑 Cafe。这次先用 codex2，我来完成登录授权。"]]],
+  ["安装 Agent", "安装 Cafe 执行机", [["file", "目标主机", [["+", "etc/systemd/system/cafe.service"], ["+", "etc/systemd/system/cafe-worker.service"], ["+", "etc/cafe/cafe.env"]]]], "按使用区手册运行仓库中的安装脚本，落地 Cafe 代码、服务单元和本机任务存储。", [
+    installationGuide,
+    ["etc/systemd/system/cafe.service", "Cafe 控制面服务单元，使用本机 SQLite 保存任务状态。"],
+    ["etc/systemd/system/cafe-worker.service", "Cafe 执行服务单元，使用用户确认的本机 Codex 配置。"],
+    ["etc/cafe/cafe.env", "从仓库模板创建的本机环境文件，等待填写获准的账号目录。"]]],
+  ["Cafe 服务", "启动本机控制面", [["env", "本机 / 控制面", "", "服务监听本机地址，任务板可用"]], "安装脚本启动控制面，后续由安装 Agent 验证它能否接收委托。", [
+    ["形式化依据", "安装脚本写入的 Cafe 服务单元、本机 SQLite 文件及启动记录。"]]],
+  ["用户", "完成 Codex 账号授权", [["env", "目标主机 / 登录状态", "", "codex2 已登录"]], "用户按安装 Agent 提供的登录入口完成授权。凭证保存在一体机的受限目录。"],
+  ["安装 Agent", "写好账号配置并启用执行服务", [["file", "目标主机", [["~", "etc/cafe/cafe.env"]]], ["env", "本机 / 执行服务", "", "使用已确认的配置01，账号标签为 codex2"]], "安装 Agent 按手册把获准使用的账号目录关联到执行配置，并启用执行服务。", [
+    ["etc/cafe/cafe.env", "CAFE_CODEX_BIN 指向本机 Codex CLI\nCAFE_CODEX_HOME 指向用户已授权的账号目录\nCAFE_WORK_ROOT 指向本机执行工作区"]]],
+  ["安装 Agent", "为用户建好本机代理人会话", [["env", "本机 / 代理人会话", "", "代理人会话01 已建立，归本次安装的用户"]], "安装 Agent 在 Cafe 一体机上为用户建立代理人会话，并配置 Cafe 可以向该会话投递已绑定的任务事件。", [
+    ["会话用途", "与用户确认要求、提交或更新任务图，并处理 Cafe 发来的待决事项。"]]],
+  ["Cafe 服务", "完成执行和会话自检", [["env", "本机 / 安装自检", "", "控制面、只读试跑、结果回传和会话唤起均已验证"]], "Cafe 核对本机服务健康，使用获准配置跑只读试验，并验证目标代理人会话能收到测试事件。", [
+    ["形式化依据", "安装手册的自检要求、配置01的登录结果、只读试跑回执及代理人会话01的处理启动回执。"],
+    ["自检范围", "用安装自检记录核对结果。第二章展示的是用户正式提交的委托。"]]],
+  ["安装 Agent", "把一体机和代理人入口交给用户", [["env", "安装对话", "", "Cafe 已经就绪。你从本地打开这个远程项目，就能和一体机里的代理人会话01对话。"]], "安装 Agent 交接目标主机和远程会话入口。", [
+    ["交接内容", "云主机 cafe-demo、通过自检的执行配置01、远程项目和代理人会话01。"]]],
+  ["用户", "从本地连上托管的代理人", [["env", "用户 / 远程会话", "", "已连接 Cafe 上的代理人会话01"]], "用户在本地打开一体机上的会话，准备递交应用开发委托。"]
+] };
+
 const phases = [
   { title: "提交之前", events: [
-    ["用户", "交出需求和空仓库", [["env", "委托对话", "", "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"]], "用户把在线问诊 App 的 PRD 和一个空 Git 仓库交给自己的代理人。", [
+    ["用户", "交出需求和空仓库", [["env", "委托对话", "", "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"]], "用户在本地通过远程会话，把在线问诊 App 的 PRD 和一个空 Git 仓库交给一体机上的代理人。", [
       ["在线问诊 App 的 PRD", "案例涉及发起问诊、医患交流、结束问诊和查阅历史记录。已结束记录可否编辑，在设计中再由用户确认。"],
       ["空 Git 仓库", "用于交付这次从零开发产生的成果。"]]],
     ["代理人", "拟定开发计划", [["env", "委托对话", "", "开工前，我们先把每一步要用什么、交什么、怎么验定下来。我拟了一份十步计划，你看看。"]], "代理人用后端开发举例，成果应包含可运行的代码和能复查的测试结果。", [
@@ -476,8 +521,8 @@ const phases = [
       ["各任务的输出", "明确要交的设计、用例、代码提交或验收记录。"],
       ["按页面拆分的规则", "第 3、10 步预先定义为展开模板。监视器按验收通过的页面清单生成每页的执行叶子，依据模板的上下游关系和接线方式派工。"],
       ["依赖和通过条件", "用通过本节点验收的成果放行下游。集成是任务图节点，整体验收归总任务。"]]],
-    ["Cafe CLI", "向指定一体机发送委托", [["env", "命令行 / 提交状态", "", "创建请求已发出，等待受理回执"]], "命令行将代理人的委托发送到指定一体机。服务在下一时点登记受理结果。", [
-      ["形式化依据", "代理人提交的目标一体机地址、任务图版本、PRD 引用和仓库地址。"],
+    ["Cafe CLI", "向本机 Cafe 服务提交委托", [["env", "命令行 / 提交状态", "", "创建请求已发至本机，等待受理回执"]], "代理人在一体机上调用 Cafe CLI，把委托和自身的会话标识交给本机服务。", [
+      ["形式化依据", "已登记的代理人会话01，以及代理人提交的任务图版本、PRD 引用和仓库地址。"],
       ["请求携带的材料", "本次任务图、PRD 及目标仓库地址。"], workflowMaterial]]
   ] },
   { title: "受理与首轮执行", events: [
@@ -485,7 +530,7 @@ const phases = [
       ["table", "任务事件表", ["事件编号", "任务编号", "事件", "计划版本", "需求引用", "仓库引用"], [
         ["+", "事件01", "CAFE-001", "受理创建请求", 1, "在线问诊 PRD·第 1 版", "在线问诊 App 空仓库"]
       ]],
-      ["table", "任务表", ["任务编号", "类型", "状态", "计划版本"], [["+", "CAFE-001", "总任务", "进行中", 1]]],
+      ["table", "任务表", ["任务编号", "类型", "状态", "计划版本", "代理人会话"], [["+", "CAFE-001", "总任务", "进行中", 1, "代理人会话01"]]],
       ["table", "任务表", ["任务编号", "上级任务", "类型", "状态"], [
         ["+", "建模", "CAFE-001", "执行叶子", "待检查"],
         ["+", "动线", "CAFE-001", "执行叶子", "等上游"],
@@ -516,11 +561,11 @@ const phases = [
         ["+", "集成", "前端开发", "逻辑接线", "本版清单已展开，各页提交与用例通过记录齐全"],
         ["+", "集成", "后端开发", "逻辑接线", "同一提交的接口用例通过"]
       ]]
-    ], "服务校验请求后，在一次事务里登记总任务、初始任务图和受理事件。受理事件关联总任务，并保留本次提交的计划版本、需求引用和仓库引用。", [
-      ["形式化依据", "CLI 已送达的创建请求及其中的任务图、资料引用和仓库地址。"],
-      ["任务板记录", "总任务及初始任务图，以及关联到同一总任务编号的受理事件。"]]],
+    ], "服务在同一事务里登记总任务、代理人会话绑定、初始任务图和受理事件。", [
+      ["形式化依据", "本机 CLI 送达的创建请求，以及经核对的代理人会话标识、任务图和资料引用。"],
+      ["任务板记录", "总任务 CAFE-001 绑定代理人会话01。受理事件记录计划版本、需求和仓库引用。"]]],
     ["Cafe 服务", "启动该总任务的监视器", [["env", "本机服务 / 运行中的监视器", "", "CAFE-001 的监视器，开始轮询任务图 v1"]], "", [["形式化依据", "Cafe 服务已保存的总任务编号及该单的任务图。"]]],
-    ["Cafe CLI", "把任务编号交回代理人", [["env", "代理人 / 命令行回执", "", "已受理｜总任务 CAFE-001"]], "受理记录提交后，服务通过命令行把任务编号交给代理人。代理人在这单执行期间用该编号定期查看进展和待处理事项。", [["形式化依据", "时点 07 登记的受理事件，以及服务据此返回的总任务编号。"]]],
+    ["Cafe CLI", "把任务编号交回代理人", [["env", "代理人 / 命令行回执", "", "已受理｜总任务 CAFE-001｜代理人会话01"]], "代理人收到受理回执。执行期间，需要它处理的事件由 Cafe 送达绑定的会话。", [["形式化依据", "时点 07 登记的受理事件、总任务编号及会话绑定。"]]],
     ["任务监视器", "判断首项工作是否就绪", [["table", "任务表", ["任务编号", "状态"], [["~", "建模", ["待检查", "就绪"]]]]], "首次轮询中，监视器确认建模所需的资料已到位，页面动线设计仍缺少上游成果。同一轮继续为建模选择资源并派工。", [
       ["形式化依据", "代理人写入图中的输入要求和依赖。PRD 与建模指南可取得，领域模型尚无可用成果记录。"],
       ["领域建模所需材料", "相关 PRD 和已约定的建模指南。"],
@@ -632,23 +677,30 @@ const phases = [
     ["worker06", "提交领域服务的阻塞回报", [["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件06", "服务设计", "回报缺项", "已结束问诊的写入规则待确认，其余服务设计继续"]]]], "", [], true],
     ["任务监视器", "记录受阻原因", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "页面设计/历史详情", ["运行中", "受阻"]]]],
-      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件07", "CAFE-001", "待确认", "已结束问诊能否编辑｜关联历史详情页与服务写入规则｜依据：事件05、事件06"]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录", "代理人处理状态"], [["+", "事件07", "CAFE-001", "待确认", "已结束问诊能否编辑｜关联历史详情页与服务写入规则｜依据：事件05、事件06", "待投递"]]]
     ], "任务板记录 worker05、worker06 回报的待决事项及关联任务。问诊发起页、会话页和历史列表页的输入已齐，按图继续。", [["形式化依据", "worker05 和 worker06 各自留下的阻塞回报，标明待决事项与受影响任务。其他页面的就绪条件来自任务图。"]]],
     ["worker07", "提交问诊发起页设计", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "页面设计/问诊发起", ["运行中", "已提交"], ["—", "问诊发起页设计·第 1 版"]]]]]],
     ["worker08", "提交问诊会话页设计", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "页面设计/问诊会话", ["运行中", "已提交"], ["—", "问诊会话页设计·第 1 版"]]]]], "", [], true],
     ["worker09", "提交历史列表页设计", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "页面设计/历史列表", ["运行中", "已提交"], ["—", "历史列表页设计·第 1 版"]]]]], "", [], true],
-    ["代理人", "查询本单的待处理事项", [["env", "命令行 / 查询请求", "", "查看 CAFE-001 的进展与待处理事项"]], "到定期查看时，代理人用受理回执里的总任务编号发起查询。"],
-    ["Cafe CLI", "返回历史记录的待确认事项", [["env", "代理人 / 命令行查询回执", "", "CAFE-001｜事件07｜待确认：已结束的问诊能否编辑？"]], "Cafe 按总任务编号读取任务板，把待确认事项及关联回报通过命令行交给代理人。", [
-      ["形式化依据", "查询请求中的总任务编号 CAFE-001。任务事件表已有事件07，并关联 worker05 的事件05 和 worker06 的事件06。"],
+    ["Cafe 服务", "唤起代理人处理阻塞", [
+      ["env", "本机 / 代理人会话", "", "代理人会话01 已开始处理 CAFE-001 的事件07"],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件07", "CAFE-001", ["待投递", "处理中"]]]]
+    ], "Cafe 将已登记的待确认事项送到本机绑定的代理人会话，并收到处理轮次的启动回执。", [
+      ["形式化依据", "任务事件表中的 CAFE-001 · 事件07、其关联的事件05和事件06，以及时点 07 登记的会话绑定。"]]],
+    ["代理人", "读取阻塞和关联回报", [["env", "代理人 / 会话输入", "", "CAFE-001｜事件07｜待确认：已结束的问诊能否编辑？"]], "处理轮次开始后，代理人读取事件07及关联回报，确认这是一个需要用户决定的产品问题。", [
       ["受影响工作", "历史详情页的编辑操作，以及已结束问诊的服务端写入规则。"]]],
-    ["代理人", "向用户确认历史记录可否编辑", [["env", "委托对话", "", "我建议已结束的问诊只供查看。你希望这一版还能改吗？"]], "代理人从命令行回执读到事件07，结合两个关联回报，向用户确认产品规则。"],
+    ["代理人", "向用户确认历史记录可否编辑", [
+      ["env", "委托对话", "", "我建议已结束的问诊只供查看。你希望这一版还能改吗？"],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件07", "CAFE-001", ["处理中", "待用户答复"]]]]
+    ], "代理人根据收到的事件07和两个关联回报，向用户确认产品规则。"],
     ["用户", "确认已结束的问诊只供查看", [["env", "委托对话", "", "这版只供查看，已结束的问诊不能再改。"]]],
     ["代理人", "提交任务图变更", [
       ["table", "任务表", ["任务编号", "计划版本"], [["~", "CAFE-001", [1, 2]]]],
       ["table", "任务表", ["任务编号", "要求", "验收条件"], [
         ["~", "页面设计/历史详情", ["可查看历史", "已结束记录只读"], ["可打开详情", "无编辑操作"]],
         ["~", "服务设计", ["提供历史查询", "拒绝修改已结束记录"], ["可查询已结束记录", "写入请求被拒绝"]]
-      ]]
+      ]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件07", "CAFE-001", ["待用户答复", "已处理"]]]]
     ], "代理人通过 CLI 更新受影响的页面设计任务、领域服务设计任务及验收条件。", [
       ["产品决定", "已结束的问诊只供查看。"],
       ["受影响的工作", "历史详情页编辑操作、已结束记录的服务端写入规则以及相应测试。"],
@@ -697,18 +749,22 @@ const phases = [
     ], "监视器核对后端开发的输入以后，选定执行配置并在本机启动 worker14。", [["形式化依据", "第 9 步声明的服务设计、数据库设计、接口约定和接口用例均已登记，且有可用执行配置。"]]],
     ["worker14", "运行接口用例", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "后端开发", ["运行中", "待修复"]]]],
-      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件10", "后端开发", "接口用例失败", "发送重试：预期 1 条消息，实际 2 条；附代码位置与复现步骤"]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录", "代理人处理状态"], [["+", "事件10", "后端开发", "接口用例失败", "发送重试：预期 1 条消息，实际 2 条；附代码位置与复现步骤", "待投递"]]]
     ], "worker 保留现有代码，并回报失败用例和可重现的结果。", [
       ["预期结果", "重试同一次发送时，持久记录仍只有一条。"],
       ["实际结果", "测试发现两条记录，后端验收尚未通过。"]]],
-    ["代理人", "查询后端任务进展", [["env", "命令行 / 查询请求", "", "查看 CAFE-001 的进展与待处理事项"]], "代理人在后续一次定期查看中用同一编号查询。"],
-    ["Cafe CLI", "返回后端接口用例的失败回报", [["env", "代理人 / 命令行查询回执", "", "CAFE-001｜事件10｜接口用例失败，附代码位置和复现步骤"]], "回执把失败用例和预期、实际结果一并交给代理人。", [
-      ["形式化依据", "查询请求中的总任务编号 CAFE-001，以及 worker14 登记在该任务下的事件10。"]]],
+    ["Cafe 服务", "唤起代理人处理失败回报", [
+      ["env", "本机 / 代理人会话", "", "代理人会话01 已开始处理 CAFE-001 的事件10"],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件10", "后端开发", ["待投递", "处理中"]]]]
+    ], "Cafe 将失败用例回报送到绑定的会话，并收到处理轮次的启动回执。", [
+      ["形式化依据", "worker14 已登记的事件10、该事件所属总任务 CAFE-001，以及任务绑定的代理人会话01。"]]],
+    ["代理人", "读取后端接口用例的失败回报", [["env", "代理人 / 会话输入", "", "CAFE-001｜事件10｜接口用例失败，附代码位置和复现步骤"]], "代理人读取失败用例、预期和实际结果。"],
     ["代理人", "把失败用例交给修复任务", [
       ["table", "任务表", ["任务编号", "上级任务", "类型", "状态", "输入"], [["+", "重复写入修复", "CAFE-001", "执行叶子", "就绪", "已有代码、失败用例、复现步骤"]]],
       ["table", "任务依赖表", ["下游任务", "上游任务", "接线方式", "放行条件"], [["+", "重复写入修复", "后端开发", "逻辑接线", "失败用例与现有代码已登记"]]],
-      ["table", "任务表", ["任务编号", "计划版本"], [["~", "CAFE-001", [2, 3]]]]
-    ], "代理人根据返回的事件10和既有验收标准确认缺陷，把代码位置、失败用例和复现结果写入修复任务。"],
+      ["table", "任务表", ["任务编号", "计划版本"], [["~", "CAFE-001", [2, 3]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件10", "后端开发", ["处理中", "已处理"]]]]
+    ], "代理人根据收到的事件10和既有验收标准确认缺陷，把代码位置、失败用例和复现结果写入修复任务。"],
     ["任务监视器", "将就绪的修复留在队列", [["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件11", "重复写入修复", "排队等资源", "任务已就绪，合格执行配置均被占用"]]]], "修复所需材料已齐，适合执行它的资源还在忙。", [["形式化依据", "代理人登记的修复任务和复现材料已齐，Cafe 记录的合格执行资源均在使用。"]]],
     ["任务监视器", "在资源空出后启动修复 worker15", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "重复写入修复", ["就绪", "运行中"]]]],
@@ -795,7 +851,11 @@ const phases = [
       ["env", "本机服务 / 运行中的监视器", "CAFE-001 的重启前监视器实例", ""],
       ["env", "本机 / 启动实例", "", "新一次系统启动"]
     ], "", [["形式化依据", "启动记录表明机器发生了重启，重启前持久化的集成任务仍缺完成回报。"]]],
-    ["Cafe 服务", "恢复任务板和该单监视器", [["env", "本机服务 / 运行中的监视器", "", "CAFE-001 的恢复实例，已加载持久化的任务图 v3 和上次执行记录"]], "", [["形式化依据", "本机启动记录与任务板中持久化保存的未完成总任务、任务图和上次执行记录。"]]],
+    ["Cafe 服务", "恢复任务板和本机接续", [
+      ["env", "本机服务 / 运行中的监视器", "", "CAFE-001 的恢复实例，已加载任务图 v3 和上次执行记录"],
+      ["env", "本机服务 / 会话投递", "", "已读回 CAFE-001 到代理人会话01 的绑定，可继续投递待处理事件"]
+    ], "Cafe 从本机存储恢复任务进展和会话绑定。后续有待处理事件时，可以恢复同一个代理人会话继续处理。", [
+      ["形式化依据", "本机启动记录，以及持久化的未完成总任务、任务图、上次执行记录和事件处理记录。"]]],
     ["任务监视器", "比对远端候选与登记的提交 SHA", [
       ["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "集成", ["运行中", "已提交"], ["—", "e52a907"]]]],
       ["table", "验收任务表", ["验收编号", "所属任务", "验收版本", "状态"], [["+", "验收03", "CAFE-001", "e52a907", "就绪"]]],
@@ -818,18 +878,38 @@ const phases = [
     ], "验收者从候选提交构建 App，走一遍从发起问诊到查看历史的流程，并验证历史只读与重试行为。", [
       ["验证范围", "完整问诊路径、历史记录只读、同一次发送重试时只保存一条。"],
       ["验收产出", "可运行的构建、对应提交、验收结果和复验步骤。"]]],
-    ["任务监视器", "登记可交付结果", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "CAFE-001", ["进行中", "可交付"], ["—", "e52a907（整体验收通过）"]]]]], "监视器核对交付版本与通过的整体验收记录指向同一提交。", [["形式化依据", "worker22 回报的通过记录、其中绑定的候选 SHA，以及任务板上登记的交付 SHA。"]]],
-    ["代理人", "查询本单的交付状态", [["env", "命令行 / 查询请求", "", "查看 CAFE-001 的交付状态"]], "代理人在后续一次查看中用受理回执里的编号查询这单是否可交付。"],
-    ["Cafe CLI", "返回交付与验收记录", [["env", "代理人 / 命令行查询回执", "", "CAFE-001｜可交付版本 e52a907，附构建产物与验收记录"]], "命令行将任务板上的交付版本和对应的验收记录返回给代理人。", [["形式化依据", "查询请求中的总任务编号 CAFE-001、该任务登记的交付版本及与之对应的整体验收结论。"]]],
-    ["代理人", "向用户交付 App 与复验步骤", [["env", "委托对话", "", "体验版 e52a907 做好了。可运行的 App、验收结果和复验步骤一起发给你。"]], "", [
+    ["任务监视器", "登记可交付结果", [
+      ["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "CAFE-001", ["进行中", "可交付"], ["—", "e52a907（整体验收通过）"]]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "验收编号", "事件", "记录", "代理人处理状态"], [["+", "事件19", "CAFE-001", "验收03", "可交付", "e52a907，附构建产物和对应验收记录", "待投递"]]]
+    ], "监视器核对交付版本与验收版本一致，登记交付结果及需要代理人处理的事件。", [["形式化依据", "worker22 回报的通过记录、其中绑定的候选 SHA，以及任务板上登记的交付 SHA。"]]],
+    ["Cafe 服务", "唤起代理人处理交付", [
+      ["env", "本机 / 代理人会话", "", "代理人会话01 已开始处理 CAFE-001 的事件19"],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件19", "CAFE-001", ["待投递", "处理中"]]]]
+    ], "Cafe 把可交付事件送到本机绑定的代理人会话，并收到处理轮次的启动回执。", [
+      ["形式化依据", "已登记的 CAFE-001 · 事件19、对应验收03与任务绑定的代理人会话01。"]]],
+    ["代理人", "读取交付与验收记录", [["env", "代理人 / 会话输入", "", "CAFE-001｜事件19｜可交付版本 e52a907，附构建产物与验收记录"]], "代理人核对交付版本和验收结论，把复验步骤与应用一起交给用户。"],
+    ["代理人", "向用户交付 App 与复验步骤", [
+      ["env", "委托对话", "", "体验版 e52a907 做好了。可运行的 App、验收结果和复验步骤一起发给你。"],
+      ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件19", "CAFE-001", ["处理中", "已处理"]]]]
+    ], "", [
       ["交付物", "可运行 App 及对应 Git 提交。"],
       ["交付证据", "验收结果和可按步骤复现的操作。"]]],
     ["用户", "按交付步骤亲手复验", [["env", "委托对话", "", "我按步骤试过了，问诊流程跑通，已结束的问诊只供查看。"]]]
   ] }
 ];
 
+const chapters = [
+  { id: "installation", label: "序章", title: "准备 Cafe 一体机", phases: [installation] },
+  { id: "delivery", label: "第二章", title: "从委托到交付", phases }
+];
+const chapterPhases = chapters.flatMap((chapter, chapterIndex) => chapter.phases.map(
+  (phase, index) => ({ ...phase, chapterIndex, id: chapter.id === "delivery" ? "phase-" + (index + 1) : "installation-phase-" + (index + 1) })
+));
+const dialogueLocations = new Set(["安装对话", "委托对话"]);
+
 const actorKinds = {
   "用户": ["human", "人类"],
+  "安装 Agent": ["agent", "Agent"],
   "代理人": ["agent", "Agent"],
   "Cafe CLI": ["engineering", "工程"],
   "Cafe 服务": ["engineering", "工程"],
@@ -838,6 +918,7 @@ const actorKinds = {
 };
 
 const timeline = document.getElementById("timeline");
+const chapterNav = document.getElementById("chapter-nav");
 const phaseNav = document.getElementById("phase-nav");
 const detail = document.getElementById("detail");
 const detailBody = document.getElementById("detail-body");
@@ -846,8 +927,9 @@ const previous = document.getElementById("prev");
 const next = document.getElementById("next");
 const close = document.getElementById("close-detail");
 const mobile = matchMedia("(max-width: 840px)");
-const background = ["masthead", "phase-nav", "left"].map(id => document.getElementById(id));
+const background = ["masthead", "timeline-navigation", "left"].map(id => document.getElementById(id));
 const events = [];
+const chapterLinks = [];
 const phaseLinks = [];
 let activeIndex = -1;
 let time = 0;
@@ -974,11 +1056,11 @@ function diffFiles(entries, materials) {
   return tree;
 }
 
-function diffChat(index) {
+function diffChat(index, location) {
   const messages = [];
   for (let i = index; i >= Math.max(0, index - 2); i--) {
     const event = events[i];
-    const message = event.changes.find(([form, location]) => form === "env" && location === "委托对话");
+    const message = event.changes.find(([form, place]) => form === "env" && place === location);
     if (!message) break;
     const item = element("li", "chat-message");
     item.dataset.speaker = event.who;
@@ -1209,7 +1291,7 @@ function renderChanges(changes, index) {
   for (const [form, location, before, after] of changes) {
     const hunk = element("figure", "diff-hunk");
     const caption = element("figcaption", "diff-location");
-    const chat = form === "env" && location === "委托对话";
+    const chat = form === "env" && dialogueLocations.has(location);
     const kind = form === "env" && location.startsWith("代码托管库 / ") ? "仓库状态" : diffLabels[form];
     if (chat) caption.textContent = location;
     else caption.append(element("span", "diff-kind", kind), element("span", "", location));
@@ -1230,7 +1312,7 @@ function renderChanges(changes, index) {
       }
     }
     if (form === "file") hunk.append(diffFiles(before, events[index].materials));
-    if (form === "env") hunk.append(chat ? diffChat(index) : diffEnvironment(before, after));
+    if (form === "env") hunk.append(chat ? diffChat(index, location) : diffEnvironment(before, after));
     effect.append(hunk);
   }
   return effect;
@@ -1257,15 +1339,38 @@ function summarizeChange(changes) {
   return location + " · " + (after ? "" : "移除 ") + line + (more.length ? " 等 " + (more.length + 1) + " 行" : "");
 }
 
-phases.forEach((phase, phaseIndex) => {
+const chapterSections = chapters.map((chapter, chapterIndex) => {
+  const section = element("section", "chapter");
+  section.id = "chapter-" + chapter.id;
+  const title = chapter.label + " · " + chapter.title;
+  const heading = element("h3", "", title);
+  heading.id = section.id + "-title";
+  section.setAttribute("aria-labelledby", heading.id);
+  section.append(heading);
+  timeline.append(section);
+
+  const link = element("a", "", title);
+  link.href = "#" + section.id;
+  chapterNav.append(link);
+  chapterLinks.push(link);
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    select(events.findIndex(node => node.chapterIndex === chapterIndex));
+    section.scrollIntoView({ block: "start" });
+  });
+  return section;
+});
+
+chapterPhases.forEach((phase, phaseIndex) => {
+  if (phase.chapterIndex !== chapterPhases[phaseIndex - 1]?.chapterIndex) time = 0;
   const section = element("section", "phase");
-  section.id = "phase-" + (phaseIndex + 1);
-  const heading = element("h3", "", phase.title);
+  section.id = phase.id;
+  const heading = element("h4", "", phase.title);
   heading.id = section.id + "-title";
   section.setAttribute("aria-labelledby", heading.id);
   const list = element("ol", "events");
   section.append(heading, list);
-  timeline.append(section);
+  chapterSections[phase.chapterIndex].append(section);
 
   const phaseLink = element("a", "", phase.title);
   phaseLink.href = "#" + section.id;
@@ -1296,7 +1401,7 @@ phases.forEach((phase, phaseIndex) => {
     card.append(label, element("span", "action", action), element("span", "result", result));
     button.append(element("span", "tick", tick), dot, card);
     button.addEventListener("click", () => select(index, { open: true }));
-    events.push({ tick, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, button });
+    events.push({ tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, button });
     item.append(button);
     list.append(item);
   }
@@ -1305,6 +1410,7 @@ phases.forEach((phase, phaseIndex) => {
 function select(index, options = {}) {
   const event = events[index];
   if (!event) return;
+  const lastChapter = events[activeIndex]?.chapterIndex;
   if (activeIndex >= 0) {
     events[activeIndex].button.removeAttribute("aria-current");
     phaseLinks[events[activeIndex].phaseIndex].removeAttribute("aria-current");
@@ -1312,7 +1418,15 @@ function select(index, options = {}) {
   activeIndex = index;
   event.button.setAttribute("aria-current", "step");
   phaseLinks[event.phaseIndex].setAttribute("aria-current", "location");
-  position.textContent = "时点 " + event.tick + " / " + phases[event.phaseIndex].title;
+  if (lastChapter !== event.chapterIndex) {
+    if (lastChapter !== undefined) chapterLinks[lastChapter].removeAttribute("aria-current");
+    chapterLinks[event.chapterIndex].setAttribute("aria-current", "location");
+    phaseNav.hidden = chapters[event.chapterIndex].phases.length === 1;
+    phaseLinks.forEach((link, phaseIndex) => {
+      link.hidden = chapterPhases[phaseIndex].chapterIndex !== event.chapterIndex;
+    });
+  }
+  position.textContent = chapters[event.chapterIndex].label + " / 时点 " + event.tick + " / " + chapterPhases[event.phaseIndex].title;
   previous.disabled = index === 0;
   next.disabled = index === events.length - 1;
   const title = element("h2", "detail-title", event.action);
