@@ -1,17 +1,59 @@
 # Cafe
 
-一个本地优先的 AI 工作流系统设计。用 Jira 推进任务，用 Git 门禁验收产物。
+Cafe 是面向内部团队的 Codex 云池。当前版本只接入已经验证过的 `codex2` 资源，先解决粗粒度任务的排队、认领、执行、回报和验收；细粒度任务拆解会在云池稳定后单独建设。
 
-写了 Skill，Agent 也不一定照做。Cafe 的出发点是：先接受流程更死板一点，把输入、输出、依赖和验收落到工作流里。Skill 告诉 Agent 怎么做；任务能不能进入下一步，由状态、产物和验收证据决定。Agent 自报完成不等于验收通过。
+## 当前能力
 
-**当前状态：设计文档与可交互 HTML 示例，尚未实现可运行的 Cafe。**
+- SQLite 持久化任务、执行尝试、租约、心跳和事件。
+- HTTP 控制面：创建任务、查看队列、认领任务、续租、回报、完成和验收。
+- 一个可替换的调度器，当前只选择 `codex2 / gpt-5.6-terra / low / priority`。
+- 一个 worker，使用独立工作目录调用 Codex CLI，并把 JSONL 事件回传控制面。
+- `/` 提供一个不依赖前端构建工具的任务看板，便于先观察系统状态。
 
-| 从这里开始 | 内容 |
-| --- | --- |
-| [设计主张](docs/design.md) | Cafe 约束什么、角色怎么分工、改规则后如何从中途继续 |
-| [完整故事：月光票根](examples/moonlight-ticket-story.html) | 杨过用 Cafe 做完一个双入口、双场次的离线电影签到项目。12 幕、148 个原子步骤 |
-| [单步原型：S07.07](examples/s07-07-er-card.html) | 同一故事的一个门禁拒绝动作。用行为表与 Jira / Git / Cafe 的 ER 快照核对实际写入 |
+## 快速启动
 
-HTML 文件可下载后用浏览器直接打开，无需服务端。GitHub 的源码预览不会运行页面脚本。完整故事是端到端对齐基线；单步原型展示更新的卡片样式，尚未替换全篇。
+```bash
+python3 -m cafe.cli init-db --db ./var/cafe.db
+python3 -m cafe.cli serve --db ./var/cafe.db --host 127.0.0.1 --port 8787
+```
 
-讨论设计时，直接指向一个步骤（例如 `S07.07`）或任务（例如 `T06`），说清谁做了什么、状态怎么变、凭什么推进。
+另开一个终端启动 worker：
+
+```bash
+CAFE_API=http://127.0.0.1:8787 \
+CAFE_CODEX_HOME=/opt/codex-speed/account2 \
+CAFE_CODEX_BIN=codex \
+python3 -m cafe.cli worker
+```
+
+创建一个粗粒度任务：
+
+```bash
+python3 -m cafe.cli create-task \
+  --api http://127.0.0.1:8787 \
+  --title "修复接口" \
+  --instructions "检查并修复当前仓库中的接口问题" \
+  --acceptance "测试通过，并说明修改了哪些文件" \
+  --repo-path /srv/example-repo
+```
+
+默认只绑定 `127.0.0.1`。如果要通过反向代理提供给团队使用，必须在代理层增加身份认证、TLS 和访问审计；不要把 Codex 登录目录或 `auth.json` 放进仓库或 HTTP 响应。
+
+## 任务生命周期
+
+`queued -> claimed -> running -> awaiting_review -> accepted`
+
+异常路径为 `failed`、`rejected`、`cancelled`。`execution_completed` 和 `accepted` 是两个不同阶段：worker 只负责报告执行结果，任务发起方或后续审查器负责验收。
+
+## 目录
+
+```text
+cafe/       控制面、调度器、worker 和命令行入口
+deploy/     systemd 示例
+docs/       稳定架构和接口说明
+tests/      可重复的 SQLite 状态流转测试
+```
+
+## 当前边界
+
+本版本是可运行的云池骨架，不承诺生产级多租户隔离、细粒度规划、复杂优先级策略或多账号自动轮换。新增账号时只扩展 `resources` 和调度策略，不改变任务协议。
