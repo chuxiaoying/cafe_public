@@ -1,0 +1,23 @@
+设计/09-反馈与决策.md
+  s_a5107de38206bf::t_b84a19c0bfb497 13
+设计/01-任务与委托.md
+  s_a5107de38206bf::t_b84a19c0bfb497 1-13
+设计/总纲.md
+  s_a5107de38206bf::t_b84a19c0bfb497 29,40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5371df9761c7c7d69bdf7c74f7ffcab66c9517e7",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
