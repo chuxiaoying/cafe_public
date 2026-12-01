@@ -1,0 +1,21 @@
+设计/任务图的有效执行.md
+  s_a5107de38206bf::t_f8385213806360 1-13
+设计/README.md
+  s_a5107de38206bf::t_f8385213806360 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "38cde2c51fe550d4c73a727eeb86adbfdb789953",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
