@@ -139,6 +139,49 @@
   .diff-env > div { display: grid; grid-template-columns: 69px minmax(0, 1fr); }
   .diff-env dt { padding: 5px 8px; font-weight: 650; }
   .diff-env dd { margin: 0; padding: 5px 9px; overflow-wrap: anywhere; white-space: pre-line; }
+  .chat-messages { display: grid; gap: 12px; margin: 0; padding: 13px; list-style: none; }
+  .chat-message { justify-self: start; max-width: min(88%, 420px); }
+  .chat-message[data-speaker="用户"] { justify-self: end; text-align: right; }
+  .chat-speaker { margin: 0 4px 3px; color: var(--muted); font-size: .78rem; }
+  .chat-bubble {
+    margin: 0; padding: 8px 11px; border: 1px solid #ddcee9; border-radius: 4px 13px 13px;
+    background: #f4edf8; text-align: left; white-space: pre-line; overflow-wrap: anywhere;
+  }
+  .chat-message[data-speaker="用户"] .chat-bubble {
+    border-color: #ead9ac; border-radius: 13px 4px 13px 13px; background: #f9efda;
+  }
+  .chat-message[data-current] .chat-bubble { outline: 1px solid currentColor; }
+  .chat-message:not([data-current]) .chat-bubble { color: var(--muted); }
+  .dependency-graph { margin: 0; padding: 8px 0 0; }
+  .dependency-caption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 11px; padding: 0 10px; }
+  .dependency-legend { color: var(--muted); font-size: .77rem; }
+  .dependency-legend[data-change="+"] { color: #21613e; }
+  .dependency-legend[data-change="-"], .dependency-legend[data-change="~"] { color: #a22135; }
+  .dependency-canvas { position: relative; }
+  .dependency-edges { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dependency-edge { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .dependency-edge[data-change="-"] { stroke-dasharray: 5 3; }
+  .dependency-level {
+    position: absolute; inset-inline: 8%; display: flex; height: var(--dependency-node-height);
+  }
+  .dependency-slot { flex: 1; min-width: 0; display: grid; place-items: stretch center; padding: 0 3px; }
+  .dependency-node {
+    display: grid; align-content: center; width: min(100%, 160px); padding: 2px 4px;
+    border: 1px solid #aebfc6; border-radius: 4px; background: #f5f8f9;
+    font-size: .78rem; font-weight: 650; line-height: 1.23; text-align: center; overflow-wrap: anywhere;
+  }
+  .dependency-node[data-change="+"] { color: #17462c; background: #e6f6eb; border-color: #76aa89; }
+  .dependency-node[data-change="-"] { color: #74232c; background: #fcecee; border-color: #c38a91; border-style: dashed; }
+  .dependency-node small { display: block; color: inherit; font-size: .7rem; font-weight: 520; }
+  .attempt-handoff { margin: 0; padding: 8px 10px 11px; }
+  .attempt-handoff figcaption { font-weight: 650; }
+  .attempt-route {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; gap: 8px; margin-top: 6px;
+  }
+  .attempt-route > div { padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; overflow-wrap: anywhere; }
+  .attempt-route span { display: block; font-size: .78rem; }
+  .attempt-arrow { color: var(--muted); }
   .materials, .related { margin-top: 23px; }
   .materials h3, .related h3 { margin-bottom: 8px; }
   details { border-top: 1px solid var(--line); }
@@ -298,13 +341,13 @@ const workflowMaterial = ["本次任务图（十步 SOP）", document.getElement
 // 编号、分支名和提交短 SHA 都是示例。
 const phases = [
   { title: "提交之前", events: [
-    ["用户", "交出需求和空仓库", [["env", "委托对话", "", "开发在线问诊 App，附 PRD 和空仓库地址"]], "用户把在线问诊 App 的 PRD 和一个空 Git 仓库交给自己的代理人，说「先开工，做到哪一步我们再看。」", [
+    ["用户", "交出需求和空仓库", [["env", "委托对话", "", "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"]], "用户把在线问诊 App 的 PRD 和一个空 Git 仓库交给自己的代理人。", [
       ["在线问诊 App 的 PRD", "案例涉及发起问诊、医患交流、结束问诊和查阅历史记录。已结束记录可否编辑，在设计中再由用户确认。"],
       ["空 Git 仓库", "用于交付这次从零开发产生的成果。"]]],
-    ["代理人", "拟定开发计划", [["env", "委托对话", "", "十步研发计划草案，逐步列出输入、交付物和验收方式"]], "代理人先和用户对齐每一步要用什么、交什么、怎么验。它用后端开发举例，成果应包含可运行的代码和能复查的测试结果。", [
+    ["代理人", "拟定开发计划", [["env", "委托对话", "", "开工前，我们先把每一步要用什么、交什么、怎么验定下来。我拟了一份十步计划，你看看。"]], "代理人用后端开发举例，成果应包含可运行的代码和能复查的测试结果。", [
       ["计划的输入", "PRD 和目标仓库。"],
       ["后端开发交付示例", "拿到设计和接口用例，交回可运行代码和与之对应的测试结果。"]]],
-    ["用户", "确认研发流程和验收要求", [["env", "委托对话", "", "用户确认十步流程、各步操作指南和验收约定，同意存入团队资料库"]], "用户确认标准流程的各步输入、输出、操作指南与验收规则，并同意把这套约定长期维护在团队资料库。"],
+    ["用户", "确认研发流程和验收要求", [["env", "委托对话", "", "流程、每步的操作指南和验收方式就按这版来。把它存到团队资料库，以后做类似的 App 可以继续用。"]], "用户确认把这套约定长期维护在团队资料库。"],
     ["代理人", "把共识存入团队资料库", [["file", "团队资料库 / 应用研发手册.md", "", "版本：第 1 版\n内容：十步研发流程、各步操作指南与验收规则"]], "代理人把双方确认的流程、操作指南与验收规则一起存入资料库。"],
     ["代理人", "编排本次任务图", [["file", "本次委托材料 / 任务图", "", "计划版本：1\n单页面设计：按验收通过的页面清单展开\n收尾任务：集成、整体验收"]], "代理人引用资料库中双方确认的版本，为本次委托写明各任务的上游依赖、可用资料、技能、交付物和放行条件。", [
       workflowMaterial,
@@ -477,8 +520,8 @@ const phases = [
     ["worker07", "提交问诊发起页设计", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "页面设计/问诊发起", ["运行中", "已提交"], ["—", "问诊发起页设计·第 1 版"]]]]]],
     ["worker08", "提交问诊会话页设计", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "页面设计/问诊会话", ["运行中", "已提交"], ["—", "问诊会话页设计·第 1 版"]]]]], "", [], [], true],
     ["worker09", "提交历史列表页设计", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "页面设计/历史列表", ["运行中", "已提交"], ["—", "历史列表页设计·第 1 版"]]]]], "", [], [], true],
-    ["代理人", "向用户确认历史记录可否编辑", [["env", "委托对话", "", "「我建议已结束的问诊只供查看。你希望这一版还能改吗？」"]], "代理人通过 CLI 查到问题后问用户「我建议已结束的问诊只供查看。你希望这一版还能改吗？」"],
-    ["用户", "确认已结束的问诊只供查看", [["env", "委托对话", "", "「这版只供查看，已结束的问诊不能再改。」"]]],
+    ["代理人", "向用户确认历史记录可否编辑", [["env", "委托对话", "", "我建议已结束的问诊只供查看。你希望这一版还能改吗？"]], "代理人通过 CLI 查到任务板上的待确认事项，向用户确认。"],
+    ["用户", "确认已结束的问诊只供查看", [["env", "委托对话", "", "这版只供查看，已结束的问诊不能再改。"]]],
     ["代理人", "提交任务图变更", [
       ["table", "任务表", ["任务编号", "计划版本"], [["~", "CAFE-001", [1, 2]]]],
       ["table", "任务表", ["任务编号", "要求", "验收条件"], [
@@ -661,10 +704,10 @@ const phases = [
       ["验收产出", "可运行的构建、对应提交、验收结果和复验步骤。"]], ["acceptance"]],
     ["任务监视器", "登记可交付结果", [["table", "任务表", ["任务编号", "状态", "成果引用"], [["~", "CAFE-001", ["进行中", "可交付"], ["—", "e52a907（整体验收通过）"]]]]], "监视器核对交付版本与通过的整体验收记录指向同一提交。", [["形式化依据", "worker22 回报的通过记录、其中绑定的候选 SHA，以及任务板上登记的交付 SHA。"]]],
     ["Cafe CLI", "返回交付与验收记录", [["env", "代理人 / 命令行查询回执", "", "CAFE-001｜可交付版本 e52a907，附构建产物与验收记录"]], "代理人按最初拿到的任务编号查询，CLI 将任务板上的版本和验收记录返回给代理人。", [["形式化依据", "代理人查询时传入的总任务编号，以及任务板登记的该编号对应的交付记录。"]]],
-    ["代理人", "向用户交付 App 与复验步骤", [["env", "委托对话", "", "交付体验版 e52a907，附 App、验收结果和复验步骤"]], "", [
+    ["代理人", "向用户交付 App 与复验步骤", [["env", "委托对话", "", "体验版 e52a907 做好了。可运行的 App、验收结果和复验步骤一起发给你。"]], "", [
       ["交付物", "可运行 App 及对应 Git 提交。"],
       ["交付证据", "验收结果和可按步骤复现的操作。"]]],
-    ["用户", "按交付步骤亲手复验", [["env", "委托对话", "", "用户复验回执｜问诊流程跑通，已结束的问诊只供查看"]]]
+    ["用户", "按交付步骤亲手复验", [["env", "委托对话", "", "我按步骤试过了，问诊流程跑通，已结束的问诊只供查看。"]]]
   ] }
 ];
 
@@ -793,7 +836,161 @@ function diffFile(before, after) {
   return content;
 }
 
-function renderChanges(changes) {
+function diffChat(index) {
+  const messages = [];
+  for (let i = index; i >= Math.max(0, index - 2); i--) {
+    const event = events[i];
+    const message = event.changes.find(([form, location]) => form === "env" && location === "委托对话");
+    if (!message) break;
+    const item = element("li", "chat-message");
+    item.dataset.speaker = event.who;
+    if (i === index) item.dataset.current = "";
+    const speaker = event.who + (i === index ? " · 本步消息" : "");
+    item.append(element("div", "chat-speaker", speaker), element("p", "chat-bubble", message[3]));
+    messages.unshift(item);
+  }
+  const list = element("ol", "chat-messages");
+  list.append(...messages);
+  return list;
+}
+
+function svgElement(tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+}
+
+function dependencyGraph(rows, changes, index) {
+  const graph = element("figure", "dependency-graph");
+  const caption = element("figcaption", "dependency-caption");
+  caption.append(element("strong", "", "局部依赖图"));
+  const canvas = element("div", "dependency-canvas");
+  const edges = rows.map(([sign, to, from, condition]) => ({ sign, from, to, condition }));
+  const pending = new Set(edges.flatMap(({from, to}) => [from, to]));
+  const nodeSigns = new Map(changes
+    .filter(([form, name]) => form === "table" && name === "任务表")
+    .flatMap(([, , , records]) => records
+      .filter(([sign]) => sign === "+" || sign === "-")
+      .map(([sign, task]) => [task, sign])));
+  const positions = new Map();
+  const nodeHeight = 44;
+  const stepHeight = 78;
+  const inset = 80;
+  let top = 12;
+  while (pending.size) {
+    const ready = [...pending].filter(task => !edges.some(({from, to}) => to === task && pending.has(from)));
+    if (!ready.length) return null;
+    const level = element("div", "dependency-level");
+    level.style.top = top + "px";
+    for (const [slotIndex, task] of ready.entries()) {
+      const slot = element("div", "dependency-slot");
+      const name = task.split("/");
+      const node = element("div", "dependency-node", name.at(-1));
+      node.title = task;
+      node.dataset.change = nodeSigns.get(task) || "";
+      if (name.length > 1) node.append(element("small", "", name[0]));
+      slot.append(node);
+      level.append(slot);
+      positions.set(task, { x: inset + (1000 - 2 * inset) * (slotIndex + .5) / ready.length, y: top });
+      pending.delete(task);
+    }
+    canvas.append(level);
+    top += stepHeight;
+  }
+  const height = top - stepHeight + nodeHeight + 12;
+  canvas.style.height = height + "px";
+  canvas.style.setProperty("--dependency-node-height", nodeHeight + "px");
+  const drawing = svgElement("svg", {
+    class: "dependency-edges", viewBox: "0 0 1000 " + height,
+    preserveAspectRatio: "none", "aria-hidden": "true"
+  });
+  const defs = svgElement("defs", {});
+  drawing.append(defs);
+  const paints = {
+    "+": { color: "#28724a", legend: "+ 新增" },
+    "-": { color: "#a22135", legend: "− 移除" },
+    "~": { color: "#a22135", legend: "~ 条件变更" }
+  };
+  const signs = [...new Set(edges.map(({sign}) => sign))];
+  for (const [signIndex, sign] of signs.entries()) {
+    const {color, legend} = paints[sign];
+    const label = element("span", "dependency-legend", legend);
+    label.dataset.change = sign;
+    caption.append(label);
+    const markerId = "dependency-arrow-" + index + "-" + signIndex;
+    const arrow = svgElement("marker", {
+      id: markerId, viewBox: "0 0 10 10", refX: 9, refY: 5,
+      markerWidth: 14, markerHeight: 7, markerUnits: "userSpaceOnUse", orient: "auto"
+    });
+    arrow.append(svgElement("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: color }));
+    defs.append(arrow);
+    for (const edge of edges.filter(item => item.sign === sign)) {
+      const from = positions.get(edge.from);
+      const to = positions.get(edge.to);
+      const y1 = from.y + nodeHeight + 1;
+      const y2 = to.y - 4;
+      const middle = (y1 + y2) / 2;
+      const rail = from.x < 500 ? inset / 2 : 1000 - inset / 2;
+      const route = to.y - from.y > stepHeight
+        ? `M ${from.x} ${y1} V ${y1 + 11} H ${rail} V ${y2 - 11} H ${to.x} V ${y2}`
+        : `M ${from.x} ${y1} C ${from.x} ${middle}, ${to.x} ${middle}, ${to.x} ${y2}`;
+      const path = svgElement("path", {
+        class: "dependency-edge", "data-change": sign, d: route,
+        "data-from": edge.from, "data-to": edge.to,
+        stroke: color, "marker-end": "url(#" + markerId + ")"
+      });
+      const condition = Array.isArray(edge.condition) ? edge.condition.join(" → ") : edge.condition;
+      const tooltip = svgElement("title", {});
+      tooltip.textContent = edge.from + " → " + edge.to + " · " + condition;
+      path.append(tooltip);
+      drawing.append(path);
+    }
+  }
+  if ([...positions.keys()].some(task => !nodeSigns.has(task))) {
+    caption.append(element("span", "dependency-legend", "灰框为已有任务"));
+  }
+  canvas.prepend(drawing);
+  graph.append(caption, canvas);
+  return graph;
+}
+
+function attemptHandoff(columns, rows, index) {
+  const created = rows.find(([sign]) => sign === "+");
+  if (!created || !columns.includes("任务编号")) return null;
+  const current = Object.fromEntries(columns.map((key, i) => [key, created[i + 1]]));
+  const previous = new Map();
+  for (const event of events.slice(0, index)) {
+    for (const [form, name, fields, records] of event.changes) {
+      if (form !== "table" || name !== "执行记录表") continue;
+      for (const [sign, id, ...values] of records) {
+        if (sign === "-") {
+          previous.delete(id);
+          continue;
+        }
+        const attempt = previous.get(id) || { "执行编号": id };
+        for (const [i, value] of values.entries()) {
+          attempt[fields[i + 1]] = Array.isArray(value) ? value[1] : value;
+        }
+        previous.set(id, attempt);
+      }
+    }
+  }
+  const prior = [...previous.values()].filter(attempt => attempt["任务编号"] === current["任务编号"]).at(-1);
+  if (!prior || prior["状态"] !== "已退出") return null;
+  const graph = element("figure", "attempt-handoff");
+  const route = element("div", "attempt-route");
+  for (const attempt of [prior, current]) {
+    if (attempt === current) route.append(element("b", "attempt-arrow", "→"));
+    const node = element("div", attempt === current ? "diff-add" : "");
+    node.append(element("strong", "", attempt["执行编号"]),
+      element("span", "", attempt["执行者"] + "｜" + attempt["状态"]));
+    route.append(node);
+  }
+  graph.append(element("figcaption", "", current["任务编号"] + " · 执行接手"), route);
+  return graph;
+}
+
+function renderChanges(changes, index) {
   const effect = element("section", "effect-box");
   const title = element("div", "effect-heading");
   const heading = element("h3", "", "效果");
@@ -809,11 +1006,18 @@ function renderChanges(changes) {
   for (const [form, location, before, after] of changes) {
     const hunk = element("figure", "diff-hunk");
     const caption = element("figcaption", "diff-location");
-    caption.append(element("span", "diff-kind", diffLabels[form]), element("span", "", location));
+    const chat = form === "env" && location === "委托对话";
+    if (chat) caption.textContent = location;
+    else caption.append(element("span", "diff-kind", diffLabels[form]), element("span", "", location));
     hunk.append(caption);
-    if (form === "table") hunk.append(diffTable(before, after));
+    if (form === "table") {
+      const graph = location === "任务依赖表" ? dependencyGraph(after, changes, index) :
+        location === "执行记录表" ? attemptHandoff(before, after, index) : null;
+      if (graph) hunk.append(graph);
+      hunk.append(diffTable(before, after));
+    }
     if (form === "file") hunk.append(diffFile(before, after));
-    if (form === "env") hunk.append(diffEnvironment(before, after));
+    if (form === "env") hunk.append(chat ? diffChat(index) : diffEnvironment(before, after));
     effect.append(hunk);
   }
   return effect;
@@ -897,7 +1101,7 @@ function select(index, options = {}) {
   actor.append(element("span", "actor-kind", event.actorLabel));
   detailBody.replaceChildren(actor, title);
   if (event.description) detailBody.append(element("p", "detail-description", event.description));
-  detailBody.append(renderChanges(event.changes));
+  detailBody.append(renderChanges(event.changes, index));
 
   if (event.materials.length) {
     const materials = element("section", "materials");
