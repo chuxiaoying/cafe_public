@@ -956,6 +956,7 @@ const next = document.getElementById("next");
 const close = document.getElementById("close-detail");
 const mobile = matchMedia("(max-width: 840px)");
 const background = ["masthead", "timeline-navigation", "left"].map(id => document.getElementById(id));
+const selectionStorageKey = "cafe-timeline-selection:" + location.pathname;
 const events = [];
 const chapterLinks = [];
 const phaseLinks = [];
@@ -1440,11 +1441,23 @@ chapterPhases.forEach((phase, phaseIndex) => {
     card.append(label, element("span", "action", action), element("span", "result", result));
     button.append(element("span", "tick", tick), dot, card);
     button.addEventListener("click", () => select(index, { open: true }));
-    events.push({ tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, button });
+    const key = JSON.stringify([chapters[phase.chapterIndex].id, who, action]);
+    events.push({ key, tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, button });
     item.append(button);
     list.append(item);
   }
 });
+
+function rememberSelection() {
+  try {
+    sessionStorage.setItem(selectionStorageKey, JSON.stringify({
+      action: events[activeIndex].key,
+      detailOpen: detail.classList.contains("is-open")
+    }));
+  } catch {
+    // Some embedded previews restrict browser storage.
+  }
+}
 
 function select(index, options = {}) {
   const event = events[index];
@@ -1511,6 +1524,7 @@ function select(index, options = {}) {
   if (options.open || options.scroll) {
     document.getElementById("announcement").textContent = "已选中 " + event.tick + " " + event.action;
   }
+  rememberSelection();
 }
 
 function openDetail() {
@@ -1529,6 +1543,7 @@ function closeDetail() {
   document.body.classList.remove("panel-open");
   background.forEach(node => { node.inert = false; });
   events[activeIndex].button.focus();
+  rememberSelection();
 }
 
 previous.addEventListener("click", () => select(activeIndex - 1, { scroll: true }));
@@ -1561,7 +1576,19 @@ document.addEventListener("keydown", event => {
 mobile.addEventListener("change", event => {
   if (!event.matches && detail.classList.contains("is-open")) closeDetail();
 });
-select(0);
+let savedSelection;
+try {
+  savedSelection = JSON.parse(sessionStorage.getItem(selectionStorageKey));
+} catch {
+  // Use the first action when storage is unavailable or invalid.
+}
+const restoredIndex = events.findIndex(event => event.key === savedSelection?.action);
+if (restoredIndex >= 0) {
+  select(restoredIndex, { scroll: true, open: savedSelection.detailOpen });
+  if (!detail.classList.contains("is-open")) events[restoredIndex].button.focus({ preventScroll: true });
+} else {
+  select(0);
+}
 </script>
 </body>
 </html>
