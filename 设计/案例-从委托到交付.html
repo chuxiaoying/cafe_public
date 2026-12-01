@@ -276,6 +276,83 @@
   .attempt-route > div { padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; overflow-wrap: anywhere; }
   .attempt-route span { display: block; font-size: .78rem; }
   .attempt-arrow { color: var(--muted); }
+  .web-designs { display: grid; gap: 10px; margin: 0 0 20px; }
+  .web-design { margin: 0; border: 1px solid var(--line); border-radius: 5px; }
+  .web-design-toggle {
+    width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    border: 0; border-radius: 5px 5px 0 0; padding: 6px 10px; text-align: left; background: var(--rail);
+    color: var(--navy); font-size: .86rem; font-weight: 650;
+  }
+  .web-design-toggle:hover { background: #e1eceb; }
+  .web-design-toggle span:last-child { flex: none; color: var(--active); font-size: .8rem; font-weight: 550; }
+  .web-design-preview { cursor: zoom-in; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; overflow: hidden; }
+  .web-design-frame { container-type: inline-size; }
+  .web-design-dialog { width: min(960px, calc(100% - 24px)); }
+  .web-design-dialog h2 { overflow-wrap: anywhere; }
+  .web-design-dialog .overview-header { min-height: 48px; }
+  .web-design-full { padding: clamp(8px, 2vw, 20px); background: var(--rail); }
+  .mock-window {
+    --mock-ink: #203833; --mock-dark: #173b35; --mock-green: #196957;
+    --mock-paper: #fffefa; --mock-soft: #edf2eb; --mock-line: #d9e4da;
+    display: grid; min-height: 28em; background: var(--mock-paper); color: var(--mock-ink);
+    font: 1.8cqi/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .web-design-full .mock-window { font-size: clamp(14px, 1.8cqi, 17px); }
+  .mock-window h3, .mock-window p { margin: 0; }
+  .mock-login { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
+  .mock-login-aside, .mock-sidebar { background: var(--mock-dark); color: #edf6ef; }
+  .mock-login-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 2.1em; }
+  .mock-brand { display: flex; align-items: center; gap: .55em; font-weight: 730; font-size: 1.25em; }
+  .mock-brand span:first-child {
+    display: grid; place-items: center; inline-size: 1.5em; block-size: 1.5em;
+    border: 1px solid currentColor; border-radius: .3em; font-family: Georgia, serif;
+  }
+  .mock-login-aside > p { max-width: 10em; font-size: 1.65em; font-weight: 630; line-height: 1.28; }
+  .mock-login-body { align-self: center; padding: 2.1em 2.25em; }
+  .mock-login-body h3 { margin-bottom: 1.1em; font-size: 1.65em; }
+  .mock-field { display: grid; gap: .35em; margin-bottom: .9em; font-weight: 610; }
+  .mock-field span {
+    padding: .55em .72em; background: #fff; border: 1px solid var(--mock-line); border-radius: .35em;
+    font-weight: 480; color: var(--mock-ink);
+  }
+  .mock-primary { padding: .6em .93em; border-radius: .38em; background: var(--mock-green); color: #fff; text-align: center; font-weight: 640; }
+  .mock-login-body .mock-primary { display: block; }
+  .mock-chat { grid-template-columns: minmax(0, .24fr) minmax(0, .76fr); }
+  .mock-sidebar { display: flex; flex-direction: column; gap: 1.3em; padding: 1.15em; overflow-wrap: anywhere; }
+  .mock-sidebar .mock-thread { padding: .65em .55em; border-radius: .45em; background: #2c5148; font-weight: 630; }
+  .mock-sidebar > p:last-child { margin-top: auto; color: #d1e6d7; }
+  .mock-chat-main { display: flex; flex-direction: column; min-width: 0; }
+  .mock-chat-main > header { padding: .85em 1.25em; border-bottom: 1px solid var(--mock-line); font-weight: 660; }
+  .mock-chat-log { display: grid; align-content: start; gap: .75em; margin: 0; padding: 1.3em 1.25em; list-style: none; }
+  .mock-turn { max-width: 92%; justify-self: start; overflow-wrap: anywhere; }
+  .mock-turn[data-speaker="用户"] { justify-self: end; }
+  .mock-turn > span { display: block; margin-bottom: .25em; font-size: .8em; color: #476258; }
+  .mock-turn[data-speaker="用户"] > span { text-align: right; }
+  .mock-turn > p { padding: .57em .75em; border-radius: .35em .75em .75em; background: var(--mock-soft); }
+  .mock-turn[data-speaker="用户"] > p { border-radius: .75em .35em .75em .75em; background: #dceee3; }
+  .mock-attachments { display: flex; flex-wrap: wrap; gap: .32em; margin-top: .35em; }
+  .mock-attachments span { padding: .17em .45em; border: 1px solid #9dbdaf; border-radius: .3em; font-size: .85em; }
+  .mock-compose {
+    display: flex; align-items: center; justify-content: space-between; gap: .65em; margin: auto 1.25em 1.05em;
+    padding: .38em .48em .38em .75em; border: 1px solid var(--mock-line); border-radius: .48em; color: #476258;
+  }
+  .mock-history { --mock-paper: #f7fafb; --mock-line: #d6e2e7; color: #213c49; grid-template-rows: auto 1fr; }
+  .mock-history > header { padding: .9em 1.5em; border-bottom: 1px solid var(--mock-line); background: #fff; font-weight: 720; }
+  .mock-history-body { padding: 1.2em 1.7em; }
+  .mock-history-body > span { color: #365e7a; }
+  .mock-history-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5em .8em; margin: .45em 0 .85em; }
+  .mock-history-title h3 { font-size: 1.55em; }
+  .mock-history-title span { background: #e1edf1; padding: .14em .49em; border-radius: .35em; }
+  .mock-history-detail { border: 1px solid var(--mock-line); border-radius: .5em; padding: .85em 1.1em; background: #fff; }
+  .mock-history-detail h4 { margin: 0 0 .55em; font-size: 1em; }
+  .mock-history-detail p + p { margin-top: .7em; padding-top: .7em; border-top: 1px solid var(--mock-line); }
+  @container (max-width: 480px) {
+    .web-design-full .mock-login, .web-design-full .mock-chat { grid-template-columns: minmax(0, 1fr); }
+    .web-design-full .mock-login-aside, .web-design-full .mock-sidebar { padding: .8em 1.1em; }
+    .web-design-full .mock-login-aside > p, .web-design-full .mock-sidebar .mock-thread,
+    .web-design-full .mock-sidebar > p:last-child { display: none; }
+    .web-design-full .mock-login-body { padding: 1.15em 1.35em 1.6em; }
+  }
   .materials { margin-top: 23px; }
   .materials h3 { margin-bottom: 8px; }
   .material-entry { border-top: 1px solid var(--line); padding: 10px 0; scroll-margin-top: 64px; }
@@ -427,6 +504,57 @@
     <p><a href="./时间线设计与校验规则.md">时间线设计与校验规则</a></p>
   </div>
 </dialog>
+<dialog class="design-overview web-design-dialog" id="web-design-dialog" aria-labelledby="web-design-title">
+  <header class="overview-header">
+    <h2 id="web-design-title"></h2>
+    <form method="dialog">
+      <button type="submit" class="overview-button" autofocus>关闭设计稿</button>
+    </form>
+  </header>
+  <div class="web-design-full web-design-frame" id="web-design-full"></div>
+</dialog>
+<template id="mock-cafe-login">
+  <div class="mock-window mock-login">
+    <div class="mock-login-aside">
+      <div class="mock-brand"><span aria-hidden="true">C</span><span>Cafe</span></div>
+      <p>团队工作台</p>
+    </div>
+    <div class="mock-login-body">
+      <h3>登录 Cafe</h3>
+      <div class="mock-field">账号<span>user01</span></div>
+      <div class="mock-field">密码<span aria-label="示例密码已遮挡">••••••••</span></div>
+      <span class="mock-primary">登录</span>
+    </div>
+  </div>
+</template>
+<template id="mock-cafe-chat">
+  <div class="mock-window mock-chat">
+    <div class="mock-sidebar">
+      <div class="mock-brand"><span aria-hidden="true">C</span><span>Cafe</span></div>
+      <p class="mock-thread">在线问诊 App</p>
+      <p>user01</p>
+    </div>
+    <div class="mock-chat-main">
+      <header>在线问诊 App</header>
+      <ol class="mock-chat-log"></ol>
+      <div class="mock-compose"><span>给助手发消息</span><span class="mock-primary">发送</span></div>
+    </div>
+  </div>
+</template>
+<template id="mock-consult-history">
+  <div class="mock-window mock-history">
+    <header>在线问诊</header>
+    <div class="mock-history-body">
+      <span>‹ 问诊历史</span>
+      <div class="mock-history-title"><h3>历史详情</h3><span>已结束</span></div>
+      <div class="mock-history-detail">
+        <h4>咨询记录</h4>
+        <p><strong>我</strong>　之前的消息还可以在这里看到吗？</p>
+        <p><strong>医生</strong>　可以。问诊结束后，这段记录会保留。</p>
+      </div>
+    </div>
+  </div>
+</template>
 <template id="workflow-material">
   <figure class="task-graph">
     <figcaption>箭头指向需要上游成果的任务。汇合点等两条分支都交出成果。</figcaption>
@@ -594,7 +722,8 @@ const installation = { title: "安装与交接", events: [
     ["开户依据", "用户确认的开户对象，以及安装 Agent 获准使用的开户权限。"]]],
   ["安装 Agent", "把登录入口和账密交给用户", [["chat", "安装对话", "装好了。这是登录地址和你的账号，初始密码我单独发给你了。你登进去就能跟自己的助手聊。"]], "安装 Agent 私下交付 user01 的登录地址、用户名和初始密码。", [
     ["交接内容", "Cafe 登录入口和用户名 user01。初始密码单独交给账号本人。"]]],
-  ["用户", "用自己的 Cafe 账密登录", [["message", "登录入口 / 用户请求", "已提交登录请求", [["登录名", "user01"]]]], "用户打开 Cafe 登录入口，输入安装 Agent 交给自己的用户名和密码。"],
+  ["用户", "用自己的 Cafe 账密登录", [["message", "登录入口 / 用户请求", "已提交登录请求", [["登录名", "user01"]]]], "用户在浏览器打开 Cafe，填入安装 Agent 交给自己的账号和密码，点击「登录」。", [], false, [
+    ["Cafe 登录页", "mock-cafe-login"]]],
   ["Cafe 服务", "核验用户账密", [["status", "登录入口 / 用户身份", "登录通过", [["账号", "user01"]]]], "Cafe 核验账号可用、账密匹配，确认当前登录者是 user01。", [
     ["形式化依据", "用户提交的登录请求，以及开户时保存的账号状态和密码校验信息。"]]],
   ["Cafe 服务", "为用户建立专属 Codex 会话", [
@@ -610,13 +739,15 @@ const installation = { title: "安装与交接", events: [
 
 const phases = [
   { title: "提交之前", events: [
-    ["用户", "交出需求和空仓库", [["chat", "委托对话", "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"]], "用户通过 user01 的代理人会话01，把在线问诊 App 的 PRD 和一个空 Git 仓库交给一体机上的代理人。", [
+    ["用户", "交出需求和空仓库", [["chat", "委托对话", "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"]], "用户打开 Cafe 网页上的助手对话，附上在线问诊 App 的 PRD 和空仓库链接，一起发送。", [
       ["在线问诊 App 的 PRD", "案例涉及发起问诊、医患交流、结束问诊和查阅历史记录。已结束记录可否编辑，在设计中再由用户确认。"],
-      ["空 Git 仓库", "用户授权在该仓库的工作分支和交付分支上产出本次体验版。"]]],
+      ["空 Git 仓库", "用户授权在该仓库的工作分支和交付分支上产出本次体验版。"]], false, [
+      ["Cafe 对话页 · 发送需求", "mock-cafe-chat", ["在线问诊 App PRD", "空仓库链接"]]]],
     ["代理人", "拟定开发计划", [["chat", "委托对话", "开工前，我们先把每一步要用什么、交什么、怎么验定下来。我拟了一份十步计划，你看看。"]], "代理人用后端开发举例，成果应包含可运行的代码和能复查的测试结果。", [
       ["计划的输入", "PRD 和目标仓库。"],
       ["后端开发交付示例", "拿到设计和接口用例，交回可运行代码和与之对应的测试结果。"]]],
-    ["用户", "确认研发流程和验收要求", [["chat", "委托对话", "流程、每步的操作指南和验收方式就按这版来。把它存到团队资料库，以后做类似的 App 可以继续用。"]], "用户确认把这套约定长期维护在团队资料库。"],
+    ["用户", "确认研发流程和验收要求", [["chat", "委托对话", "流程、每步的操作指南和验收方式就按这版来。把它存到团队资料库，以后做类似的 App 可以继续用。"]], "用户在 Cafe 对话里看过计划后，发送确认消息，请助手把这套约定存进团队资料库。", [], false, [
+      ["Cafe 对话页 · 确认计划", "mock-cafe-chat"]]],
     ["代理人", "把共识存入团队资料库", [["file", "团队资料库", [["+", "研发流程/应用研发手册.md"]]]], "代理人把双方确认的流程、操作指南与验收规则一起存入资料库。", [
       ["研发流程/应用研发手册.md", "# 应用研发手册 · 第 1 版\n\n按下方十步研发流程执行。\n每一步记录输入、交付物、操作指南和验收方式。"],
       workflowMaterial]],
@@ -821,7 +952,8 @@ const phases = [
       ["chat", "委托对话", "我建议已结束的问诊只供查看。你希望这一版还能改吗？"],
       ["table", "任务事件表", ["事件编号", "任务编号", "代理人处理状态"], [["~", "事件07", "CAFE-001", ["处理中", "待用户答复"]]]]
     ], "代理人根据收到的事件07和两个关联回报，向用户确认产品规则。"],
-    ["用户", "确认已结束的问诊只供查看", [["chat", "委托对话", "这版只供查看，已结束的问诊不能再改。"]]],
+    ["用户", "确认已结束的问诊只供查看", [["chat", "委托对话", "这版只供查看，已结束的问诊不能再改。"]], "用户在 Cafe 对话里读到助手的问题，直接发送这版的规则。", [], false, [
+      ["Cafe 对话页 · 回复待确认事项", "mock-cafe-chat"]]],
     ["代理人", "提交任务图变更", [
       ["table", "任务表", ["任务编号", "计划版本"], [["~", "CAFE-001", [1, 2]]]],
       ["table", "任务表", ["任务编号", "要求", "验收条件"], [
@@ -1122,7 +1254,10 @@ const phases = [
     ], "", [
       ["交付物", "可运行 App 及对应 Git 提交。"],
       ["交付证据", "验收结果和可按步骤复现的操作。"]]],
-    ["用户", "按交付步骤亲手复验", [["chat", "委托对话", "我按步骤试过了，问诊流程跑通，已结束的问诊只供查看。"]]]
+    ["用户", "按交付步骤亲手复验", [["chat", "委托对话", "我按步骤试过了，问诊流程跑通，已结束的问诊只供查看。"]], "用户打开体验版，按交付步骤走完主流程，在历史详情里确认已结束的记录只供查看，再回到 Cafe 对话发送复验结果。", [], false, [
+      ["在线问诊 App · 历史详情", "mock-consult-history"],
+      ["Cafe 对话页 · 复验反馈", "mock-cafe-chat"]
+    ]]
   ] }
 ];
 
@@ -1152,6 +1287,9 @@ const position = document.getElementById("detail-position");
 const previous = document.getElementById("prev");
 const next = document.getElementById("next");
 const close = document.getElementById("close-detail");
+const webDesignDialog = document.getElementById("web-design-dialog");
+const webDesignTitle = document.getElementById("web-design-title");
+const webDesignFull = document.getElementById("web-design-full");
 const mobile = matchMedia("(max-width: 840px)");
 const background = ["masthead", "timeline-navigation", "left"].map(id => document.getElementById(id));
 const selectionStorageKey = "cafe-timeline-selection:" + location.pathname;
@@ -1322,22 +1460,77 @@ function diffFiles(entries, materials) {
   return tree;
 }
 
-function diffChat(index, location) {
+function recentChat(index, location) {
   const messages = [];
   for (let i = index; i >= Math.max(0, index - 2); i--) {
     const event = events[i];
     const message = event.changes.find(([form, place]) => form === "chat" && place === location);
     if (!message) break;
-    const item = element("li", "chat-message");
-    item.dataset.speaker = event.who;
-    if (i === index) item.dataset.current = "";
-    const speaker = event.who + (i === index ? " · 本步消息" : "");
-    item.append(element("div", "chat-speaker", speaker), element("p", "chat-bubble", message[2]));
-    messages.unshift(item);
+    messages.unshift([event.who, message[2]]);
   }
+  return messages;
+}
+
+function diffChat(index, location) {
+  const messages = recentChat(index, location);
   const list = element("ol", "chat-messages");
-  list.append(...messages);
+  for (const [i, [who, message]] of messages.entries()) {
+    const current = i === messages.length - 1;
+    const item = element("li", "chat-message");
+    item.dataset.speaker = who;
+    if (current) item.dataset.current = "";
+    const speaker = who + (current ? " · 本步消息" : "");
+    item.append(element("div", "chat-speaker", speaker), element("p", "chat-bubble", message));
+    list.append(item);
+  }
   return list;
+}
+
+function renderWebDesign(template, index, attachments) {
+  const screen = document.getElementById(template).content.cloneNode(true);
+  const log = screen.querySelector(".mock-chat-log");
+  if (!log) return screen;
+  const messages = recentChat(index, "委托对话").slice(-2);
+  for (const [i, [who, message]] of messages.entries()) {
+    const turn = element("li", "mock-turn");
+    turn.dataset.speaker = who;
+    turn.append(element("span", "", who === "代理人" ? "助手" : "我"), element("p", "", message));
+    if (i === messages.length - 1 && attachments.length) {
+      const files = element("div", "mock-attachments");
+      files.append(...attachments.map(name => element("span", "", name)));
+      turn.append(files);
+    }
+    log.append(turn);
+  }
+  return screen;
+}
+
+function renderWebDesigns(designs, index) {
+  const gallery = element("section", "web-designs");
+  gallery.setAttribute("aria-label", "网页设计稿");
+  for (const [title, template, attachments = []] of designs) {
+    const card = element("figure", "web-design");
+    const caption = element("figcaption", "");
+    const button = element("button", "web-design-toggle");
+    button.type = "button";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.append(element("span", "", title), element("span", "", "放大查看"));
+    const preview = element("div", "web-design-preview web-design-frame");
+    preview.setAttribute("aria-hidden", "true");
+    preview.append(renderWebDesign(template, index, attachments));
+    button.addEventListener("click", () => {
+      button.focus({ preventScroll: true });
+      webDesignTitle.textContent = title;
+      webDesignFull.replaceChildren(renderWebDesign(template, index, attachments));
+      webDesignDialog.showModal();
+      webDesignDialog.scrollTop = 0;
+    });
+    preview.addEventListener("click", () => button.click());
+    caption.append(button);
+    card.append(caption, preview);
+    gallery.append(card);
+  }
+  return gallery;
 }
 
 function svgElement(tag, attributes) {
@@ -1653,7 +1846,7 @@ chapterPhases.forEach((phase, phaseIndex) => {
     section.scrollIntoView({ block: "start" });
   });
 
-  for (const [who, action, changes, description = "", materials = [], parallel = false] of phase.events) {
+  for (const [who, action, changes, description = "", materials = [], parallel = false, webDesigns = []] of phase.events) {
     if (!parallel) time++;
     const tick = String(time).padStart(2, "0");
     const index = events.length;
@@ -1672,7 +1865,7 @@ chapterPhases.forEach((phase, phaseIndex) => {
     button.append(element("span", "tick", tick), dot, card);
     button.addEventListener("click", () => select(index, { open: true }));
     const key = JSON.stringify([chapters[phase.chapterIndex].id, who, action]);
-    events.push({ key, tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, button });
+    events.push({ key, tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, webDesigns, button });
     item.append(button);
     list.append(item);
   }
@@ -1719,6 +1912,7 @@ function select(index, options = {}) {
   actor.append(element("span", "actor-kind", event.actorLabel));
   detailBody.replaceChildren(actor, title);
   if (event.description) detailBody.append(element("p", "detail-description", event.description));
+  if (event.webDesigns.length) detailBody.append(renderWebDesigns(event.webDesigns, index));
   detailBody.append(renderChanges(event.changes, index));
 
   if (event.materials.length) {
@@ -1782,7 +1976,7 @@ close.addEventListener("click", closeDetail);
 const overview = document.getElementById("design-overview");
 document.getElementById("open-overview").addEventListener("click", () => overview.showModal());
 document.addEventListener("keydown", event => {
-  if (overview.open) return;
+  if (overview.open || webDesignDialog.open) return;
   if (event.key === "Escape" && detail.classList.contains("is-open")) {
     closeDetail();
     return;
