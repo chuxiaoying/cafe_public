@@ -8,7 +8,7 @@ Type=simple
 WorkingDirectory=/opt/cafe
 Environment=CAFE_API=http://127.0.0.1:8787
 Environment=CAFE_CODEX_HOME=/opt/codex-speed/account2
-Environment=CAFE_CODEX_BIN=/usr/local/bin/codex
+Environment=CAFE_CODEX_BIN=/root/.local/bin/codex
 Environment=CAFE_WORK_ROOT=/var/lib/cafe/work
 ExecStart=/usr/bin/python3 -m cafe.cli worker --worker-id codex2-worker
 Restart=always
