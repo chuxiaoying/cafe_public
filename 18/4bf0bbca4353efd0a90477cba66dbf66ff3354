@@ -1,0 +1,24 @@
+实现/cafe/appliance_runtime.py
+  s_795c187a26ad7a::t_cdcee8d83edc61 31-32
+实现/README.md
+  s_795c187a26ad7a::t_8d295110a81912 50
+实现/tests/test_appliance.py
+  s_795c187a26ad7a::t_dd20389ed953d1 185-204
+  s_795c187a26ad7a::t_1e6f6770a24ea0 143-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "184bf0bbca4353efd0a90477cba66dbf66ff3354",
+  "prompts": {},
+  "sessions": {
+    "s_795c187a26ad7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2326f-a962-7710-94cd-7b9551aa08cb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
