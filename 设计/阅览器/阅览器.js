@@ -55,13 +55,17 @@ function termRoute(name) {
   return "#term/" + encodeURIComponent(name);
 }
 
+function termGroupRoute(title) {
+  return "#term-group/" + encodeURIComponent(title);
+}
+
 function decoded(value) {
   try { return decodeURIComponent(value); } catch { return value; }
 }
 
 function modeFor(hash) {
   if (hash === "#topics" || hash.startsWith("#topic/")) return "topics";
-  if (hash === "#terms" || hash.startsWith("#term/")) return "terms";
+  if (hash === "#terms" || hash.startsWith("#term/") || hash.startsWith("#term-group/")) return "terms";
   return "case";
 }
 
@@ -420,10 +424,18 @@ function writeReferenceNav(mode) {
     const items = mode === "topics" ? group.topics : group.entries;
     const matches = items.filter(item => searchable(mode === "topics"
       ? item.title + " " + item.description
-      : [item.name, ...(item.aliases ?? []), item.meaning].join(" ")).includes(query));
+      : [item.name, ...(item.aliases ?? [])].join(" ")).includes(query));
     if (!matches.length) continue;
     const section = element("section", "reference-group");
-    section.append(element("h3", "", group.title));
+    const heading = element("h3", "");
+    if (mode === "topics") {
+      heading.textContent = group.title;
+    } else {
+      const groupLink = linkTo(group.title, termGroupRoute(group.title));
+      if (group === activeReference) groupLink.setAttribute("aria-current", "location");
+      heading.append(groupLink);
+    }
+    section.append(heading);
     const list = element("ul", "");
     for (const item of matches) {
       const row = element("li", "");
@@ -439,14 +451,71 @@ function writeReferenceNav(mode) {
   if (mode === "topics") annotateTerms(referenceNav);
 }
 
-function showReference(mode, hash) {
+function buildGlossary() {
+  const article = element("article", "topic-article glossary-article");
+  const title = element("h1", "", "术语表");
+  title.id = "detail-title";
+  title.tabIndex = -1;
+  const outline = element("nav", "topic-outline");
+  outline.setAttribute("aria-label", "术语文档内跳转");
+  article.append(title, outline);
+  for (const group of cafeDesignTerms) {
+    const groupHash = termGroupRoute(group.title);
+    outline.append(linkTo(group.title, groupHash));
+    const section = element("section", "glossary-group");
+    const heading = element("h2", "", group.title);
+    heading.id = decoded(groupHash.slice(1));
+    section.append(heading);
+    for (const entry of group.entries) {
+      const block = element("section", "glossary-entry");
+      const term = element("h3", "", entry.name);
+      term.id = decoded(termRoute(entry.name).slice(1));
+      block.append(term);
+      if (entry.aliases?.length) block.append(element("p", "term-aliases", entry.aliases.join(" · ")));
+      const meaning = element("p", "term-definition", entry.meaning);
+      annotateTerms(meaning, entry.name);
+      block.append(meaning);
+      const related = (entry.topics ?? []).map(id => topicById.get(id)).filter(Boolean);
+      if (related.length) {
+        const links = element("div", "glossary-references");
+        links.append(element("span", "", "相关专题"));
+        for (const topic of related) links.append(linkTo(topic.title, topicRoute(topic.id)));
+        block.append(links);
+      }
+      section.append(block);
+    }
+    article.append(section);
+  }
+  return article;
+}
+
+function showGlossary(hash) {
+  const key = decoded(hash.split("/")[1] ?? "");
+  activeReference = hash.startsWith("#term-group/")
+    ? cafeDesignTerms.find(group => group.title === key) : termsByName.get(key);
+  position.textContent = "术语";
+  detailBody.className = "detail-body reference-content";
+  if (!detailBody.querySelector(".glossary-article")) detailBody.replaceChildren(buildGlossary());
+  detailBody.querySelector("[data-glossary-target]")?.removeAttribute("data-glossary-target");
+  const target = activeReference && document.getElementById(decoded(hash.slice(1)));
+  if (target) {
+    target.dataset.glossaryTarget = "";
+    target.tabIndex = -1;
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: "start"});
+  } else {
+    detail.scrollTop = 0;
+  }
+}
+
+function showTopic(hash) {
   const [, rawId, rawSection] = hash.split("/");
   const id = decoded(rawId ?? "");
-  activeReference = mode === "topics" ? topicById.get(id) : termsByName.get(id);
-  position.textContent = mode === "topics" ? "专题" : "术语";
+  activeReference = topicById.get(id);
+  position.textContent = "专题";
   detailBody.className = "detail-body reference-content";
   detailBody.replaceChildren();
-  if (activeReference && mode === "topics") {
+  if (activeReference) {
     const topic = activeReference;
     const tools = element("div", "article-tools");
     tools.append(element("p", "", topic.description), linkTo("查看 Markdown", "./" + topic.source));
@@ -468,41 +537,28 @@ function showReference(mode, hash) {
     annotateTerms(detailBody);
     detail.scrollTop = 0;
     if (rawSection) document.getElementById(decoded(rawSection))?.scrollIntoView({block: "start"});
-  } else if (activeReference) {
-    const entry = activeReference;
-    detailBody.append(detailTitle(entry.name));
-    if (entry.aliases?.length) detailBody.append(element("p", "term-aliases", entry.aliases.join(" · ")));
-    detailBody.append(element("p", "term-definition", entry.meaning));
-    if (entry.topics?.length) {
-      const links = element("div", "action-topics");
-      links.append(element("span", "", "相关专题"));
-      for (const id of entry.topics) {
-        const topic = topicById.get(id);
-        if (topic) links.append(linkTo(topic.title, topicRoute(id)));
-      }
-      detailBody.append(links);
-    }
-    annotateTerms(detailBody.querySelector(".term-definition"), entry.name);
-    detail.scrollTop = 0;
   } else {
-    detailBody.append(detailTitle(mode === "topics" ? "专题目录" : "术语表"));
-    const groups = mode === "topics" ? cafeDesignTopics : cafeDesignTerms;
-    for (const group of groups) {
+    detailBody.append(detailTitle("专题目录"));
+    for (const group of cafeDesignTopics) {
       const section = element("section", "catalog-section");
       section.append(element("h3", "", group.title));
       const list = element("ul", "catalog-list");
-      for (const item of mode === "topics" ? group.topics : group.entries) {
+      for (const item of group.topics) {
         const row = element("li", "");
-        row.append(mode === "topics" ? linkTo(item.title, topicRoute(item.id)) : linkTo(item.name, termRoute(item.name)));
-        if (mode === "topics") row.append(element("p", "", item.description));
+        row.append(linkTo(item.title, topicRoute(item.id)), element("p", "", item.description));
         list.append(row);
       }
       section.append(list);
       detailBody.append(section);
     }
     detail.scrollTop = 0;
-    if (mode === "topics") annotateTerms(detailBody);
+    annotateTerms(detailBody);
   }
+}
+
+function showReference(mode, hash) {
+  if (mode === "terms") showGlossary(hash);
+  else showTopic(hash);
   writeReferenceNav(mode);
 }
 
@@ -543,11 +599,18 @@ function showView(hash, { initial = false } = {}) {
 }
 
 function renderReferenceMode(hash) {
-  setDetailOpen(hash.startsWith("#topic/") || hash.startsWith("#term/"));
+  setDetailOpen(activeView === "terms" || hash.startsWith("#topic/"));
   showReference(activeView, hash);
 }
 
 window.addEventListener("hashchange", () => showView(location.hash));
+document.addEventListener("click", event => {
+  if (!mobile.matches || detail.classList.contains("is-open") || event.defaultPrevented) return;
+  const link = event.target.closest?.('a[href^="#"]');
+  if (link?.hash !== location.hash || modeFor(link.hash) === "case") return;
+  event.preventDefault();
+  showView(link.hash);
+});
 document.addEventListener("keydown", event => {
   if (webDesignDialog.open) return;
   if (event.key === "Escape" && detail.classList.contains("is-open")) {
@@ -594,7 +657,6 @@ for (const entry of glossary) {
 }
 const numberedTerms = new Map([
   ["worker", "worker"],
-  ["codex", "Codex 执行账号"],
   ["代理人会话", "代理人会话"],
   ["执行会话", "执行会话"],
   ["任务监视器", "任务监视器"],
