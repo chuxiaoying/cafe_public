@@ -161,6 +161,7 @@ button:disabled { opacity: .4; cursor: default; }
 }
 .tree-node[aria-selected="true"] > .tree-row .tree-title { color: var(--active-strong); }
 .tree-node:focus-visible > .tree-row { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tree-node[aria-selected="true"]:focus-visible > .tree-row { outline: none; box-shadow: inset 4px 0 0 var(--focus); }
 .tree-title { overflow-wrap: anywhere; }
 .tree-node:not([data-kind="action"]) > .tree-row .tree-title { font-weight: 660; }
 .tree-node[data-kind="branch"] > .tree-row .tree-title { color: var(--branch); }

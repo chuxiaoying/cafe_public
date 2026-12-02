@@ -708,16 +708,21 @@ function stepReference(link) {
   previewReference(link);
 }
 
-function showReference(mode, hash) {
+function showReference(mode, hash, restoreFocus = false) {
   const focusedLink = document.activeElement?.closest?.("#reference-nav a[href]");
   const fromNav = !mobile.matches && (focusedLink?.getAttribute("href") ?? referenceActivation) === hash;
   referenceActivation = null;
   pendingReferenceFocus = fromNav ? hash : null;
-  if (mode === "terms") showGlossary(hash, fromNav);
-  else if (mode === "knowledge") showKnowledge(hash, fromNav);
+  if (mode === "terms") showGlossary(hash, fromNav || restoreFocus);
+  else if (mode === "knowledge") showKnowledge(hash, fromNav || restoreFocus);
   else showTopic(hash);
   writeReferenceNav(mode);
   pendingReferenceFocus = null;
+  if (restoreFocus) {
+    const current = referenceNav.querySelector("[aria-current]");
+    if (current) focusReference(current);
+    else filterInput.focus({preventScroll: true});
+  }
 }
 
 filterInput.addEventListener("input", () => {
@@ -794,22 +799,23 @@ function showView(hash, { initial = false } = {}) {
     const node = (initial && (!hash || hash === saved.caseHash) ? nodes.get(saved.node) : undefined)
       ?? caseRoutes.get(hash) ?? selectedCase ?? rootStory;
     const open = initial ? Boolean(saved.detailOpen && node.hash === saved.node) : Boolean(hash && hash !== "#case");
-    selectCase(node, { open, updateHash: false });
+    const focus = initial && (!mobile.matches || !open);
+    selectCase(node, { focus, open, updateHash: false });
   } else {
     caseTab.href = caseHash || saved.caseHash || "#case";
     const label = activeView === "topics" ? "筛选专题" : activeView === "knowledge" ? "搜索常识" : "搜索术语";
     filterLabel.textContent = label;
     filterInput.placeholder = label + "…";
     filterInput.value = queries[activeView];
-    renderReferenceMode(hash);
+    renderReferenceMode(hash, initial && !mobile.matches);
   }
   syncControls();
   if (!isCase && initial && !activeReference) navigatorBody.scrollTop = 0;
 }
 
-function renderReferenceMode(hash) {
+function renderReferenceMode(hash, restoreFocus) {
   setDetailOpen(activeView === "terms" || activeView === "knowledge" || hash.startsWith("#topic/"));
-  showReference(activeView, hash);
+  showReference(activeView, hash, restoreFocus);
 }
 
 window.addEventListener("hashchange", () => showView(location.hash));
