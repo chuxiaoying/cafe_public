@@ -96,6 +96,10 @@ function termRoute(name) {
   return "#term/" + encodeURIComponent(name);
 }
 
+function glossaryEntryRoute(entry) {
+  return entry.caseHash ? "#term-table/" + encodeURIComponent(entry.name) : termRoute(entry.name);
+}
+
 function termGroupRoute(title) {
   return "#term-group/" + encodeURIComponent(title);
 }
@@ -114,7 +118,7 @@ function decoded(value) {
 
 function modeFor(hash) {
   if (hash === "#topics" || hash.startsWith("#topic/")) return "topics";
-  if (hash === "#terms" || hash.startsWith("#term/") || hash.startsWith("#term-group/")) return "terms";
+  if (hash === "#terms" || hash.startsWith("#term/") || hash.startsWith("#term-group/") || hash.startsWith("#term-table/")) return "terms";
   if (hash === "#knowledge" || hash.startsWith("#knowledge/") || hash.startsWith("#knowledge-group/")) return "knowledge";
   return "case";
 }
@@ -148,6 +152,17 @@ const chapterEvents = new Map(chapters.map(chapter => {
     return event;
   }))];
 }));
+
+const caseTables = new Map();
+for (const { hash, changes } of events) {
+  for (const [kind, name] of changes) {
+    if (kind === "table" && !caseTables.has(name)) caseTables.set(name, { name, caseHash: hash });
+  }
+}
+const caseOnlyTables = [...caseTables.values()].filter(table => !termsByName.has(table.name));
+const glossaryGroups = cafeDesignTerms.map(group => group.showCaseTables
+  ? { ...group, entries: [...group.entries, ...caseOnlyTables] }
+  : group);
 
 const points = Object.fromEntries(Object.entries(stories.anchors).map(([id, { source, action }]) => {
   const matches = chapterEvents.get(source).filter(event => (event.id ?? event.action) === action);
@@ -489,12 +504,12 @@ function writeReferenceNav(mode) {
   const focusedRoute = document.activeElement?.closest?.("#reference-nav a[href]")?.getAttribute("href") ?? null;
   referenceNav.replaceChildren();
   const query = searchable(queries[mode]);
-  const groups = mode === "topics" ? cafeDesignTopics : mode === "knowledge" ? cafeDesignKnowledge : cafeDesignTerms;
+  const groups = mode === "topics" ? cafeDesignTopics : mode === "knowledge" ? cafeDesignKnowledge : glossaryGroups;
   for (const group of groups) {
     const items = mode === "topics" ? group.topics : group.entries;
     const matches = items.filter(item => searchable(mode === "topics"
       ? item.title + " " + item.description
-      : [item.name, ...(item.aliases ?? []), item.caseTable].join(" ")).includes(query));
+      : [item.name, ...(item.aliases ?? [])].join(" ")).includes(query));
     if (!matches.length) continue;
     const section = element("section", "reference-group");
     const heading = element("h3", "");
@@ -511,7 +526,7 @@ function writeReferenceNav(mode) {
       const row = element("li", "");
       const link = mode === "topics" ? linkTo(item.title, topicRoute(item.id))
         : mode === "knowledge" ? linkTo(item.name, knowledgeRoute(item.name))
-        : linkTo(item.name, termRoute(item.name));
+        : linkTo(item.name, glossaryEntryRoute(item));
       if (item === activeReference) link.setAttribute("aria-current", "location");
       row.append(link);
       list.append(row);
@@ -536,12 +551,6 @@ function writeReferenceNav(mode) {
 }
 
 function buildGlossary() {
-  const caseTables = new Map();
-  for (const { hash, changes } of events) {
-    for (const [kind, name] of changes) {
-      if (kind === "table" && !caseTables.has(name)) caseTables.set(name, hash);
-    }
-  }
   const article = element("article", "topic-article glossary-article");
   const title = element("h1", "", "术语表");
   title.id = "detail-title";
@@ -549,35 +558,33 @@ function buildGlossary() {
   const outline = element("nav", "topic-outline");
   outline.setAttribute("aria-label", "术语文档内跳转");
   article.append(title, outline);
-  for (const group of cafeDesignTerms) {
+  for (const group of glossaryGroups) {
     const groupHash = termGroupRoute(group.title);
     outline.append(linkTo(group.title, groupHash));
     const section = element("section", "glossary-group");
     const heading = element("h2", "", group.title);
     heading.id = decoded(groupHash.slice(1));
     section.append(heading);
-    if (group.showCaseTables) {
-      const list = element("nav", "topic-outline");
-      list.setAttribute("aria-label", "案例中的数据表");
-      for (const [name, hash] of caseTables) {
-        list.append(linkTo(name, hash));
-      }
-      section.append(element("h3", "", "案例中的数据表"), list);
-    }
     for (const entry of group.entries) {
       const block = element("section", "glossary-entry");
       const term = element("h3", "", entry.name);
-      term.id = decoded(termRoute(entry.name).slice(1));
+      term.id = decoded(glossaryEntryRoute(entry).slice(1));
       block.append(term);
       if (entry.aliases?.length) block.append(element("p", "term-aliases", entry.aliases.join(" · ")));
-      const meaning = element("p", "term-definition", entry.meaning);
-      annotateTerms(meaning, entry.name);
-      block.append(meaning);
-      const exampleHash = caseTables.get(entry.caseTable);
-      if (exampleHash) {
-        const example = element("p", "");
-        example.append(linkTo("在案例中查看" + entry.caseTable, exampleHash));
-        block.append(example);
+      if (entry.meaning) {
+        const meaning = element("p", "term-definition", entry.meaning);
+        annotateTerms(meaning, entry.name);
+        block.append(meaning);
+      }
+      const table = caseTables.get(entry.caseTable);
+      const exampleHash = caseTables.get(entry.name)?.caseHash;
+      if (table || exampleHash) {
+        const link = table
+          ? linkTo(table.name, glossaryEntryRoute(termsByName.get(table.name) ?? table))
+          : linkTo("查看首次出现的案例", exampleHash);
+        const reference = element("p", "");
+        reference.append(link);
+        block.append(reference);
       }
       const related = (entry.topics ?? []).map(id => topicById.get(id)).filter(Boolean);
       if (related.length) {
@@ -596,7 +603,8 @@ function buildGlossary() {
 function showGlossary(hash, keepNavFocus = false, scrollMode = "start") {
   const key = decoded(hash.split("/")[1] ?? "");
   activeReference = hash.startsWith("#term-group/")
-    ? cafeDesignTerms.find(group => group.title === key) : termsByName.get(key);
+    ? glossaryGroups.find(group => group.title === key)
+    : hash.startsWith("#term-table/") ? caseTables.get(key) : termsByName.get(key);
   position.textContent = "术语";
   detailBody.className = "detail-body reference-content";
   if (!detailBody.querySelector(".glossary-article")) detailBody.replaceChildren(buildGlossary());

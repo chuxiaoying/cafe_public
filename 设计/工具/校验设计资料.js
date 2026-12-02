@@ -87,6 +87,7 @@ export async function checkDesign(design, groups, topicLinks) {
   const links = [...topicLinks];
   const spellings = new Map();
   const caseTableNames = new Set();
+  const tableTerms = new Set();
   const termTableExamples = new Map();
 
   for (const [kind, catalog] of [["term", globalThis.cafeDesignTerms], ["knowledge", globalThis.cafeDesignKnowledge]]) {
@@ -95,7 +96,10 @@ export async function checkDesign(design, groups, topicLinks) {
       for (const { name, aliases = [], topics: related = [], caseTable } of group.entries) {
         const route = kind + "/" + name;
         routes.add(route);
-        if (group.showCaseTables && !name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
+        if (group.showCaseTables) {
+          tableTerms.add(name);
+          if (!name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
+        }
         if (caseTable) termTableExamples.set(name, caseTable);
         for (const spelling of [name, ...aliases]) {
           const key = spelling.normalize("NFKC").toLowerCase();
@@ -149,6 +153,10 @@ export async function checkDesign(design, groups, topicLinks) {
 
   for (const [name, table] of termTableExamples) {
     if (!caseTableNames.has(table)) problems.push("词条「" + name + "」引用了案例中不存在的表「" + table + "」");
+  }
+  for (const table of caseTableNames) {
+    if (!routes.has("term/" + table)) routes.add("term-table/" + table);
+    else if (!tableTerms.has(table)) problems.push("数据表词条「" + table + "」应在「数据表」分组");
   }
 
   for (const block of [...overview, ...Object.values(sharedMaterials)]) {
