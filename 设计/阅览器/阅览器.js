@@ -749,6 +749,14 @@ referenceNav.addEventListener("keydown", event => {
 });
 
 function showView(hash, { initial = false } = {}) {
+  const [section, name] = hash.slice(1).split("/").map(decoded);
+  // Move bookmarked entries with their definition when the catalog changes.
+  const updated = section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
+    : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
+  if (updated) {
+    history.replaceState(null, "", updated);
+    hash = updated;
+  }
   hideTerm();
   if (detail.classList.contains("is-open")) setDetailOpen(false);
   activeView = modeFor(hash);
@@ -887,7 +895,7 @@ function annotateTerms(root, omittedName) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const pieces = [];
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (text.parentElement.closest("pre, code, .term-link, .mock-field, .web-design-toggle, .sr-only")) continue;
+    if (text.parentElement.closest("pre, code, .term-link, .knowledge-link, .mock-field, .web-design-toggle, .sr-only")) continue;
     pieces.push(text);
   }
   for (const node of pieces) {

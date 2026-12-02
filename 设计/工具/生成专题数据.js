@@ -1,6 +1,7 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { posix } from "node:path";
 import { Marked } from "marked";
+import { checkDesign } from "./校验设计资料.js";
 
 const design = new URL("../", import.meta.url);
 const topicDirectory = new URL("专题/", design);
@@ -12,7 +13,7 @@ const catalog = [
     ["委托与任务上下文", "从团队 SOP 到本次委托，以及每次执行需要的材料。"],
   ]],
   ["任务推进", [
-    ["任务图与增量调度", "依赖接线、任务展开、派工和改图。"],
+    ["任务图与增量调度", "依赖接线、实例化、派工和改图。"],
     ["门禁与成果验收", "谁来验收、验收哪个版本，以及何时可以放行。"],
     ["任务反馈与代理人决策", "任务消息如何送达，哪些决定需要人参与。"],
     ["资源调度与配置选择", "账号可用性、并发名额、速度和配置选择。"],
@@ -107,9 +108,10 @@ for (const [title, entries] of catalog) {
 }
 const content = "// 由工具/生成专题数据.js 从专题 Markdown 生成。\nglobalThis.cafeDesignTopics = " +
   JSON.stringify(groups, null, 2) + ";\n";
+await checkDesign(design, groups);
 if (process.argv.includes("--check")) {
   if (await readFile(output, "utf8") !== content) throw new Error("专题数据需要重新生成，请运行 npm run generate。");
-  console.log("专题数据与 Markdown 一致。");
+  console.log("专题数据与 Markdown 一致，设计引用校验通过。");
 } else {
   await writeFile(output, content);
 }
