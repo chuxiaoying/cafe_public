@@ -494,7 +494,7 @@ function writeReferenceNav(mode) {
     const items = mode === "topics" ? group.topics : group.entries;
     const matches = items.filter(item => searchable(mode === "topics"
       ? item.title + " " + item.description
-      : [item.name, ...(item.aliases ?? [])].join(" ")).includes(query));
+      : [item.name, ...(item.aliases ?? []), item.caseTable].join(" ")).includes(query));
     if (!matches.length) continue;
     const section = element("section", "reference-group");
     const heading = element("h3", "");
@@ -536,6 +536,12 @@ function writeReferenceNav(mode) {
 }
 
 function buildGlossary() {
+  const caseTables = new Map();
+  for (const { hash, changes } of events) {
+    for (const [kind, name] of changes) {
+      if (kind === "table" && !caseTables.has(name)) caseTables.set(name, hash);
+    }
+  }
   const article = element("article", "topic-article glossary-article");
   const title = element("h1", "", "术语表");
   title.id = "detail-title";
@@ -550,6 +556,14 @@ function buildGlossary() {
     const heading = element("h2", "", group.title);
     heading.id = decoded(groupHash.slice(1));
     section.append(heading);
+    if (group.showCaseTables) {
+      const list = element("nav", "topic-outline");
+      list.setAttribute("aria-label", "案例中的数据表");
+      for (const [name, hash] of caseTables) {
+        list.append(linkTo(name, hash));
+      }
+      section.append(element("h3", "", "案例中的数据表"), list);
+    }
     for (const entry of group.entries) {
       const block = element("section", "glossary-entry");
       const term = element("h3", "", entry.name);
@@ -559,6 +573,12 @@ function buildGlossary() {
       const meaning = element("p", "term-definition", entry.meaning);
       annotateTerms(meaning, entry.name);
       block.append(meaning);
+      const exampleHash = caseTables.get(entry.caseTable);
+      if (exampleHash) {
+        const example = element("p", "");
+        example.append(linkTo("在案例中查看" + entry.caseTable, exampleHash));
+        block.append(example);
+      }
       const related = (entry.topics ?? []).map(id => topicById.get(id)).filter(Boolean);
       if (related.length) {
         const links = element("div", "glossary-references");
@@ -803,6 +823,7 @@ function showView(hash, { initial = false } = {}) {
   const previousReference = section === "term" || (section === "knowledge" && !knowledgeByName.has(name));
   const updated = section === "topic" ? previousTopicSections.get(topicName + "/" + heading) ??
     (topicName !== name ? topicRoute(topicName, heading) : undefined)
+    : section === "term-group" && name === "数据结构" ? "#terms"
     : previousReference && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
     : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
     : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;

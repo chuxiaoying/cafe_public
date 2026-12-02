@@ -86,13 +86,17 @@ export async function checkDesign(design, groups, topicLinks) {
   const problems = [];
   const links = [...topicLinks];
   const spellings = new Map();
+  const caseTableNames = new Set();
+  const termTableExamples = new Map();
 
   for (const [kind, catalog] of [["term", globalThis.cafeDesignTerms], ["knowledge", globalThis.cafeDesignKnowledge]]) {
     for (const group of catalog) {
       routes.add(kind + "-group/" + group.title);
-      for (const { name, aliases = [], topics: related = [] } of group.entries) {
+      for (const { name, aliases = [], topics: related = [], caseTable } of group.entries) {
         const route = kind + "/" + name;
         routes.add(route);
+        if (group.showCaseTables && !name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
+        if (caseTable) termTableExamples.set(name, caseTable);
         for (const spelling of [name, ...aliases]) {
           const key = spelling.normalize("NFKC").toLowerCase();
           if (spellings.has(key)) problems.push(`${route} 与 ${spellings.get(key)} 共用写法「${spelling}」`);
@@ -131,12 +135,20 @@ export async function checkDesign(design, groups, topicLinks) {
         }
         for (const change of changes) {
           if (change.type !== "table") continue;
+          if (!caseTableNames.has(change.target) && !change.target.endsWith("表")) {
+            problems.push(context + " 中的数据表「" + change.target + "」须以「表」结尾");
+          }
+          caseTableNames.add(change.target);
           if (change.rowsFrom && sharedMaterials[change.rowsFrom]?.type !== "dependencies") {
             problems.push(`${context} 缺少依赖材料 ${change.rowsFrom}`);
           }
         }
       }
     }
+  }
+
+  for (const [name, table] of termTableExamples) {
+    if (!caseTableNames.has(table)) problems.push("词条「" + name + "」引用了案例中不存在的表「" + table + "」");
   }
 
   for (const block of [...overview, ...Object.values(sharedMaterials)]) {
