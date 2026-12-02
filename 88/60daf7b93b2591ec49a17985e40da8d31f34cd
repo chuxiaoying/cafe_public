@@ -1,0 +1,40 @@
+设计/README.md
+  s_a5107de38206bf::t_ad3a2e7cf49d07 52
+  s_a5107de38206bf::t_377cff36d41aef 68
+设计/专题/任务图与增量调度.md
+  s_a5107de38206bf::t_377cff36d41aef 5,9-10,18
+设计/专题/代理人Skill设计.md
+  s_a5107de38206bf::t_377cff36d41aef 5
+设计/工具/门禁.test.js
+  s_a5107de38206bf::t_ad3a2e7cf49d07 86-87,89-114
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_377cff36d41aef 11,19-20
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_377cff36d41aef 5
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_efd3d3625ca90f 187,193,218,263,292-298,304,308,335,340-342
+设计/专题/多用户与任务隔离.md
+  s_a5107de38206bf::t_377cff36d41aef 5
+设计/专题/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_377cff36d41aef 5
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_377cff36d41aef 5,16,20
+设计/数据/专题.js
+  s_a5107de38206bf::t_377cff36d41aef 11,45,98,146,185,234,321
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8860daf7b93b2591ec49a17985e40da8d31f34cd",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
