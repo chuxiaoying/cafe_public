@@ -1,0 +1,45 @@
+设计/工具/package.json
+  s_a5107de38206bf::t_278794780ecd55 6-7
+设计/工具/校验数据结构.js
+  s_a5107de38206bf::t_de5363791d2ec1 114-116
+  s_a5107de38206bf::t_a48d51f6e4748e 127,131-134
+  s_a5107de38206bf::t_c4a5e3d36fac59 1-93,95-113,117-126,128-130,135-144
+  s_a5107de38206bf::t_b01e2f5f23d479 94
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_278794780ecd55 183,193-207,309-314
+  s_a5107de38206bf::t_4e53753a5eda98 168
+  s_a5107de38206bf::t_b01e2f5f23d479 3-55,132-136,169-172,191-192,209,211-213,247,251-257,288-289,302-308,315-316,319,336
+  s_a5107de38206bf::t_a48d51f6e4748e 175-182
+设计/工具/生成专题数据.js
+  s_a5107de38206bf::t_4e53753a5eda98 33,61,64-65,67-69,75,87-88,98-107,110,112-113,117,122-125,127-129,133-146,149-160,162-163
+设计/工具/校验术语使用.js
+  s_a5107de38206bf::t_b01e2f5f23d479 64
+  s_a5107de38206bf::t_de5363791d2ec1 1-63,65-83
+设计/README.md
+  s_a5107de38206bf::t_278794780ecd55 48-59
+设计/工具/门禁.test.js
+  s_a5107de38206bf::t_57267046a7f0a6 1-124
+  s_a5107de38206bf::t_a48d51f6e4748e 125-137
+.github/workflows/design-gate.yml
+  s_a5107de38206bf::t_278794780ecd55 1-25
+设计/数据/案例.js
+  s_a5107de38206bf::t_b01e2f5f23d479 431,2335
+设计/工具/package-lock.json
+  s_a5107de38206bf::t_2eaf4af740fdc3 8,12-59,72-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2a309e7f815ce6186f47fe3f5eefd3eb378aa868",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
