@@ -195,3 +195,21 @@ test("表行更新和事件送达接受已有记录与原会话", async t => {
   });
   fails(run(directory, "--check"), /尚未声明的记录.*此前尚未登记/, /送到无归属的会话 代理人会话02/);
 });
+
+test("会话收到事件时必须有当前进程，具名的送达进程必须一致", async t => {
+  const directory = await fixture(t);
+  await editData(directory, example, data => {
+    const actions = data.chapters.flatMap(chapter => chapter.phases).flatMap(phase => phase.events);
+    const resume = actions.find(action => action.action === "接回原会话并送入值班说明验收请求");
+    const message = resume.changes.find(change => change.type === "message");
+    const registration = resume.changes.find(change => change.target === "代理人会话表");
+    resume.changes.splice(resume.changes.indexOf(registration), 1);
+    const later = actions[actions.indexOf(resume) + 1];
+    later.changes.unshift(registration);
+    const wrongProcess = structuredClone(message);
+    wrongProcess.facts.find(([key]) => key === "进程")[1] = "错误进程";
+    later.changes.push(wrongProcess);
+  });
+  fails(run(directory, "--check"), /声称事件已送达，但 代理人会话01 未登记当前进程/,
+    /送达进程与 代理人会话01 的当前进程不一致/);
+});

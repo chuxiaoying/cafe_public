@@ -73,6 +73,7 @@ const previousTermRoutes = new Map([
 ]);
 
 const previousCaseRoutes = new Map([
+  [actionRoute("resource", "代理人", "读取等待记录并回应用户"), actionRoute("resource", "Cafe 服务", "接回原会话并送入值班说明验收请求")],
   [actionRoute("delivery", "任务监视器", "汇集两个关于历史编辑的回报"), actionRoute("delivery", "Cafe 服务", "唤起代理人处理阻塞")],
   [actionRoute("delivery", "代理人", "读取阻塞和关联回报"), actionRoute("delivery", "代理人", "向用户确认历史记录可否编辑")],
   [actionRoute("delivery", "代理人", "读取后端接口用例的失败回报"), actionRoute("delivery", "代理人", "为后端开发安排一次修复重试")],

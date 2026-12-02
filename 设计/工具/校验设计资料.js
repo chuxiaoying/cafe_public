@@ -65,8 +65,17 @@ function checkEventDelivery(entry, tables, path, problems) {
     const events = fields.get("任务事件")?.split("、") ?? [];
     const context = `${path} / ${entry.action}`;
     const task = find("任务表", total);
-    if (!find("代理人会话表", session) || task?.get("类型") !== "总任务" || task.get("代理人会话") !== session) {
+    const sessionRow = find("代理人会话表", session);
+    if (!sessionRow || task?.get("类型") !== "总任务" || task.get("代理人会话") !== session) {
       problems.push(`${context} 将 ${total ?? "未注明的总任务"} 的事件送到无归属的会话 ${session}`);
+    }
+    if (sessionRow) {
+      const current = sessionRow.get("当前进程");
+      if (!current || current === "—") {
+        problems.push(`${context} 声称事件已送达，但 ${session} 未登记当前进程`);
+      } else if (fields.has("进程") && fields.get("进程") !== current) {
+        problems.push(`${context} 的送达进程与 ${session} 的当前进程不一致`);
+      }
     }
     if (!events.length) problems.push(`${context} 送达消息缺少原任务事件`);
     if (events.length !== new Set(events).size) problems.push(`${context} 在同一轮重复列出任务事件`);
