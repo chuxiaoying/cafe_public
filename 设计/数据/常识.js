@@ -1,0 +1,72 @@
+globalThis.cafeDesignKnowledge = [
+  {
+    "title": "通用技术",
+    "entries": [
+      {"name": "Agent 运行时", "meaning": "运行 Agent 的底层程序，例如 Codex。", "topics": ["一体机codex进程生命周期"]},
+      {"name": "模型", "meaning": "驱动 Agent 的语言模型。"},
+      {"name": "推理", "meaning": "模型根据输入生成下一步动作的过程。"},
+      {"name": "进程", "meaning": "操作系统里一次运行中的程序实例。"},
+      {"name": "会话", "meaning": "一段连续的对话或运行上下文。"},
+      {"name": "账号", "meaning": "用于登录或调用服务的身份。"},
+      {"name": "服务", "meaning": "常驻运行、对外提供能力的程序。"},
+      {"name": "命令", "meaning": "在命令行里执行的一条指令。"},
+      {"name": "分支", "meaning": "Git 里从某个提交分出的开发线。"},
+      {"name": "仓库", "meaning": "存放代码和提交历史的地方。"},
+      {"name": "数据库", "meaning": "按结构保存数据的系统，例如 SQLite。"},
+      {"name": "接口", "meaning": "程序之间约定好的调用方式。"}
+    ]
+  },
+  {
+    "title": "开发工具",
+    "entries": [
+      {"name": "Codex", "meaning": "OpenAI 的 Agent 运行时命令行工具。", "topics": ["一体机codex进程生命周期"]},
+      {"name": "Git", "meaning": "分布式版本控制工具。"},
+      {"name": "GitHub", "meaning": "托管 Git 仓库的在线服务。"},
+      {"name": "SQLite", "meaning": "单文件的关系型数据库。"},
+      {"name": "systemd", "meaning": "Linux 上管理常驻服务的系统。"},
+      {"name": "CLI", "meaning": "命令行界面。"},
+      {"name": "Markdown", "meaning": "用纯文本写格式文档的标记语言。"},
+      {"name": "HTTP", "meaning": "浏览器与服务之间传输请求的协议。"}
+    ]
+  },
+  {
+    "title": "互联网产品",
+    "entries": [
+      {"name": "PRD", "meaning": "产品需求文档，说明要做什么和为什么。"},
+      {"name": "App", "meaning": "面向用户的应用。"},
+      {"name": "页面", "meaning": "应用里一屏可交互的界面。"},
+      {"name": "动线", "meaning": "用户完成一件事经过的页面和步骤。"},
+      {"name": "原型", "meaning": "用于讨论交互的界面草图。"},
+      {"name": "体验版", "meaning": "供试用和验收的早期版本。"},
+      {"name": "首页", "meaning": "进入产品后的第一个页面。"}
+    ]
+  },
+  {
+    "title": "行业场景",
+    "entries": [
+      {"name": "问诊", "meaning": "患者向医生描述病情并获取建议的过程。"},
+      {"name": "医患", "meaning": "医生与患者之间的关系。"},
+      {"name": "手册", "meaning": "给人查阅的操作说明文档。"},
+      {"name": "排版", "meaning": "把内容排成可阅读、可打印的版式。"},
+      {"name": "打印稿", "meaning": "按打印要求排好的稿件。"},
+      {"name": "值班", "meaning": "按班次接替处理工作。"}
+    ]
+  },
+  {
+    "title": "设计与流程",
+    "entries": [
+      {"name": "门禁", "meaning": "计划规定的检查条件；满足后才能继续。", "topics": ["门禁与成果验收"]},
+      {"name": "名额", "meaning": "同一时间可占用的数量上限。"},
+      {"name": "本机进程名额", "meaning": "同一台机器可同时占用的进程上限。", "topics": ["资源调度与配置选择"]},
+      {"name": "账号并发名额", "meaning": "同一账号可同时进行的推理上限。", "topics": ["资源调度与配置选择"]},
+      {"name": "交付候选版本", "meaning": "准备用于整体验收和交付的某个版本。", "topics": ["门禁与成果验收"]},
+      {"name": "运行观测", "meaning": "回查执行、进程和资源状态的记录。", "topics": ["运行观测与排障"]},
+      {"name": "待核对", "meaning": "暂时无法确认、需要保留原因的状态。", "topics": ["恢复取消与收尾"]},
+      {"name": "待决定事项", "meaning": "需要人或 Agent 给出回答的事项。", "topics": ["任务反馈与代理人决策"]},
+      {"name": "候补配置", "meaning": "排在策略后面、前面不可用时采用的配置。", "topics": ["资源调度与配置选择"]},
+      {"name": "计划", "meaning": "对工作步骤和顺序的安排。"},
+      {"name": "清单", "meaning": "逐项列出的对象集合。"},
+      {"name": "优先级", "meaning": "决定先后顺序的等级。"}
+    ]
+  }
+];

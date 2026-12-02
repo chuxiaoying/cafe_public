@@ -1,4 +1,4 @@
-if (!globalThis.cafeTimelineData || !globalThis.cafeDesignTopics || !globalThis.cafeDesignTerms) {
+if (!globalThis.cafeTimelineData || !globalThis.cafeDesignTopics || !globalThis.cafeDesignTerms || !globalThis.cafeDesignKnowledge) {
   document.getElementById("data-error").hidden = false;
   throw new Error("设计数据未能加载");
 }
@@ -29,6 +29,7 @@ const events = [];
 const caseRoutes = new Map();
 const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(topic => [topic.id, topic])));
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
+const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 
 function stored(storage, operation, key, value) {
   try {
@@ -45,7 +46,7 @@ let activeView;
 let selectedCase;
 let caseHash;
 let activeReference;
-const queries = { topics: "", terms: "" };
+const queries = { topics: "", terms: "", knowledge: "" };
 
 function topicRoute(id, heading) {
   return "#topic/" + encodeURIComponent(id) + (heading ? "/" + encodeURIComponent(heading) : "");
@@ -59,6 +60,14 @@ function termGroupRoute(title) {
   return "#term-group/" + encodeURIComponent(title);
 }
 
+function knowledgeRoute(name) {
+  return "#knowledge/" + encodeURIComponent(name);
+}
+
+function knowledgeGroupRoute(title) {
+  return "#knowledge-group/" + encodeURIComponent(title);
+}
+
 function decoded(value) {
   try { return decodeURIComponent(value); } catch { return value; }
 }
@@ -66,6 +75,7 @@ function decoded(value) {
 function modeFor(hash) {
   if (hash === "#topics" || hash.startsWith("#topic/")) return "topics";
   if (hash === "#terms" || hash.startsWith("#term/") || hash.startsWith("#term-group/")) return "terms";
+  if (hash === "#knowledge" || hash.startsWith("#knowledge/") || hash.startsWith("#knowledge-group/")) return "knowledge";
   return "case";
 }
 
@@ -421,7 +431,8 @@ function referenceLinks() {
 }
 
 function isGroupReference(link) {
-  return link.getAttribute("href").startsWith("#term-group/");
+  const href = link.getAttribute("href");
+  return href.startsWith("#term-group/") || href.startsWith("#knowledge-group/");
 }
 
 function focusReference(link) {
@@ -435,7 +446,7 @@ function writeReferenceNav(mode) {
   const focusedRoute = document.activeElement?.closest?.("#reference-nav a[href]")?.getAttribute("href") ?? null;
   referenceNav.replaceChildren();
   const query = searchable(queries[mode]);
-  const groups = mode === "topics" ? cafeDesignTopics : cafeDesignTerms;
+  const groups = mode === "topics" ? cafeDesignTopics : mode === "knowledge" ? cafeDesignKnowledge : cafeDesignTerms;
   for (const group of groups) {
     const items = mode === "topics" ? group.topics : group.entries;
     const matches = items.filter(item => searchable(mode === "topics"
@@ -447,7 +458,7 @@ function writeReferenceNav(mode) {
     if (mode === "topics") {
       heading.textContent = group.title;
     } else {
-      const groupLink = linkTo(group.title, termGroupRoute(group.title));
+      const groupLink = linkTo(group.title, mode === "knowledge" ? knowledgeGroupRoute(group.title) : termGroupRoute(group.title));
       if (group === activeReference) groupLink.setAttribute("aria-current", "location");
       heading.append(groupLink);
     }
@@ -455,7 +466,9 @@ function writeReferenceNav(mode) {
     const list = element("ul", "");
     for (const item of matches) {
       const row = element("li", "");
-      const link = mode === "topics" ? linkTo(item.title, topicRoute(item.id)) : linkTo(item.name, termRoute(item.name));
+      const link = mode === "topics" ? linkTo(item.title, topicRoute(item.id))
+        : mode === "knowledge" ? linkTo(item.name, knowledgeRoute(item.name))
+        : linkTo(item.name, termRoute(item.name));
       if (item === activeReference) link.setAttribute("aria-current", "location");
       row.append(link);
       list.append(row);
@@ -552,6 +565,66 @@ function revealReference(element, mode) {
   if (delta) detail.scrollTop += delta;
 }
 
+function buildKnowledge() {
+  const article = element("article", "topic-article knowledge-article");
+  const title = element("h1", "", "常识表");
+  title.id = "detail-title";
+  title.tabIndex = -1;
+  const outline = element("nav", "topic-outline");
+  outline.setAttribute("aria-label", "常识文档内跳转");
+  article.append(title, outline);
+  for (const group of cafeDesignKnowledge) {
+    const groupHash = knowledgeGroupRoute(group.title);
+    outline.append(linkTo(group.title, groupHash));
+    const section = element("section", "knowledge-group");
+    const heading = element("h2", "", group.title);
+    heading.id = decoded(groupHash.slice(1));
+    section.append(heading);
+    for (const entry of group.entries) {
+      const block = element("section", "knowledge-entry");
+      const term = element("h3", "", entry.name);
+      term.id = decoded(knowledgeRoute(entry.name).slice(1));
+      block.append(term);
+      if (entry.aliases?.length) block.append(element("p", "term-aliases", entry.aliases.join(" · ")));
+      const meaning = element("p", "term-definition", entry.meaning);
+      annotateTerms(meaning, entry.name);
+      block.append(meaning);
+      const related = (entry.topics ?? []).map(id => topicById.get(id)).filter(Boolean);
+      if (related.length) {
+        const links = element("div", "glossary-references");
+        links.append(element("span", "", "相关专题"));
+        for (const topic of related) links.append(linkTo(topic.title, topicRoute(topic.id)));
+        block.append(links);
+      }
+      section.append(block);
+    }
+    article.append(section);
+  }
+  return article;
+}
+
+function showKnowledge(hash, keepNavFocus = false, scrollMode = "start") {
+  const key = decoded(hash.split("/")[1] ?? "");
+  activeReference = hash.startsWith("#knowledge-group/")
+    ? cafeDesignKnowledge.find(group => group.title === key) : knowledgeByName.get(key);
+  position.textContent = "常识";
+  detailBody.className = "detail-body reference-content";
+  if (!detailBody.querySelector(".knowledge-article")) detailBody.replaceChildren(buildKnowledge());
+  const target = activeReference && document.getElementById(decoded(hash.slice(1)));
+  const card = target?.closest(".knowledge-entry");
+  for (const marked of detailBody.querySelectorAll("[data-glossary-target]")) marked.removeAttribute("data-glossary-target");
+  if (target) {
+    (card ?? target).dataset.glossaryTarget = "";
+    if (!keepNavFocus) {
+      target.tabIndex = -1;
+      target.focus({preventScroll: true});
+    }
+    if (scrollMode !== "none") revealReference(card ?? target, scrollMode);
+  } else {
+    detail.scrollTop = 0;
+  }
+}
+
 function showTopic(hash) {
   const [, rawId, rawSection] = hash.split("/");
   const id = decoded(rawId ?? "");
@@ -604,7 +677,7 @@ let referenceActivation = null;
 let pendingReferenceFocus = null;
 
 function previewReference(link) {
-  if (!link || activeView !== "terms") return;
+  if (!link || (activeView !== "terms" && activeView !== "knowledge")) return;
   const href = link.getAttribute("href");
   if (!href) return;
   if (location.hash !== href) {
@@ -614,7 +687,8 @@ function previewReference(link) {
     if (item === link) item.setAttribute("aria-current", "location");
     else item.removeAttribute("aria-current");
   }
-  showGlossary(href, true, "nearest");
+  if (activeView === "terms") showGlossary(href, true, "nearest");
+  else showKnowledge(href, true, "nearest");
 }
 
 function stepReference(link) {
@@ -628,6 +702,7 @@ function showReference(mode, hash) {
   referenceActivation = null;
   pendingReferenceFocus = fromNav ? hash : null;
   if (mode === "terms") showGlossary(hash, fromNav);
+  else if (mode === "knowledge") showKnowledge(hash, fromNav);
   else showTopic(hash);
   writeReferenceNav(mode);
   pendingReferenceFocus = null;
@@ -685,8 +760,10 @@ function showView(hash, { initial = false } = {}) {
   hint.hidden = false;
   hint.textContent = isCase ? "↑↓ 遍历可见节点 · → 展开 · ← 收起"
     : activeView === "terms" ? "↑↓ 浏览词条 · Esc 回到搜索"
+    : activeView === "knowledge" ? "↑↓ 浏览常识 · Esc 回到搜索"
     : "↑↓ 遍历专题 · Enter 打开 · Esc 回到搜索";
-  navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录" : "术语索引";
+  navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录"
+    : activeView === "knowledge" ? "常识索引" : "术语索引";
   for (const link of modeLinks) {
     if (link.dataset.view === activeView) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -698,7 +775,7 @@ function showView(hash, { initial = false } = {}) {
     selectCase(node, { open, updateHash: false });
   } else {
     caseTab.href = caseHash || saved.caseHash || "#case";
-    const label = activeView === "topics" ? "筛选专题" : "搜索术语";
+    const label = activeView === "topics" ? "筛选专题" : activeView === "knowledge" ? "搜索常识" : "搜索术语";
     filterLabel.textContent = label;
     filterInput.placeholder = label + "…";
     filterInput.value = queries[activeView];
@@ -709,7 +786,7 @@ function showView(hash, { initial = false } = {}) {
 }
 
 function renderReferenceMode(hash) {
-  setDetailOpen(activeView === "terms" || hash.startsWith("#topic/"));
+  setDetailOpen(activeView === "terms" || activeView === "knowledge" || hash.startsWith("#topic/"));
   showReference(activeView, hash);
 }
 
@@ -777,6 +854,15 @@ const termLookup = new Map();
 for (const entry of glossary) {
   for (const word of [entry.name, ...(entry.aliases ?? [])]) termLookup.set(word.toLowerCase(), entry);
 }
+const knowledgeLookup = new Map();
+for (const group of cafeDesignKnowledge) {
+  for (const entry of group.entries) {
+    for (const word of [entry.name, ...(entry.aliases ?? [])]) {
+      const key = word.toLowerCase();
+      if (!termLookup.has(key)) knowledgeLookup.set(key, entry);
+    }
+  }
+}
 const numberedTerms = new Map([
   ["worker", "worker"],
   ["代理人会话", "代理人会话"],
@@ -785,7 +871,7 @@ const numberedTerms = new Map([
   ["代理人", "代理人"],
   ["用户", "用户"],
 ]);
-const variants = [...termLookup.keys()].sort((a, b) => b.length - a.length)
+const variants = [...new Set([...termLookup.keys(), ...knowledgeLookup.keys()])].sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 const termsPattern = new RegExp([...numberedTerms.keys()].map(prefix => prefix + "[0-9]+").join("|") +
   "|" + variants.join("|"), "gi");
@@ -810,17 +896,25 @@ function annotateTerms(root, omittedName) {
     let start = 0;
     for (const match of value.matchAll(termsPattern)) {
       const word = match[0].toLowerCase();
-      const entry = termLookup.get(word) ?? termsByName.get(numberedTerms.get(word.replace(/[0-9]+$/, "")));
+      const knowledge = knowledgeLookup.get(word);
+      const entry = termLookup.get(word) ?? termsByName.get(numberedTerms.get(word.replace(/[0-9]+$/, ""))) ?? knowledge;
+      if (!entry) continue;
+      const kind = entry === knowledge ? "knowledge" : "term";
       const begin = match.index;
       const end = begin + match[0].length;
       if (entry.name === omittedName) continue;
       if (/^[a-z\d]/i.test(match[0]) && /[a-z\d_]/i.test(value[begin - 1] || "")) continue;
       if (/[a-z\d]$/i.test(match[0]) && /[a-z\d_]/i.test(value[end] || "")) continue;
       const insideControl = node.parentElement.closest("a, button, [role=treeitem]");
-      const term = element(insideControl ? "span" : "a", "term-link", match[0]);
-      term.dataset.term = entry.name;
-      if (!insideControl) term.href = termRoute(entry.name);
-      fragment.append(value.slice(start, begin), term);
+      const link = element(insideControl ? "span" : "a", kind === "knowledge" ? "knowledge-link" : "term-link", match[0]);
+      if (kind === "knowledge") {
+        link.dataset.knowledge = entry.name;
+        if (!insideControl) link.href = knowledgeRoute(entry.name);
+      } else {
+        link.dataset.term = entry.name;
+        if (!insideControl) link.href = termRoute(entry.name);
+      }
+      fragment.append(value.slice(start, begin), link);
       start = end;
     }
     if (start) {
@@ -837,15 +931,19 @@ function hideTerm() {
 }
 
 function showTerm(term) {
-  const entry = termsByName.get(term?.dataset.term);
+  const knowledge = term?.dataset.knowledge;
+  const entry = knowledge ? knowledgeByName.get(knowledge) : termsByName.get(term?.dataset.term);
   if (!entry || activeTerm === term) return;
   hideTerm();
   activeTerm = term;
   const host = webDesignDialog.open && webDesignDialog.contains(term) ? webDesignDialog : document.body;
   if (tooltip.parentElement !== host) host.append(tooltip);
   term.setAttribute("aria-describedby", tooltip.id);
-  tooltip.replaceChildren(element("strong", "", entry.name), element("p", "", entry.meaning),
-    element("span", "", "⌘ / Ctrl + 点击查看术语"));
+  tooltip.dataset.kind = knowledge ? "knowledge" : "term";
+  tooltip.replaceChildren(element("strong", "", entry.name),
+    element("span", "term-tooltip-kind", knowledge ? "常识" : "术语"),
+    element("p", "", entry.meaning),
+    element("span", "", "⌘ / Ctrl + 点击查看" + (knowledge ? "常识" : "术语")));
   tooltip.hidden = false;
   const box = term.getBoundingClientRect();
   const width = tooltip.offsetWidth;
@@ -855,25 +953,25 @@ function showTerm(term) {
   tooltip.style.top = top + "px";
 }
 
-document.addEventListener("pointerover", event => showTerm(event.target.closest?.(".term-link")));
+document.addEventListener("pointerover", event => showTerm(event.target.closest?.(".term-link, .knowledge-link")));
 document.addEventListener("pointerout", event => {
   if (activeTerm?.contains(event.target) &&
       (!(event.relatedTarget instanceof Node) || !activeTerm.contains(event.relatedTarget))) hideTerm();
 });
-document.addEventListener("focusin", event => showTerm(event.target.closest?.(".term-link")));
+document.addEventListener("focusin", event => showTerm(event.target.closest?.(".term-link, .knowledge-link")));
 document.addEventListener("focusout", event => {
   if (activeTerm?.contains(event.target)) hideTerm();
 });
 document.addEventListener("scroll", hideTerm, true);
 webDesignDialog.addEventListener("close", hideTerm);
 document.addEventListener("click", event => {
-  const term = event.target.closest?.(".term-link");
+  const term = event.target.closest?.(".term-link, .knowledge-link");
   if (!term) return;
   if (webDesignDialog.open && (term.tagName === "A" || event.metaKey || event.ctrlKey)) webDesignDialog.close();
   if (!(event.metaKey || event.ctrlKey)) return;
   event.preventDefault();
   event.stopPropagation();
-  location.hash = termRoute(term.dataset.term);
+  location.hash = term.dataset.knowledge ? knowledgeRoute(term.dataset.knowledge) : termRoute(term.dataset.term);
 }, true);
 
 annotateTerms(tree);

@@ -17,6 +17,8 @@
   --focus: #2f6db3;
   --term: #0e766e;
   --term-bg: #e4f2ef;
+  --knowledge: #4f6aa8;
+  --knowledge-bg: #e9eef9;
   --branch: #96652c;
   --parallel: #6b4aa0;
   --added: #1d6843;
@@ -53,6 +55,8 @@
   --focus: #8dbceb;
   --term: #6fd3c7;
   --term-bg: #15302e;
+  --knowledge: #a9bfe9;
+  --knowledge-bg: #1b2438;
   --branch: #dbb27c;
   --parallel: #c0a6ea;
   --added: #82d6a5;
@@ -109,6 +113,7 @@ button:disabled { opacity: .4; cursor: default; }
 }
 .mode-nav a:hover { background: var(--hover); color: var(--ink); }
 .mode-nav a[aria-current] { background: var(--active-bg); color: var(--active-strong); font-weight: 700; }
+.mode-nav a[data-view="knowledge"][aria-current] { background: var(--knowledge-bg); color: var(--knowledge); }
 .theme-button {
   margin-inline-start: auto; padding: 6px 13px; white-space: nowrap;
   border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
@@ -316,7 +321,7 @@ button:disabled { opacity: .4; cursor: default; }
 .glossary-group + .glossary-group { margin-top: 38px; }
 .glossary-group > h2 {
   display: flex; align-items: center; gap: 14px; margin: 0 0 16px;
-  color: var(--muted); font-size: .76rem; font-weight: 720; letter-spacing: .12em;
+  color: var(--term); font-size: .76rem; font-weight: 720; letter-spacing: .12em;
 }
 .glossary-group > h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .glossary-entry {
@@ -335,23 +340,56 @@ button:disabled { opacity: .4; cursor: default; }
   background: var(--rail); color: var(--active); text-decoration: none;
 }
 .glossary-references a:hover { border-color: var(--active-bg); background: var(--active-bg); }
+.knowledge-group + .knowledge-group { margin-top: 38px; }
+.knowledge-group > h2 {
+  display: flex; align-items: center; gap: 14px; margin: 0 0 16px;
+  color: var(--knowledge); font-size: .76rem; font-weight: 720; letter-spacing: .12em;
+}
+.knowledge-group > h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.knowledge-entry {
+  margin: 0 0 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow-soft); scroll-margin-top: 80px;
+}
+.knowledge-entry h3 { margin: 0; color: var(--navy); font-size: 1.04rem; font-weight: 720; letter-spacing: -.01em; }
+.knowledge-entry .term-aliases { margin: 4px 0 8px; color: var(--muted); font: .78rem/1.5 var(--font-mono); }
+.knowledge-article :is(h2)[data-glossary-target] {
+  background: var(--knowledge-bg); color: var(--knowledge);
+  outline: 1px solid color-mix(in srgb, var(--knowledge) 32%, transparent); outline-offset: 4px;
+  border-radius: 6px;
+}
+.knowledge-entry[data-glossary-target] {
+  border-color: color-mix(in srgb, var(--knowledge) 42%, var(--line));
+  background: color-mix(in srgb, var(--knowledge-bg) 40%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--knowledge), 0 0 0 2px color-mix(in srgb, var(--knowledge) 14%, transparent), var(--shadow-soft);
+}
+.knowledge-entry[data-glossary-target] h3 { color: var(--knowledge); }
 .glossary-article :is(h2, h3)[data-glossary-target] {
-  background: var(--active-bg); color: var(--active-strong);
-  outline: 1px solid color-mix(in srgb, var(--active) 32%, transparent); outline-offset: 4px;
+  background: var(--term-bg); color: var(--term);
+  outline: 1px solid color-mix(in srgb, var(--term) 32%, transparent); outline-offset: 4px;
   border-radius: 6px;
 }
 .glossary-entry[data-glossary-target] {
-  border-color: color-mix(in srgb, var(--active) 40%, var(--line));
-  background: color-mix(in srgb, var(--active-bg) 42%, var(--surface));
-  box-shadow: inset 3px 0 0 var(--active), 0 0 0 2px color-mix(in srgb, var(--active) 14%, transparent), var(--shadow-soft);
+  border-color: color-mix(in srgb, var(--term) 40%, var(--line));
+  background: color-mix(in srgb, var(--term-bg) 42%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--term), 0 0 0 2px color-mix(in srgb, var(--term) 14%, transparent), var(--shadow-soft);
 }
-.glossary-entry[data-glossary-target] h3 { color: var(--active-strong); }
+.glossary-entry[data-glossary-target] h3 { color: var(--term); }
+.reference-group a[href^="#knowledge/"][aria-current],
+.reference-group a[href^="#knowledge-group/"][aria-current] {
+  background: var(--knowledge-bg); color: var(--knowledge); box-shadow: inset 2px 0 var(--knowledge);
+}
 .term-link {
   color: var(--term); cursor: help; text-decoration: underline dotted; text-underline-offset: .22em;
   text-decoration-thickness: 1px; border-radius: 3px;
   transition: background .14s ease;
 }
 .term-link:hover, .term-link:focus-visible { text-decoration-style: solid; background: var(--term-bg); }
+.knowledge-link {
+  color: var(--knowledge); cursor: help; text-decoration: underline dashed; text-underline-offset: .22em;
+  text-decoration-thickness: 1px; border-radius: 3px;
+  transition: background .14s ease;
+}
+.knowledge-link:hover, .knowledge-link:focus-visible { text-decoration-style: solid; background: var(--knowledge-bg); }
 .term-tooltip {
   pointer-events: none; position: fixed; z-index: 20; width: min(360px, calc(100vw - 16px));
   padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius);
@@ -360,6 +398,13 @@ button:disabled { opacity: .4; cursor: default; }
 .term-tooltip strong { color: var(--term); }
 .term-tooltip p { margin: 4px 0 7px; line-height: 1.7; }
 .term-tooltip span { color: var(--muted); font-size: .74rem; }
+.term-tooltip-kind {
+  display: inline-block; margin-inline-start: 7px; padding: 0 7px; border-radius: 999px;
+  font-size: .66rem; font-weight: 720; vertical-align: 2px;
+  background: var(--term-bg); color: var(--term);
+}
+.term-tooltip[data-kind="knowledge"] strong { color: var(--knowledge); }
+.term-tooltip[data-kind="knowledge"] .term-tooltip-kind { background: var(--knowledge-bg); color: var(--knowledge); }
 
 .diff-hunk { border-radius: var(--radius); }
 .diff-location { padding: 7px 12px; }
