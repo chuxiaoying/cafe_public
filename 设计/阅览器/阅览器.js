@@ -469,7 +469,8 @@ function writeReferenceNav(mode) {
     const entries = links.filter(link => !isGroupReference(link));
     const current = links.find(link => link.hasAttribute("aria-current")) ?? entries[0] ?? links[0];
     for (const link of links) link.tabIndex = link === current ? 0 : -1;
-    const restore = focusedRoute && links.find(link => link.getAttribute("href") === focusedRoute);
+    const restoreRoute = focusedRoute ?? pendingReferenceFocus;
+    const restore = restoreRoute && links.find(link => link.getAttribute("href") === restoreRoute);
     if (restore && !navigator.inert) {
       restore.tabIndex = 0;
       restore.focus({preventScroll: true});
@@ -583,12 +584,18 @@ function showTopic(hash) {
   }
 }
 
+let referenceActivation = null;
+let pendingReferenceFocus = null;
+
 function showReference(mode, hash) {
   const focusedLink = document.activeElement?.closest?.("#reference-nav a[href]");
-  const fromNav = !mobile.matches && focusedLink?.getAttribute("href") === hash;
+  const fromNav = !mobile.matches && (focusedLink?.getAttribute("href") ?? referenceActivation) === hash;
+  referenceActivation = null;
+  pendingReferenceFocus = fromNav ? hash : null;
   if (mode === "terms") showGlossary(hash, fromNav);
   else showTopic(hash);
   writeReferenceNav(mode);
+  pendingReferenceFocus = null;
 }
 
 filterInput.addEventListener("input", () => {
@@ -604,6 +611,11 @@ filterInput.addEventListener("keydown", event => {
   const entries = links.filter(link => !isGroupReference(link));
   event.preventDefault();
   focusReference(event.key === "ArrowDown" ? (entries[0] ?? links[0]) : (entries.at(-1) ?? links.at(-1)));
+});
+
+referenceNav.addEventListener("click", event => {
+  const link = event.target.closest?.("#reference-nav a[href]");
+  if (link) referenceActivation = link.getAttribute("href");
 });
 
 referenceNav.addEventListener("keydown", event => {
@@ -679,6 +691,18 @@ document.addEventListener("keydown", event => {
     close.click();
     event.preventDefault();
     return;
+  }
+  if (activeView !== "case" && !navigator.inert && !event.defaultPrevented &&
+      (event.key === "ArrowDown" || event.key === "ArrowUp") &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+      (event.target === document.body || event.target === document.documentElement || event.target.closest?.(".mode-nav"))) {
+    const entries = referenceLinks().filter(link => !isGroupReference(link));
+    const target = event.key === "ArrowDown" ? entries[0] : entries.at(-1);
+    if (target) {
+      event.preventDefault();
+      focusReference(target);
+      return;
+    }
   }
   if (activeView !== "case" || event.defaultPrevented || event.altKey || event.ctrlKey ||
       event.metaKey || event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
