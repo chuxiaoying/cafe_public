@@ -1,0 +1,22 @@
+设计/资源调度与配置选择.md
+  s_a5107de38206bf::t_d25256f8309e5e 19,22
+  s_a5107de38206bf::t_79af48fb8c92ed 17
+设计/一体机codex进程生命周期.md
+  s_a5107de38206bf::t_79af48fb8c92ed 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c5aa271ddb6b3a277ca5ee22e80ae4d96785b04a",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
