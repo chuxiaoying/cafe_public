@@ -16,7 +16,7 @@ globalThis.cafeDesignTerms = [
     "entries": [
       {"name": "Agent 容器", "aliases": ["Agent 运行时"], "meaning": "Cafe 对 Codex、Qoder 和 Claude Code 这类 Agent 产品的统称。推理配置指定使用哪一种。Cafe 通过它启动代理人 Agent 或干活 Agent，传入任务材料并接收回报。", "topics": ["运行时与会话生命周期", "资源调度与配置选择"]},
       {"name": "推理配置", "meaning": "供代理人 Agent 或干活 Agent 使用的一组设置，写明 Agent 容器、获准使用的账号、模型和推理档位。任务可以指定允许的配置。", "topics": ["资源调度与配置选择"], "caseTable": "推理配置表"},
-      {"name": "代理人会话", "meaning": "Cafe 为一位用户保存的对话和当前进程记录。它也接收归属于这位用户的任务事件。即便进程退出或改用另一种 Agent 容器，Cafe 仍保留原会话。", "topics": ["运行时与会话生命周期"], "caseTable": "代理人会话表"}
+      {"name": "代理人会话", "meaning": "每个代理人 Agent 对应一个会话，保存对话历史并接收该用户的任务事件。用户账号停用时归档，重新启用后可恢复原会话。", "topics": ["运行时与会话生命周期"], "caseTable": "代理人会话表"}
     ]
   },
   {
