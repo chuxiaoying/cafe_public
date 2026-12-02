@@ -1,0 +1,41 @@
+设计/阅览器/案例呈现.js
+  s_a5107de38206bf::t_d91e47e302dbec 469,472,483,498
+设计/阅览器/案例样式.css
+  s_a5107de38206bf::t_315461d496dbde 2,9,22-24,53,73,76,78-81,88-89,91-93,99-102,108,111,113-114,116,122-126,136-137,140,148-149,153-157,165,168-169,179,181,198,216,226,228-229,232,235,238,242-243,249,252,254,257,259-261,263,266-267,286,293,300
+设计/index.html
+  s_a5107de38206bf::t_d91e47e302dbec 7
+设计/阅览器/配色.css
+  s_a5107de38206bf::t_315461d496dbde 1-17,19-151,153-177
+  s_a5107de38206bf::t_b13e51da7c2851 18,152
+设计/README.md
+  s_a5107de38206bf::t_9f9aa6d09d9a3f 15,19,35
+设计/阅览器/样式.css
+  s_a5107de38206bf::t_315461d496dbde 17-29,97-98,176,178,216,235,261,267,280,282,285-288,298,308
+  s_a5107de38206bf::t_a38186f8e1a1ff 297
+设计/阅览器/阅览器.js
+  s_85b97adf1e602f::t_0f5515bb798915 697,1062-1070
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c99ea2e21538fc64ae4889efd21189c57afd45ed",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
