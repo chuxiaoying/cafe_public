@@ -26,7 +26,8 @@ globalThis.cafeDesignKnowledge = [
       {"name": "systemd", "meaning": "Linux 上管理常驻服务的系统。"},
       {"name": "CLI", "meaning": "命令行界面。"},
       {"name": "Markdown", "meaning": "用纯文本写格式文档的标记语言。"},
-      {"name": "HTTP", "meaning": "浏览器与服务之间传输请求的协议。"}
+      {"name": "HTTP", "meaning": "浏览器与服务之间传输请求的协议。"},
+      {"name": "Cafe CLI", "meaning": "Cafe 的命令行入口，代理人通过它提交委托、更新任务图和读取反馈。", "topics": ["工作流行为约定"]}
     ]
   },
   {
