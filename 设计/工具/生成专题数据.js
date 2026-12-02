@@ -30,6 +30,7 @@ const catalog = [
   ]],
 ];
 const topicIds = new Set(catalog.flatMap(([, entries]) => entries.map(([id]) => id)));
+const checking = process.argv.includes("--check");
 
 function escapeHtml(value) {
   return value.replace(/[&<>"']/g, character => ({
@@ -52,21 +53,26 @@ function readerLink(href, id) {
   if (resolved === "index.html") return heading ? "#" + heading : "#case";
   if (resolved.startsWith("专题/") && resolved.endsWith(".md")) {
     const topicId = posix.basename(resolved, ".md");
-    if (!topicIds.has(topicId)) throw new Error("链接的专题未登记：" + href);
     return topicHash(topicId, heading);
   }
   return resolved + (heading ? "#" + heading : "");
 }
 
-function renderTopic(markdown, id, links) {
+function renderTopic(markdown, id, links, prose, warnings) {
   const used = new Map();
   const headings = [];
+  const titles = [];
+  const source = "专题/" + id + ".md";
   const parser = new Marked({ gfm: true });
+  parser.use({ walkTokens(token) {
+    if (["text", "escape"].includes(token.type) && !token.tokens) prose.push(token.text);
+  } });
   parser.use({ renderer: {
     html(token) {
       return escapeHtml(token.text);
     },
     heading(token) {
+      if (token.depth === 1) titles.push(token.text);
       const slug = token.text.trim().toLowerCase().replace(/[^\p{Letter}\p{Number}\p{Mark}_ -]/gu, "").replace(/ /g, "-");
       const count = used.get(slug) ?? 0;
       used.set(slug, count + 1);
@@ -78,7 +84,8 @@ function renderTopic(markdown, id, links) {
     link(token) {
       const href = readerLink(token.href, id);
       const label = this.parser.parseInline(token.tokens);
-      if (href) links.push([href, "专题/" + id + ".md", this.parser.parseInline(token.tokens, this.parser.textRenderer)]);
+      if (href) links.push([href, source, this.parser.parseInline(token.tokens, this.parser.textRenderer)]);
+      else warnings.push(`${source} 的链接格式不受支持「${token.href}」`);
       return href ? '<a href="' + escapeHtml(href) + '">' + label + "</a>" : label;
     },
     image(token) {
@@ -88,32 +95,70 @@ function renderTopic(markdown, id, links) {
         : escapeHtml(token.text);
     },
   } });
-  return { html: parser.parse(markdown), headings };
+  const html = parser.parse(markdown);
+  if (titles.length !== 1 || !titles[0].trim()) warnings.push(`${source} 须有一个非空的一级标题`);
+  return { title: titles[0], html, headings };
 }
 
+async function readDesignData(file, globalName) {
+  const text = await readFile(new URL(file, design), "utf8");
+  const data = text.trim().match(new RegExp(`^globalThis\\.${globalName}\\s*=\\s*([\\s\\S]+);$`));
+  if (!data) throw new Error(`应以 globalThis.${globalName} = …; 包裹 JSON`);
+  return JSON.parse(data[1]);
+}
+
+const warnings = [];
 const files = (await readdir(topicDirectory)).filter(name => name.endsWith(".md"));
-if (files.length !== topicIds.size || files.some(name => !topicIds.has(name.slice(0, -3)))) {
-  throw new Error("请在工具中的专题目录登记新增或移除的 Markdown。");
+for (const file of files) {
+  if (!topicIds.has(file.slice(0, -3))) warnings.push(`专题/${file} 未登记到专题目录`);
 }
 const groups = [];
 const links = [];
+const prose = [];
 for (const [title, entries] of catalog) {
   const topics = [];
   for (const [id, description] of entries) {
     const source = "专题/" + id + ".md";
+    if (!files.includes(id + ".md")) {
+      warnings.push(`专题目录登记了找不到的文件 ${source}`);
+      continue;
+    }
     const markdown = await readFile(new URL(id + ".md", topicDirectory), "utf8");
-    const heading = markdown.match(/^# (.+)$/m)?.[1];
-    if (!heading) throw new Error("专题缺少一级标题：" + source);
-    topics.push({ id, title: heading, description, source, ...renderTopic(markdown, id, links) });
+    const { title, html, headings } = renderTopic(markdown, id, links, prose, warnings);
+    prose.push(description);
+    topics.push({ id, title, description, source, html, headings });
   }
   groups.push({ title, topics });
 }
+const sources = {};
+for (const [key, file, name] of [
+  ["caseData", "数据/案例.js", "cafeTimelineData"],
+  ["terms", "数据/术语.js", "cafeDesignTerms"],
+  ["knowledge", "数据/常识.js", "cafeDesignKnowledge"],
+]) {
+  try {
+    sources[key] = await readDesignData(file, name);
+  } catch (error) {
+    warnings.push(`[结构] ${file} 无法读取数据（${error.message}）`);
+  }
+}
+if (Object.keys(sources).length === 3) warnings.push(...await checkDesign(design, groups, links, prose, sources));
+
 const content = "// 由工具/生成专题数据.js 从专题 Markdown 生成。\nglobalThis.cafeDesignTopics = " +
   JSON.stringify(groups, null, 2) + ";\n";
-await checkDesign(design, groups, links);
-if (process.argv.includes("--check")) {
-  if (await readFile(output, "utf8") !== content) throw new Error("专题数据需要重新生成，请运行 npm run generate。");
-  console.log("专题数据与 Markdown 一致，设计引用校验通过。");
+if (checking && !warnings.length) {
+  try {
+    if (await readFile(output, "utf8") !== content) warnings.push("专题数据与 Markdown 不一致，请运行 npm run generate。");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    warnings.push("找不到生成的 数据/专题.js，请运行 npm run generate。");
+  }
+}
+if (warnings.length) {
+  for (const warning of warnings) console.error("warning: " + warning);
+  console.error(`设计门禁未通过（${warnings.length} warning）`);
+  process.exitCode = 1;
 } else {
-  await writeFile(output, content);
+  if (!checking) await writeFile(output, content);
+  console.log("设计门禁通过（0 warning）");
 }

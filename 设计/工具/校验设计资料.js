@@ -1,8 +1,58 @@
 import { access, readFile } from "node:fs/promises";
 import { Marked } from "marked";
-import "../数据/案例.js";
-import "../数据/术语.js";
-import "../数据/常识.js";
+import { checkDataShapes } from "./校验数据结构.js";
+import { checkTermUse } from "./校验术语使用.js";
+
+function checkStoryReferences(chapters, stories, actors, problems) {
+  const chapterActions = new Map(chapters.map(chapter => [
+    chapter.id, chapter.phases.flatMap(phase => phase.events.map(action => action.id ?? action.action)),
+  ]));
+  const storyById = new Map(stories.lines.map(line => [line.id, line]));
+  if (chapterActions.size !== chapters.length) problems.push("案例章节编号重复");
+  if (storyById.size !== stories.lines.length) problems.push("主线或支线编号重复");
+  if (stories.lines.filter(line => !line.parent).length !== 1) problems.push("案例需要且只允许一条主线");
+  for (const [id, anchor] of Object.entries(stories.anchors)) {
+    const matches = chapterActions.get(anchor.source)?.filter(action => action === anchor.action) ?? [];
+    if (matches.length !== 1) problems.push(`故事时点「${id}」在章节「${anchor.source}」中须对应一个动作「${anchor.action}」`);
+  }
+  for (const id of stories.mainAnchors) {
+    if (!Object.hasOwn(stories.anchors, id)) problems.push(`主线引用了未登记的故事时点「${id}」`);
+  }
+  const stages = new Set();
+  for (const line of stories.lines) {
+    const seen = new Set([line.id]);
+    for (let parent = line.parent; parent; parent = storyById.get(parent).parent) {
+      if (!storyById.has(parent) || seen.has(parent)) {
+        problems.push(`故事「${line.title}」的上级「${parent}」不存在或形成循环`);
+        break;
+      }
+      seen.add(parent);
+    }
+    for (const id of [line.entry, line.returnTo].filter(Boolean)) {
+      if (!Object.hasOwn(stories.anchors, id)) problems.push(`故事「${line.title}」引用了未登记的故事时点「${id}」`);
+    }
+    for (const { chapter, after, before, stage } of line.sources) {
+      const actions = chapterActions.get(chapter);
+      if (!actions) problems.push(`故事「${line.title}」引用了未登记的章节「${chapter}」`);
+      const pointIndex = id => {
+        const point = stories.anchors[id];
+        return actions && point?.source === chapter ? actions.indexOf(point.action) : -1;
+      };
+      if ((after && pointIndex(after) < 0) || (before && pointIndex(before) < 0) ||
+          (actions && (after ? pointIndex(after) + 1 : 0) >= (before ? pointIndex(before) : actions.length))) {
+        problems.push(`故事「${line.title}」在章节「${chapter}」的动作范围无效`);
+      }
+      if (!stage) continue;
+      if (stages.has(stage.id)) problems.push(`案例阶段编号「${stage.id}」重复`);
+      stages.add(stage.id);
+      for (const track of stage.tracks ?? []) {
+        for (const actor of track.actors) {
+          if (!Object.hasOwn(actors, actor)) problems.push(`阶段「${stage.title}」的分组引用了未登记的主体「${actor}」`);
+        }
+      }
+    }
+  }
+}
 
 function checkEventDelivery(entry, tables, path, problems) {
   const find = (table, name) => tables.get(table)?.get(JSON.stringify([name]));
@@ -79,6 +129,11 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
           const context = `${path} / ${entry.action} / ${target} ${key}`;
           const previous = table.get(key);
           if (values.length !== columns.length) problems.push(`${context} 的值与列数不符`);
+          if (values.slice(0, keyFields).some(value => Array.isArray(value) || String(value).trim() === "")) {
+            problems.push(`${context} 的行标识须为非空单值`);
+            continue;
+          }
+          if (op !== "~" && values.some(Array.isArray)) problems.push(`${context} 的旧值和新值仅用于更新行`);
           if (target === "任务事件表" && op !== "+") {
             problems.push(`${context} 只能追加事件`);
             continue;
@@ -110,22 +165,52 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
   }
 }
 
-export async function checkDesign(design, groups, topicLinks) {
-  const { overview, stories, actors, chapters, sharedMaterials, views } = globalThis.cafeTimelineData;
+export async function checkDesign(design, groups, topicLinks, prose, sources) {
+  const { caseData, terms, knowledge } = sources;
+  const problems = checkDataShapes(caseData, terms, knowledge);
+  if (problems.length) return problems;
+  const { overview, stories, actors, chapters, sharedMaterials, views } = caseData;
   const topics = new Map(groups.flatMap(group => group.topics.map(topic => [topic.id, topic])));
   const reader = new URL("index.html", design);
+  let readerHtml;
+  try {
+    readerHtml = await readFile(reader, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return ["找不到设计阅览器 index.html"];
+    throw error;
+  }
+  const templates = new Set([...readerHtml.matchAll(/<template\b[^>]*\sid\s*=\s*["']([^"']+)["']/gi)]
+    .map(match => match[1]));
   const implementation = new URL("../实现/", design).pathname;
   const routes = new Set(["case", "topics", "terms", "knowledge"]);
-  const problems = [];
   const links = [...topicLinks];
   const spellings = new Map();
   const caseTableNames = new Set();
   const tableTerms = new Set();
   const termTableExamples = new Map();
+  const declarations = new Set();
+  checkStoryReferences(chapters, stories, actors, problems);
+  for (const view of Object.keys(views)) {
+    if (!templates.has(view)) problems.push(`网页稿「${view}」缺少阅览器中的对应模板`);
+  }
+  for (const [name, material] of Object.entries(sharedMaterials)) {
+    if (material.type !== "records") continue;
+    for (const [index, row] of material.records.entries()) {
+      const missing = material.columns.filter(column => !Object.hasOwn(row, column));
+      const extra = Object.keys(row).filter(column => !material.columns.includes(column));
+      if (missing.length || extra.length) {
+        problems.push(`共享材料「${name}」第 ${index + 1} 行与表头不一致` +
+          (missing.length ? `，缺少「${missing.join("、")}」` : "") +
+          (extra.length ? `，多出「${extra.join("、")}」` : ""));
+      }
+    }
+  }
 
-  for (const [kind, catalog] of [["term", globalThis.cafeDesignTerms], ["knowledge", globalThis.cafeDesignKnowledge]]) {
+  for (const [kind, catalog] of [["term", terms], ["knowledge", knowledge]]) {
     for (const group of catalog) {
-      routes.add(kind + "-group/" + group.title);
+      const groupRoute = kind + "-group/" + group.title;
+      if (routes.has(groupRoute)) problems.push(`词条分组「${group.title}」重名`);
+      routes.add(groupRoute);
       for (const { name, aliases = [], topics: related = [], caseTable } of group.entries) {
         const route = kind + "/" + name;
         routes.add(route);
@@ -159,10 +244,17 @@ export async function checkDesign(design, groups, topicLinks) {
   for (const chapter of chapters) {
     routes.add("chapter-" + chapter.id);
     for (const phase of chapter.phases) {
+      if (phase.events[0].parallel) problems.push(`「${chapter.title} / ${phase.title}」的首个动作缺少可并行的前一步`);
       for (const action of phase.events) {
         const { who, action: name, id = name, topics: related = [], materials = [], screens = [], changes } = action;
         const context = `${chapter.title} / ${name}`;
-        routes.add(["action", chapter.id, who, id].join("/"));
+        const route = ["action", chapter.id, who, id].join("/");
+        if (routes.has(route)) problems.push(`${context} 的动作链接重复「${route}」`);
+        routes.add(route);
+        for (const declaration of action.declares ?? []) {
+          if (declarations.has(declaration)) problems.push(`${context} 重复声明实例「${declaration}」`);
+          declarations.add(declaration);
+        }
         if (!Object.hasOwn(actors, who)) problems.push(`${context} 使用了未登记的主体 ${who}`);
         for (const { href, title } of related) links.push([href, context, title]);
         for (const { ref } of materials) {
@@ -193,6 +285,8 @@ export async function checkDesign(design, groups, topicLinks) {
     else if (!tableTerms.has(table)) problems.push("数据表词条「" + table + "」应在「数据表」分组");
   }
 
+  checkTermUse(caseData, terms, knowledge, caseTableNames, prose, problems);
+
   for (const block of [...overview, ...Object.values(sharedMaterials)]) {
     for (const { href, title } of block.links ?? []) links.push([href, "案例概览或共享材料", title]);
   }
@@ -205,11 +299,24 @@ export async function checkDesign(design, groups, topicLinks) {
   });
 
   for (const [href, context, label] of links) {
-    const url = new URL(href, reader);
-    if (url.protocol !== "file:") continue;
+    let url;
+    let fragment;
+    try {
+      url = new URL(href, reader);
+      fragment = decodeURIComponent(url.hash.slice(1));
+    } catch {
+      problems.push(`${context} 的链接格式无效「${href}」`);
+      continue;
+    }
+    if (url.protocol !== "file:") {
+      if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
+        problems.push(`${context} 的链接格式不受支持「${href}」`);
+      }
+      continue;
+    }
     const page = new URL(url);
     page.hash = "";
-    const route = page.href === reader.href && url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
+    const route = page.href === reader.href ? fragment : "";
     const termName = route.match(/^(?:term|term-table)\/(.+)$/)?.[1];
     const named = spellings.get(label?.trim().normalize("NFKC").toLowerCase());
     if (page.pathname === implementation.slice(0, -1) || page.pathname.startsWith(implementation)) {
@@ -226,5 +333,5 @@ export async function checkDesign(design, groups, topicLinks) {
   }
 
   checkCaseRows(chapters, stories, sharedMaterials, problems);
-  if (problems.length) throw new Error("设计资料校验失败\n" + problems.map(problem => "- " + problem).join("\n"));
+  return [...new Set(problems)];
 }

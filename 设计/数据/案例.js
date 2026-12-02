@@ -428,8 +428,7 @@ globalThis.cafeTimelineData = {
                 {
                   "type": "status",
                   "target": "本机 / Cafe 服务",
-                  "text": "本机 Cafe 服务已响应",
-                  "facts": []
+                  "text": "本机 Cafe 服务已响应"
                 }
               ]
             },
@@ -2333,8 +2332,7 @@ globalThis.cafeTimelineData = {
                   "type": "terminal",
                   "target": "本机 / 系统启动记录",
                   "commands": [["查看最近的启动记录，确认当前启动编号已经变化。", "journalctl --list-boots --no-pager", "-1  4d831c2a…\n 0  6792baf0…"]],
-                  "result": "已重新启动",
-                  "facts": []
+                  "result": "已重新启动"
                 }
               ]
             },

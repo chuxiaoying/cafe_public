@@ -3,9 +3,11 @@
   "type": "module",
   "scripts": {
     "generate": "node 生成专题数据.js",
-    "check": "node 生成专题数据.js --check"
+    "check": "node 生成专题数据.js --check",
+    "test": "node --test 门禁.test.js"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
     "marked": "17.0.5"
   }
 }
