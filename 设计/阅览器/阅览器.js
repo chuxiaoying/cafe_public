@@ -766,7 +766,7 @@ function showView(hash, { initial = false } = {}) {
   filter.hidden = isCase;
   const hint = document.getElementById("tree-hint");
   hint.hidden = false;
-  hint.textContent = isCase ? "↑↓ 遍历可见节点 · → 展开 · ← 收起"
+  hint.textContent = isCase ? "↑↓ 切换节点 · ←→ 展开或收起 · ⌘↑↓ 滚动正文"
     : activeView === "terms" ? "↑↓ 浏览词条 · Esc 回到搜索"
     : activeView === "knowledge" ? "↑↓ 浏览常识 · Esc 回到搜索"
     : "↑↓ 遍历专题 · Enter 打开 · Esc 回到搜索";
@@ -826,13 +826,22 @@ document.addEventListener("keydown", event => {
     }
   }
   if (activeView !== "case" || event.defaultPrevented || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  const verticalArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+  if (event.metaKey) {
+    if (verticalArrow && detail.clientHeight > 0) {
+      event.preventDefault();
+      const direction = event.key === "ArrowUp" ? -1 : 1;
+      detail.scrollTop += direction * Math.round(detail.clientHeight / 3);
+    }
+    return;
+  }
   if (event.key.startsWith("Arrow") && !detail.classList.contains("is-open") &&
       (event.target === document.body || event.target === caseTab)) {
     handleTreeKey(event, selectedCase);
     return;
   }
-  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+  if (verticalArrow) {
     const move = adjacent(event.key === "ArrowUp" ? -1 : 1);
     if (move) selectCase(move);
     event.preventDefault();
