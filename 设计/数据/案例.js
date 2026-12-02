@@ -22,7 +22,7 @@ globalThis.cafeTimelineData = {
         },
         {
           "term": "代理人根据反馈决定如何继续",
-          "meaning": "代理人通过 CLI 增量读取任务事件，取得受理、阻塞、验收和交付等任务信息。Cafe 服务可以唤醒会话，提醒它有新事件可读。需要回应的事项另记接收方的处理进度，重启后还能找到待处理和等用户答复的事项。代理人自行处理或与用户商定后更新任务图，监视器据此接续。代码成果推送到外部代码托管库（codebase）。"
+          "meaning": "代理人通过 CLI 增量读取任务事件，取得受理、阻塞、验收和交付等任务信息。Cafe 服务可以唤醒会话，提醒它有新事件可读。需要回应的事项另记接收方的处理进度，重启后还能找到待处理和等用户答复的事项。代理人自行处理或与用户商定后更新任务图，监视器据此接续。代码成果推送到外部代码仓库（codebase）。"
         },
         {
           "term": "当前状态、任务事件与运行观测",
@@ -259,15 +259,15 @@ globalThis.cafeTimelineData = {
         {"from": "动线", "to": "服务设计", "mode": "逻辑接线", "condition": "动线通过所属节点的验收"},
         {"from": "服务设计", "to": "数据库设计", "mode": "逻辑接线", "condition": "服务设计已验收"},
         {"from": "数据库设计", "to": "接口设计", "mode": "逻辑接线", "condition": "数据库设计已验收"},
-        {"from": "页面设计", "to": "接口设计", "mode": "逻辑接线", "condition": "本版清单已展开，所有页面设计成果均已验收"},
+        {"from": "页面设计", "to": "接口设计", "mode": "逻辑接线", "condition": "本版清单已实例化，所有页面设计成果均已验收"},
         {"from": "接口设计", "to": "页面用例", "mode": "逻辑接线", "condition": "接口约定已验收"},
-        {"from": "页面设计", "to": "页面用例", "mode": "逻辑接线", "condition": "页面设计清单已展开，各页设计已验收"},
+        {"from": "页面设计", "to": "页面用例", "mode": "逻辑接线", "condition": "页面设计清单已实例化，各页设计已验收"},
         {"from": "接口设计", "to": "接口用例", "mode": "逻辑接线", "condition": "接口约定已验收"},
         {"from": "服务设计", "to": "接口用例", "mode": "逻辑接线", "condition": "所引用的服务规则已验收"},
         {"from": "接口用例", "to": "后端开发", "mode": "逻辑接线", "condition": "接口用例已验收"},
         {"from": "页面用例", "to": "前端开发", "mode": "逻辑接线", "condition": "各页用例已验收"},
         {"from": "后端开发", "to": "前端开发", "mode": "逻辑接线", "condition": "同一提交的接口用例通过"},
-        {"from": "前端开发", "to": "集成", "mode": "逻辑接线", "condition": "本版清单已展开，各页提交与用例通过记录齐全"},
+        {"from": "前端开发", "to": "集成", "mode": "逻辑接线", "condition": "本版清单已实例化，各页提交与用例通过记录齐全"},
         {"from": "后端开发", "to": "集成", "mode": "逻辑接线", "condition": "同一提交的接口用例通过"}
       ]
     },
@@ -640,13 +640,13 @@ globalThis.cafeTimelineData = {
             {
               "who": "代理人",
               "action": "编排本次任务图",
-              "description": "代理人引用团队 SOP，结合本次 PRD 和空仓库编排任务图，确定按页面展开的任务、各节点的放行条件和交付分支。任务图与本单使用的 PRD 第 1 版一起放入委托材料。",
+              "description": "代理人引用团队 SOP，结合本次 PRD 和空仓库编排任务图，确定按页面实例化的任务、各节点的放行条件和交付分支。任务图与本单使用的 PRD 第 1 版一起放入委托材料。",
               "changes": [{"type": "file", "target": "代理人工作区", "entries": [["+", "委托材料/任务计划.md"], ["+", "委托材料/在线问诊 App PRD.md"]]}],
               "materials": [
                 {"title": "本次委托的任务图摘要", "ref": "问诊任务图"},
                 {
                   "title": "委托材料/任务计划.md",
-                  "text": "采用已确认的《应用研发手册》第 1 版，按节点读取相关指南。\n单页面设计和前端开发按已验收的页面清单展开。\n历史详情页和服务设计共用「已结束的问诊能否编辑」这个决定。\n交付候选版本通过整体验收后投递。用户签收同一版本后，按授权收尾。"
+                  "text": "采用已确认的《应用研发手册》第 1 版，按节点读取相关指南。\n单页面设计和前端开发按已验收的页面清单实例化。\n历史详情页和服务设计共用「已结束的问诊能否编辑」这个决定。\n交付候选版本通过整体验收后投递。用户签收同一版本后，按授权收尾。"
                 }
               ],
               "topics": [{"title": "委托与任务上下文", "href": "./专题/委托与任务上下文.md"}]
@@ -687,13 +687,13 @@ globalThis.cafeTimelineData = {
                   "rows": [
                     ["+", "建模", "CAFE-001", "执行叶子", "待检查"],
                     ["+", "动线", "CAFE-001", "执行叶子", "等上游"],
-                    ["+", "页面设计", "CAFE-001", "展开模板", "等上游"],
+                    ["+", "页面设计", "CAFE-001", "实例化", "等上游"],
                     ["+", "数据库设计", "CAFE-001", "执行叶子", "等上游"],
                     ["+", "接口设计", "CAFE-001", "执行叶子", "等上游"],
                     ["+", "页面用例", "CAFE-001", "执行叶子", "等上游"],
                     ["+", "接口用例", "CAFE-001", "执行叶子", "等上游"],
                     ["+", "后端开发", "CAFE-001", "执行叶子", "等上游"],
-                    ["+", "前端开发", "CAFE-001", "展开模板", "等上游"],
+                    ["+", "前端开发", "CAFE-001", "实例化", "等上游"],
                     ["+", "集成", "CAFE-001", "执行叶子", "等上游"]
                   ]
                 },
@@ -943,13 +943,13 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "放行两个设计分支",
-              "description": "监视器确认验收02通过的是当前页面动线和页面清单，放行两条分支。页面设计接下来按清单展开，领域服务设计已经可以直接派工。",
+              "description": "监视器确认验收02通过的是当前页面动线和页面清单，放行两条分支。页面设计接下来按清单实例化，领域服务设计已经可以直接派工。",
               "changes": [
                 {
                   "type": "table",
                   "target": "任务表",
                   "columns": ["任务编号", "类型", "状态"],
-                  "rows": [["~", "动线", "执行叶子", ["待验收", "通过"]], ["~", "页面设计", "展开模板", ["等上游", "待展开"]], ["~", "服务设计", "执行叶子", ["等上游", "就绪"]]]
+                  "rows": [["~", "动线", "执行叶子", ["待验收", "通过"]], ["~", "页面设计", "实例化", ["等上游", "待实例化"]], ["~", "服务设计", "执行叶子", ["等上游", "就绪"]]]
                 }
               ],
               "materials": [{"title": "本次委托的任务图摘要", "ref": "问诊任务图"}]
@@ -961,8 +961,8 @@ globalThis.cafeTimelineData = {
           "events": [
             {
               "who": "任务监视器",
-              "action": "按页面清单展开单页面设计",
-              "description": "监视器按任务图第 3 步的展开规则，用 worker04 验收通过的清单生成四个页面设计任务。它们沿用页面设计模板的上下游。接口设计沿逻辑接线等四页设计交齐。",
+              "action": "按页面清单实例化页面设计",
+              "description": "监视器按任务图第 3 步的实例化规则，用 worker04 验收通过的清单实例化出四个页面设计任务。它们沿用页面设计逻辑节点的上下游。接口设计沿逻辑接线等四页设计交齐。",
               "changes": [
                 {
                   "type": "table",
@@ -980,7 +980,7 @@ globalThis.cafeTimelineData = {
                   "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态", "要求", "验收条件", "要求版本"],
                   "rows": [["+", "页面设计/历史详情", "页面设计", "执行叶子", "history-detail", "就绪", "可查看历史", "可打开详情", 1]]
                 },
-                {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "页面设计", "展开模板", ["待展开", "已展开"]]]}
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "页面设计", "实例化", ["待实例化", "已实例化"]]]}
               ],
               "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}],
               "topics": [{"title": "任务图与增量调度", "href": "./专题/任务图与增量调度.md"}]
@@ -1934,7 +1934,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 工作分支",
+                  "target": "代码仓库 / 工作分支",
                   "branch": "work/consult-backend",
                   "commit": "8c7d4e1",
                   "note": "包含重复写入修复"
@@ -1982,7 +1982,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "terminal",
-                  "target": "代码托管库 / 工作分支核对",
+                  "target": "代码仓库 / 工作分支核对",
                   "commands": [
                     [
                       "查询远端实际指向的提交，与事件17登记的提交核对。",
@@ -2072,7 +2072,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "放行前端开发",
-              "description": "各页用例已验收，worker16 也确认后端 8c7d4e1 通过接口用例。监视器按模板和页面清单展开四项前端开发任务。集成沿逻辑接线等四页都通过用例并提交。",
+              "description": "各页用例已验收，worker16 也确认后端 8c7d4e1 通过接口用例。监视器把前端开发逻辑节点按页面清单实例化成四项物理节点。集成沿逻辑接线等四页都通过用例并提交。",
               "changes": [
                 {
                   "type": "table",
@@ -2085,7 +2085,7 @@ globalThis.cafeTimelineData = {
                     ["+", "前端开发/历史详情", "前端开发", "执行叶子", "history-detail", "就绪", "8c7d4e1"]
                   ]
                 },
-                {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "前端开发", "展开模板", ["等上游", "已展开"]]]}
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "前端开发", "实例化", ["等上游", "已实例化"]]]}
               ],
               "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}]
             },
@@ -2187,7 +2187,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 页面工作分支",
+                  "target": "代码仓库 / 页面工作分支",
                   "branch": "work/consult-history-list",
                   "commit": "a41e730",
                   "note": "基于后端 8c7d4e1，页面用例通过"
@@ -2221,7 +2221,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 页面工作分支",
+                  "target": "代码仓库 / 页面工作分支",
                   "branch": "work/consult-history-detail",
                   "commit": "b57c821",
                   "note": "基于后端 8c7d4e1，页面用例通过"
@@ -2255,7 +2255,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 页面工作分支",
+                  "target": "代码仓库 / 页面工作分支",
                   "branch": "work/consult-start",
                   "commit": "c6a9d42",
                   "note": "基于后端 8c7d4e1，页面用例通过"
@@ -2289,7 +2289,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 页面工作分支",
+                  "target": "代码仓库 / 页面工作分支",
                   "branch": "work/consult-session",
                   "commit": "d73f458",
                   "note": "基于后端 8c7d4e1，页面用例通过"
@@ -2366,7 +2366,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 交付分支",
+                  "target": "代码仓库 / 交付分支",
                   "branch": "delivery/consult-app",
                   "commit": "e52a907",
                   "note": "包含后端与四页实现"
@@ -2461,7 +2461,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "terminal",
-                  "target": "代码托管库 / 交付分支核对",
+                  "target": "代码仓库 / 交付分支核对",
                   "commands": [
                     [
                       "查询远端交付分支当前指向的提交，和执行21登记的提交核对。",
@@ -2675,7 +2675,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {
                   "type": "branch",
-                  "target": "代码托管库 / 页面工作分支",
+                  "target": "代码仓库 / 页面工作分支",
                   "branch": "work/consult-history-list",
                   "commit": "f40cd19",
                   "note": "从 a41e730 追加提交，交付分支仍指向 e52a907"
@@ -2685,11 +2685,11 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "清理已经集成的工作分支",
-              "description": "监视器确认交付分支仍指向已签收版本，再核对五条工作分支各自的提交与合入记录。Cafe 带着预期分支头请求删除，代码托管库拒绝删除已被推进的列表页分支。",
+              "description": "监视器确认交付分支仍指向已签收版本，再核对五条工作分支各自的提交与合入记录。Cafe 带着预期分支头请求删除，代码仓库拒绝删除已被推进的列表页分支。",
               "changes": [
                 {
                   "type": "status",
-                  "target": "代码托管库 / 本单工作分支",
+                  "target": "代码仓库 / 本单工作分支",
                   "text": "已清理",
                   "facts": [
                     ["work/consult-backend", "原指向 8c7d4e1"],
@@ -2700,7 +2700,7 @@ globalThis.cafeTimelineData = {
                 },
                 {
                   "type": "status",
-                  "target": "代码托管库 / work/consult-history-list",
+                  "target": "代码仓库 / work/consult-history-list",
                   "text": "拒绝删除，保留分支",
                   "facts": [["预期分支头", "a41e730"], ["实际分支头", "f40cd19"]]
                 },
@@ -2714,7 +2714,7 @@ globalThis.cafeTimelineData = {
                 {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "工作分支需要核对", "facts": [["事件", "事件25"]]},
                 {
                   "type": "status",
-                  "target": "代码托管库 / 交付分支",
+                  "target": "代码仓库 / 交付分支",
                   "text": "保留已签收的交付版本",
                   "facts": [["分支", "delivery/consult-app"], ["提交", "e52a907"]]
                 }
@@ -3457,7 +3457,7 @@ globalThis.cafeTimelineData = {
       "title": "逐项放行与运行中改图",
       "phases": [
         {
-          "title": "展开并逐项放行",
+          "title": "实例化并逐项放行",
           "events": [
             {
               "who": "用户",
@@ -3521,7 +3521,7 @@ globalThis.cafeTimelineData = {
                   "type": "table",
                   "target": "任务表",
                   "columns": ["任务编号", "上级任务", "类型", "状态"],
-                  "rows": [["+", "手册内容", "CAFE-005", "展开模板", "待展开"], ["+", "手册样式", "CAFE-005", "展开模板", "待展开"]]
+                  "rows": [["+", "手册内容", "CAFE-005", "实例化", "待实例化"], ["+", "手册样式", "CAFE-005", "实例化", "待实例化"]]
                 },
                 {
                   "type": "table",
@@ -3536,8 +3536,8 @@ globalThis.cafeTimelineData = {
             },
             {
               "who": "任务监视器",
-              "action": "按页面标识展开正文和样式",
-              "description": "监视器读取同一份确认清单，为两个模板各建立两项实例。物理节点沿用模板接线，由页面标识配对。",
+              "action": "按页面标识实例化正文和样式",
+              "description": "监视器读取同一份确认清单，把两个逻辑节点各实例化为两项物理节点。物理节点沿用逻辑接线，由页面标识配对。",
               "changes": [
                 {
                   "type": "table",
@@ -3554,7 +3554,7 @@ globalThis.cafeTimelineData = {
                   "type": "table",
                   "target": "任务表",
                   "columns": ["任务编号", "状态"],
-                  "rows": [["~", "手册内容", ["待展开", "已展开"]], ["~", "手册样式", ["待展开", "已展开"]]]
+                  "rows": [["~", "手册内容", ["待实例化", "已实例化"]], ["~", "手册样式", ["待实例化", "已实例化"]]]
                 }
               ]
             },
@@ -3728,7 +3728,7 @@ globalThis.cafeTimelineData = {
                   "type": "table",
                   "target": "任务表",
                   "columns": ["任务编号", "上级任务", "类型", "状态"],
-                  "rows": [["+", "打印稿", "CAFE-005", "展开模板", "待展开"]]
+                  "rows": [["+", "打印稿", "CAFE-005", "实例化", "待实例化"]]
                 },
                 {
                   "type": "table",
@@ -3741,7 +3741,7 @@ globalThis.cafeTimelineData = {
             },
             {
               "who": "任务监视器",
-              "action": "按 v2 的打印范围只展开入组页",
+              "action": "按 v2 的打印范围只实例化入组页",
               "description": "监视器读取 v2 的选择范围并复用原清单标识。打印稿要等同页新版样式通过，交接页的执行与验收沿用原计划。",
               "changes": [
                 {
@@ -3750,7 +3750,7 @@ globalThis.cafeTimelineData = {
                   "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态", "要求版本"],
                   "rows": [["+", "打印稿/入组页", "打印稿", "执行叶子", "onboarding", "等上游", 2]]
                 },
-                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "打印稿", ["待展开", "已展开"]]]}
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "打印稿", ["待实例化", "已实例化"]]]}
               ]
             },
             {
@@ -4020,7 +4020,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "登记汇编仍缺交接页样式",
-              "description": "汇编沿逻辑接线检查本次展开清单，只有一页通过时继续等待。",
+              "description": "汇编沿逻辑接线检查本次实例化清单，只有一页通过时继续等待。",
               "changes": [
                 {
                   "type": "status",
