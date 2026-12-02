@@ -1,0 +1,22 @@
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_f081845265937a 3,9-15,22-27,30-33
+  s_a5107de38206bf::t_3b2ae4bffa8350 28-29,34
+设计/数据/专题.js
+  s_a5107de38206bf::t_5c53f18d4a767f 234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dd3b007ee43c999ddefd905ad70a3424f5d5c331",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
