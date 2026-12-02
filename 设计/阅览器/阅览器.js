@@ -30,6 +30,7 @@ const caseRoutes = new Map();
 const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(topic => [topic.id, topic])));
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
+const previousTermNames = new Map([["执行配置", "推理配置"], ["执行记录表", "运行记录表"]]);
 
 function stored(storage, operation, key, value) {
   try {
@@ -100,17 +101,17 @@ const chapterEvents = new Map(chapters.map(chapter => {
   return [chapter.id, chapter.phases.flatMap((phase, phaseIndex) => phase.events.map(entry => {
     if (!entry.parallel) time++;
     const phaseId = (chapter.id === "delivery" ? "phase-" : chapter.id + "-phase-") + (phaseIndex + 1);
-    const { who, action } = entry;
+    const { who, action, id = action } = entry;
     const event = { materials: [], ...entry, time, phase, phaseId, chapter, index: events.length,
       changes: entry.changes.map(changeArguments),
-      hash: "#action/" + [chapter.id, who, action].map(encodeURIComponent).join("/") };
+      hash: "#action/" + [chapter.id, who, id].map(encodeURIComponent).join("/") };
     events.push(event);
     return event;
   }))];
 }));
 
 const points = Object.fromEntries(Object.entries(stories.anchors).map(([id, { source, action }]) => {
-  const matches = chapterEvents.get(source).filter(event => event.action === action);
+  const matches = chapterEvents.get(source).filter(event => (event.id ?? event.action) === action);
   if (matches.length !== 1) throw new Error("无法定位故事时点：" + id);
   return [id, matches[0]];
 }));
@@ -751,7 +752,8 @@ referenceNav.addEventListener("keydown", event => {
 function showView(hash, { initial = false } = {}) {
   const [section, name] = hash.slice(1).split("/").map(decoded);
   // Move bookmarked entries with their definition when the catalog changes.
-  const updated = section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
+  const updated = section === "term" && previousTermNames.has(name) ? termRoute(previousTermNames.get(name))
+    : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
     : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
   if (updated) {
     history.replaceState(null, "", updated);

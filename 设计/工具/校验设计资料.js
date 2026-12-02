@@ -45,9 +45,9 @@ export async function checkDesign(design, groups) {
     routes.add("chapter-" + chapter.id);
     for (const phase of chapter.phases) {
       for (const action of phase.events) {
-        const { who, action: name, topics: related = [], materials = [], screens = [], changes } = action;
+        const { who, action: name, id = name, topics: related = [], materials = [], screens = [], changes } = action;
         const context = `${chapter.title} / ${name}`;
-        routes.add(["action", chapter.id, who, name].join("/"));
+        routes.add(["action", chapter.id, who, id].join("/"));
         if (!Object.hasOwn(actors, who)) problems.push(`${context} 使用了未登记的主体 ${who}`);
         for (const { href } of related) links.push([href, context]);
         for (const { ref } of materials) {

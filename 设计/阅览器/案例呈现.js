@@ -586,13 +586,13 @@ function attemptHandoff(columns, rows, index) {
   const previous = new Map();
   for (const event of events.slice(0, index)) {
     for (const [form, name, fields, records] of event.changes) {
-      if (form !== "table" || name !== "执行记录表") continue;
+      if (form !== "table" || name !== "运行记录表") continue;
       for (const [sign, id, ...values] of records) {
         if (sign === "-") {
           previous.delete(id);
           continue;
         }
-        const attempt = previous.get(id) || { "执行编号": id };
+        const attempt = previous.get(id) || { "运行编号": id };
         for (const [i, value] of values.entries()) {
           attempt[fields[i + 1]] = Array.isArray(value) ? value[1] : value;
         }
@@ -611,12 +611,12 @@ function attemptHandoff(columns, rows, index) {
   for (const attempt of [prior, current]) {
     if (attempt === current) route.append(element("b", "attempt-arrow", "→"));
     const node = element("div", attempt === current ? "diff-add" : "");
-    node.append(element("strong", "", attempt["执行编号"]),
-      element("span", "", attempt["执行者"] + "｜" + attempt["状态"]));
+    node.append(element("strong", "", attempt["运行编号"]),
+      element("span", "", attempt.worker + "｜" + attempt["状态"]));
     if (newerRequirement) node.append(element("span", "", "要求第 " + (attempt["要求版本"] || 1) + " 版"));
     route.append(node);
   }
-  graph.append(element("figcaption", "", current["任务编号"] + " · 执行接手"), route);
+  graph.append(element("figcaption", "", current["任务编号"] + " · 前后两次运行"), route);
   return graph;
 }
 
@@ -637,7 +637,7 @@ function renderChanges(changes, index) {
     hunk.append(caption);
     if (form === "table") {
       const graph = location === "任务依赖表" ? dependencyGraph(after, changes, index) :
-        location === "执行记录表" ? attemptHandoff(before, after, index) : null;
+        location === "运行记录表" ? attemptHandoff(before, after, index) : null;
       if (graph) hunk.append(graph);
       const table = diffTable(before, after);
       if (before.length >= 5) {

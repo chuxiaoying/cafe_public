@@ -32,7 +32,7 @@ globalThis.cafeDesignKnowledge = [
       {"name": "Markdown", "meaning": "用纯文本写格式文档的标记语言。"},
       {"name": "HTTP", "meaning": "浏览器与服务之间传输请求的协议。"},
       {"name": "HTTPS", "meaning": "使用加密连接传输的 HTTP。"},
-      {"name": "Skill", "meaning": "提供给 Agent 的操作说明，可以附上它执行时要用的文档、模板或示例。", "topics": ["代理人Skill设计"]}
+      {"name": "Skill", "meaning": "提供给 Agent 的操作说明，可以附上它工作时要用的文档、模板或示例。", "topics": ["代理人Skill设计"]}
     ]
   },
   {
@@ -76,10 +76,10 @@ globalThis.cafeDesignKnowledge = [
       {"name": "当前进程", "meaning": "代理人会话记录中指向正在运行该会话的进程的字段。", "topics": ["一体机codex进程生命周期"]},
       {"name": "本机进程名额", "meaning": "同一台机器可同时占用的进程上限。", "topics": ["资源调度与配置选择"]},
       {"name": "账号并发名额", "meaning": "同一账号可同时进行的推理上限。", "topics": ["资源调度与配置选择"]},
-      {"name": "运行观测", "meaning": "回查执行、进程和资源状态的记录。", "topics": ["运行观测与排障"]},
+      {"name": "运行观测", "meaning": "回查任务运行、进程和资源状态的记录。", "topics": ["运行观测与排障"]},
       {"name": "待核对", "meaning": "暂时无法确认、需要保留原因的状态。", "topics": ["恢复取消与收尾"]},
       {"name": "待决定事项", "meaning": "需要人或 Agent 给出回答的事项。", "topics": ["任务反馈与代理人决策"]},
-      {"name": "候补配置", "meaning": "排在策略后面、前面不可用时采用的执行配置。", "topics": ["资源调度与配置选择"]}
+      {"name": "候补配置", "meaning": "排在策略后面、前面不可用时采用的推理配置。", "topics": ["资源调度与配置选择"]}
     ]
   }
 ];
