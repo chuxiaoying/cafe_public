@@ -1,0 +1,29 @@
+实现/README.md
+  s_795c187a26ad7a::t_a428f181c4d9a0 36-67
+实现/tests/test_deployment.py
+  s_795c187a26ad7a::t_79cf880eb2ddff 1-24
+实现/打包/安装工作流服务.sh
+  s_795c187a26ad7a::t_f3f8ef794f9e9b 1-51
+实现/打包/自检工作流服务.sh
+  s_795c187a26ad7a::t_6f34787e3223b8 1-12
+实现/部署/cafe-workflow.service
+  s_795c187a26ad7a::t_b52c267de911a0 1-19
+实现/部署/workflow.env.example
+  s_795c187a26ad7a::t_d95eb5e7f5e04d 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "951ad535cd6812936f9214507f575309f1415b86",
+  "prompts": {},
+  "sessions": {
+    "s_795c187a26ad7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2326f-a962-7710-94cd-7b9551aa08cb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

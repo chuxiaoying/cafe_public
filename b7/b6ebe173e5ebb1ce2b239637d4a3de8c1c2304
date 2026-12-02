@@ -1,0 +1,25 @@
+实现/cafe/design_trial.py
+  s_795c187a26ad7a::t_87338b5d1402e0 256-279
+  s_795c187a26ad7a::t_a50f3173eeaee0 209,219,221,224-229,237-255
+实现/tests/test_design_trial.py
+  s_795c187a26ad7a::t_62e978f83861de 150-152,162-174
+  s_795c187a26ad7a::t_c41596e1bf5b60 3-5,215-229
+  s_795c187a26ad7a::t_9e74b63ae73760 175
+  s_795c187a26ad7a::t_1a46bea7fb201e 230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b7b6ebe173e5ebb1ce2b239637d4a3de8c1c2304",
+  "prompts": {},
+  "sessions": {
+    "s_795c187a26ad7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2326f-a962-7710-94cd-7b9551aa08cb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
