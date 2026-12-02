@@ -1,0 +1,57 @@
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_bb04d1a876ffa1 169-170,185,209-225,227,286
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_25f64a94a71eaa 5,44
+  s_85b97adf1e602f::t_8a241649cbc6b6 45
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_2243e3b2248db7 1,54-65,115,126-127,130,604,618,630,801,811,890,898,919,933,947,1041,1064,1091,1094-1096,1115,1122,1136,1141,1156,1163
+  s_a5107de38206bf::t_059a38a34a0d0e 927-928
+设计/工具/生成专题数据.js
+  s_a5107de38206bf::t_bb04d1a876ffa1 144
+设计/数据/专题.js
+  s_a5107de38206bf::t_f917fe52481b3e 11,45,64,185,234,263
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_25f64a94a71eaa 7
+设计/README.md
+  s_a5107de38206bf::t_25f64a94a71eaa 17,23,25,53,59,65-66,70
+设计/专题/Git权限与交付.md
+  s_a5107de38206bf::t_25f64a94a71eaa 17-18
+设计/工具/门禁.test.js
+  s_a5107de38206bf::t_66d21346f38e2c 63,68-69,71
+设计/专题/代理人Skill设计.md
+  s_a5107de38206bf::t_25f64a94a71eaa 5
+设计/数据/案例.js
+  s_a5107de38206bf::t_25f64a94a71eaa 13,584,767,1339
+设计/工具/校验数据结构.js
+  s_a5107de38206bf::t_bb04d1a876ffa1 107,110,112,119,137-138
+设计/专题/委托与任务上下文.md
+  s_a5107de38206bf::t_25f64a94a71eaa 5,21-22,31
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_25f64a94a71eaa 5,20
+设计/工具/校验术语使用.js
+  s_a5107de38206bf::t_bb04d1a876ffa1 61,63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e3baf2d559eb8b196c84f27f213906c560ff7039",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
