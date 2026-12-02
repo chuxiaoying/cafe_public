@@ -25,6 +25,7 @@ const modeLinks = [...document.querySelectorAll(".mode-nav a")];
 const caseTab = document.getElementById("case-tab");
 const mobile = matchMedia("(max-width: 740px)");
 const sessionKey = "cafe-design-reader:" + location.pathname;
+const focusHistoryKey = sessionKey + ":focus-history";
 const events = [];
 const caseRoutes = new Map();
 const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(topic => [topic.id, topic])));
@@ -87,6 +88,18 @@ let selectedCase;
 let caseHash;
 let activeReference;
 const queries = { topics: "", terms: "", knowledge: "" };
+let focusEntries = [];
+let focusIndex = -1;
+try {
+  const savedHistory = JSON.parse(stored("sessionStorage", "getItem", focusHistoryKey));
+  if (Array.isArray(savedHistory?.entries) && Number.isInteger(savedHistory.index) &&
+      savedHistory.index >= 0 && savedHistory.index < savedHistory.entries.length &&
+      savedHistory.entries.every(entry => typeof entry?.hash === "string" && entry.hash.startsWith("#") &&
+        typeof entry.query === "string")) {
+    focusEntries = savedHistory.entries;
+    focusIndex = savedHistory.index;
+  }
+} catch {}
 
 function topicRoute(id, heading) {
   return "#topic/" + encodeURIComponent(id) + (heading ? "/" + encodeURIComponent(heading) : "");
@@ -121,6 +134,29 @@ function modeFor(hash) {
   if (hash === "#terms" || hash.startsWith("#term/") || hash.startsWith("#term-group/") || hash.startsWith("#term-table/")) return "terms";
   if (hash === "#knowledge" || hash.startsWith("#knowledge/") || hash.startsWith("#knowledge-group/")) return "knowledge";
   return "case";
+}
+
+function saveFocusHistory() {
+  stored("sessionStorage", "setItem", focusHistoryKey, JSON.stringify({ entries: focusEntries, index: focusIndex }));
+}
+
+function recordFocus(hash) {
+  if (focusEntries[focusIndex]?.hash === hash) return;
+  const query = queries[modeFor(hash)] ?? "";
+  focusEntries.splice(focusIndex + 1, focusEntries.length, { hash, query });
+  focusIndex = focusEntries.length - 1;
+  saveFocusHistory();
+}
+
+function moveFocusHistory(direction) {
+  const index = focusIndex + direction;
+  const entry = focusEntries[index];
+  if (!entry) return;
+  if (webDesignDialog.open) webDesignDialog.close();
+  focusIndex = index;
+  saveFocusHistory();
+  history.replaceState(null, "", entry.hash);
+  showView(entry.hash, { fromHistory: true });
 }
 
 function linkTo(title, href) {
@@ -303,7 +339,10 @@ function selectCase(node, { focus = false, open = false, updateHash = true } = {
   selectedCase = node;
   node.item.tabIndex = 0;
   node.item.setAttribute("aria-selected", "true");
-  if (updateHash) history.replaceState(null, "", node.hash);
+  if (updateHash) {
+    history.replaceState(null, "", node.hash);
+    recordFocus(node.hash);
+  }
   caseHash = updateHash ? node.hash : location.hash;
   caseTab.href = caseHash;
   renderCase(node);
@@ -760,6 +799,7 @@ function previewReference(link) {
   }
   if (activeView === "terms") showGlossary(href, true, "nearest");
   else showKnowledge(href, true, "nearest");
+  recordFocus(href);
 }
 
 function stepReference(link) {
@@ -778,7 +818,13 @@ function showReference(mode, hash, restoreFocus = false) {
   writeReferenceNav(mode);
   pendingReferenceFocus = null;
   if (restoreFocus) {
-    const current = referenceNav.querySelector("[aria-current]");
+    let current = referenceNav.querySelector("[aria-current]");
+    if (!current && activeReference && queries[mode]) {
+      queries[mode] = "";
+      filterInput.value = "";
+      writeReferenceNav(mode);
+      current = referenceNav.querySelector("[aria-current]");
+    }
     if (current) focusReference(current);
     else filterInput.focus({preventScroll: true});
   }
@@ -824,7 +870,7 @@ referenceNav.addEventListener("keydown", event => {
   event.preventDefault();
 });
 
-function showView(hash, { initial = false } = {}) {
+function showView(hash, { initial = false, fromHistory = false } = {}) {
   const [section, name, heading] = hash.slice(1).split("/").map(decoded);
   // Move bookmarked entries with their definition when the catalog changes.
   const topicName = name === "一体机codex进程生命周期" ? "运行时与会话生命周期" : name;
@@ -843,6 +889,7 @@ function showView(hash, { initial = false } = {}) {
   if (detail.classList.contains("is-open")) setDetailOpen(false);
   activeView = modeFor(hash);
   const isCase = activeView === "case";
+  const restoreFocus = (initial || fromHistory) && !mobile.matches;
   tree.hidden = !isCase;
   referenceNav.hidden = isCase;
   filter.hidden = isCase;
@@ -852,6 +899,7 @@ function showView(hash, { initial = false } = {}) {
     : activeView === "terms" ? "↑↓ 浏览词条 · Esc 回到搜索"
     : activeView === "knowledge" ? "↑↓ 浏览常识 · Esc 回到搜索"
     : "↑↓ 遍历专题 · Enter 打开 · Esc 回到搜索";
+  hint.textContent += " · ⌘←/→ 焦点历史";
   navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录"
     : activeView === "knowledge" ? "常识索引" : "术语索引";
   for (const link of modeLinks) {
@@ -862,16 +910,19 @@ function showView(hash, { initial = false } = {}) {
     const node = (initial && (!hash || hash === saved.caseHash) ? nodes.get(saved.node) : undefined)
       ?? caseRoutes.get(hash) ?? selectedCase ?? rootStory;
     const open = initial ? Boolean(saved.detailOpen && node.hash === saved.node) : Boolean(hash && hash !== "#case");
-    const focus = initial && (!mobile.matches || !open);
+    const focus = (initial || fromHistory) && (!mobile.matches || !open);
     selectCase(node, { focus, open, updateHash: false });
   } else {
     caseTab.href = caseHash || saved.caseHash || "#case";
     const label = activeView === "topics" ? "筛选专题" : activeView === "knowledge" ? "搜索常识" : "搜索术语";
     filterLabel.textContent = label;
     filterInput.placeholder = label + "…";
+    const storedFocus = focusEntries[focusIndex];
+    if (storedFocus && (fromHistory || (initial && storedFocus.hash === hash))) queries[activeView] = storedFocus.query;
     filterInput.value = queries[activeView];
-    renderReferenceMode(hash, initial && !mobile.matches);
+    renderReferenceMode(hash, restoreFocus);
   }
+  if (!fromHistory) recordFocus(isCase ? selectedCase.hash : hash);
   syncControls();
   if (!isCase && initial && !activeReference) navigatorBody.scrollTop = 0;
 }
@@ -890,6 +941,13 @@ document.addEventListener("click", event => {
   showView(link.hash);
 });
 document.addEventListener("keydown", event => {
+  const editing = event.target.closest?.("input, textarea, select, [contenteditable]");
+  if (!event.defaultPrevented && !editing && event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey &&
+      (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    event.preventDefault();
+    moveFocusHistory(event.key === "ArrowLeft" ? -1 : 1);
+    return;
+  }
   if (webDesignDialog.open) return;
   if (event.key === "Escape" && detail.classList.contains("is-open")) {
     close.click();
@@ -909,7 +967,7 @@ document.addEventListener("keydown", event => {
     }
   }
   if (activeView !== "case" || event.defaultPrevented || event.altKey || event.ctrlKey ||
-      event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      event.shiftKey || editing) return;
   const verticalArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
   if (event.metaKey) {
     if (verticalArrow && detail.clientHeight > 0) {
