@@ -13,7 +13,7 @@ const catalog = [
     ["委托与任务上下文", "从团队 SOP 到本次委托，以及派工时交给 worker 的材料。"],
   ]],
   ["任务推进", [
-    ["任务图与增量调度", "依赖接线、实例化、派工和改图。"],
+    ["任务图与增量调度", "任务的依赖与接线、按清单展开任务、派工和改图。"],
     ["门禁与成果验收", "谁来验收、验收哪个版本，以及何时可以放行。"],
     ["任务反馈与代理人决策", "任务消息如何送达，哪些决定需要人参与。"],
     ["资源调度与配置选择", "账号可用性、并发名额、速度和配置选择。"],
@@ -58,7 +58,7 @@ function readerLink(href, id) {
   return resolved + (heading ? "#" + heading : "");
 }
 
-function renderTopic(markdown, id) {
+function renderTopic(markdown, id, links) {
   const used = new Map();
   const headings = [];
   const parser = new Marked({ gfm: true });
@@ -78,6 +78,7 @@ function renderTopic(markdown, id) {
     link(token) {
       const href = readerLink(token.href, id);
       const label = this.parser.parseInline(token.tokens);
+      if (href) links.push([href, "专题/" + id + ".md", this.parser.parseInline(token.tokens, this.parser.textRenderer)]);
       return href ? '<a href="' + escapeHtml(href) + '">' + label + "</a>" : label;
     },
     image(token) {
@@ -95,6 +96,7 @@ if (files.length !== topicIds.size || files.some(name => !topicIds.has(name.slic
   throw new Error("请在工具中的专题目录登记新增或移除的 Markdown。");
 }
 const groups = [];
+const links = [];
 for (const [title, entries] of catalog) {
   const topics = [];
   for (const [id, description] of entries) {
@@ -102,13 +104,13 @@ for (const [title, entries] of catalog) {
     const markdown = await readFile(new URL(id + ".md", topicDirectory), "utf8");
     const heading = markdown.match(/^# (.+)$/m)?.[1];
     if (!heading) throw new Error("专题缺少一级标题：" + source);
-    topics.push({ id, title: heading, description, source, ...renderTopic(markdown, id) });
+    topics.push({ id, title: heading, description, source, ...renderTopic(markdown, id, links) });
   }
   groups.push({ title, topics });
 }
 const content = "// 由工具/生成专题数据.js 从专题 Markdown 生成。\nglobalThis.cafeDesignTopics = " +
   JSON.stringify(groups, null, 2) + ";\n";
-await checkDesign(design, groups);
+await checkDesign(design, groups, links);
 if (process.argv.includes("--check")) {
   if (await readFile(output, "utf8") !== content) throw new Error("专题数据需要重新生成，请运行 npm run generate。");
   console.log("专题数据与 Markdown 一致，设计引用校验通过。");

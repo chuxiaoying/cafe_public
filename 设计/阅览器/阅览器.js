@@ -924,7 +924,7 @@ function annotateTerms(root, omittedName) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const pieces = [];
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (text.parentElement.closest("pre, code, .term-link, .knowledge-link, .mock-field, .web-design-toggle, .sr-only")) continue;
+    if (text.parentElement.closest("pre:not(.material-excerpt), code, .term-link, .knowledge-link, .sr-only")) continue;
     pieces.push(text);
   }
   for (const node of pieces) {
@@ -942,7 +942,7 @@ function annotateTerms(root, omittedName) {
       if (entry.name === omittedName) continue;
       if (/^[a-z\d]/i.test(match[0]) && /[a-z\d_]/i.test(value[begin - 1] || "")) continue;
       if (/[a-z\d]$/i.test(match[0]) && /[a-z\d_]/i.test(value[end] || "")) continue;
-      const insideControl = node.parentElement.closest("a, button, [role=treeitem]");
+      const insideControl = node.parentElement.closest("a, button, [role=treeitem], .web-design-preview");
       const link = element(insideControl ? "span" : "a", kind === "knowledge" ? "knowledge-link" : "term-link", match[0]);
       if (kind === "knowledge") {
         link.dataset.knowledge = entry.name;

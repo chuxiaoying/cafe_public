@@ -6,15 +6,20 @@ globalThis.cafeDesignKnowledge = [
       {"name": "Agent 运行时", "meaning": "用模型驱动 Agent、承载它的会话并让它调用工具的程序，例如 Codex、Qoder、Claude Code。Cafe 用接入的运行时运行代理人或 worker。", "topics": ["运行时与会话生命周期"]},
       {"name": "模型", "meaning": "驱动 Agent 的语言模型。"},
       {"name": "推理", "meaning": "模型根据输入生成下一步动作的过程。"},
+      {"name": "推理档位", "meaning": "控制模型愿花多少时间或计算资源思考的一组可选设置。", "topics": ["资源调度与配置选择"]},
       {"name": "进程", "meaning": "操作系统里一次运行中的程序实例。"},
+      {"name": "进程树", "meaning": "一个进程和它陆续启动的子进程。确认一项工作完全退出时，也要核对它启动的子进程。", "topics": ["运行时与会话生命周期"]},
       {"name": "会话", "meaning": "一段连续的对话或运行上下文。"},
       {"name": "账号", "meaning": "用于登录或调用服务的身份。"},
       {"name": "服务", "meaning": "常驻运行、对外提供能力的程序。"},
       {"name": "命令", "meaning": "在命令行里执行的一条指令。"},
       {"name": "分支", "meaning": "Git 里从某个提交分出的开发线。"},
+      {"name": "分支头", "meaning": "一个 Git 分支当前指向的提交。", "topics": ["Git权限与交付"]},
       {"name": "仓库", "meaning": "存放代码和提交历史的地方。"},
+      {"name": "工作区", "meaning": "人或 Agent 为一项工作读写文件、运行命令所用的目录。多人或多项任务可以各用自己的目录。", "topics": ["委托与任务上下文"]},
       {"name": "数据库", "meaning": "按结构保存数据的系统，例如 SQLite。"},
       {"name": "接口", "meaning": "程序之间约定好的调用方式。"},
+      {"name": "限流", "meaning": "服务暂时限制请求频率或数量。达到限制后，要等到允许再次请求的时间。", "topics": ["资源调度与配置选择"]},
       {"name": "JSON", "meaning": "用于表示清单、对象和数值等结构化数据的文本格式。"}
     ]
   },
@@ -34,6 +39,8 @@ globalThis.cafeDesignKnowledge = [
       {"name": "Markdown", "meaning": "用纯文本写格式文档的标记语言。"},
       {"name": "HTTP", "meaning": "浏览器与服务之间传输请求的协议。"},
       {"name": "HTTPS", "meaning": "使用加密连接传输的 HTTP。"},
+      {"name": "域名", "meaning": "用于访问网站的名字，例如团队为 Cafe 设置的网址中的 cafe-demo.team.example。"},
+      {"name": "HTTPS 证书", "aliases": ["证书"], "meaning": "浏览器用来核验网站身份的数据。这里指团队给 Cafe 网页入口使用的证书。"},
       {"name": "Skill", "meaning": "提供给 Agent 的操作说明，可以附上它工作时要用的文档、模板或示例。", "topics": ["代理人Skill设计"]}
     ]
   },
@@ -64,6 +71,11 @@ globalThis.cafeDesignKnowledge = [
     "title": "设计与流程",
     "entries": [
       {"name": "SOP", "meaning": "标准操作流程，说明一类工作通常按哪些步骤完成。", "topics": ["委托与任务上下文"]},
+      {"name": "领域建模", "meaning": "把业务涉及的对象、关系及规则整理出来。案例中包括问诊、消息以及什么时候可以更改。"},
+      {"name": "领域模型", "meaning": "领域建模的成果，说明业务中的对象、关系及规则。"},
+      {"name": "领域服务设计", "aliases": ["服务设计"], "meaning": "确定软件提供哪些业务操作，以及每项操作要遵循什么规则。案例中包括哪些问诊可以查询或更改。"},
+      {"name": "测试用例", "aliases": ["用例"], "meaning": "一项可复查的测试，写明用什么输入、进行什么操作，以及应该看到什么结果。"},
+      {"name": "依赖", "meaning": "一项工作开始前要满足的上游条件，例如先取得另一项工作已经验收的成果。", "topics": ["任务图与增量调度"]},
       {"name": "门禁", "meaning": "计划规定的检查条件；满足后才能继续。", "topics": ["门禁与成果验收"]},
       {"name": "名额", "meaning": "同一时间可占用的数量上限。"},
       {"name": "计划", "meaning": "对工作步骤和顺序的安排。"},

@@ -200,7 +200,7 @@
     color: var(--navy); font-size: .86rem; font-weight: 650;
   }
   .web-design-toggle:hover { background: #e1eceb; }
-  .web-design-toggle span:last-child { flex: none; color: var(--active); font-size: .8rem; font-weight: 550; }
+  .web-design-toggle > span:last-child { flex: none; color: var(--active); font-size: .8rem; font-weight: 550; }
   .web-design-preview { cursor: zoom-in; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; overflow: hidden; }
   .web-design-frame { container-type: inline-size; }
   .web-design-dialog { width: min(960px, calc(100% - 24px)); }
@@ -210,6 +210,8 @@
   .mock-window {
     --mock-ink: #203833; --mock-dark: #173b35; --mock-green: #196957;
     --mock-paper: #fffefa; --mock-soft: #edf2eb; --mock-line: #d9e4da;
+    --term: #126062; --term-bg: #e8f2ef;
+    --knowledge: #34588e; --knowledge-bg: #e8eff9;
     display: grid; min-height: 28em; background: var(--mock-paper); color: var(--mock-ink);
     font: 1.8cqi/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   }
@@ -237,11 +239,15 @@
   .mock-login-body h3 { margin-bottom: .5em; font-size: 1.65em; }
   .mock-login-body .mock-login-account { margin-bottom: 1.1em; color: #476258; }
   .mock-field { display: grid; gap: .35em; margin-bottom: .9em; font-weight: 610; }
-  .mock-field span {
+  .mock-field > span {
     padding: .55em .72em; background: #fff; border: 1px solid var(--mock-line); border-radius: .35em;
     font-weight: 480; color: var(--mock-ink);
   }
   .mock-primary { padding: .6em .93em; border-radius: .38em; background: var(--mock-green); color: #fff; text-align: center; font-weight: 640; }
+  .mock-window :is(.mock-login-aside, .mock-sidebar, .mock-primary) {
+    --term: #b1f4e6; --term-bg: #173b35;
+    --knowledge: #deebff; --knowledge-bg: #173b35;
+  }
   .mock-login-body .mock-primary { display: block; }
   .mock-chat { grid-template-columns: minmax(0, .24fr) minmax(0, .76fr); }
   .mock-sidebar { display: flex; flex-direction: column; gap: 1.3em; padding: 1.15em; overflow-wrap: anywhere; }

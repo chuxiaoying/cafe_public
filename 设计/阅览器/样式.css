@@ -391,6 +391,8 @@ button:disabled { opacity: .4; cursor: default; }
   transition: background .14s ease;
 }
 .knowledge-link:hover, .knowledge-link:focus-visible { text-decoration-style: solid; background: var(--knowledge-bg); }
+:is(.diff-cell-old, .diff-cell-new) .term-link { color: inherit; text-decoration-color: var(--term); }
+:is(.diff-cell-old, .diff-cell-new) .knowledge-link { color: inherit; text-decoration-color: var(--knowledge); }
 .term-tooltip {
   pointer-events: none; position: fixed; z-index: 20; width: min(360px, calc(100vw - 16px));
   padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius);
@@ -447,8 +449,6 @@ summary { padding: 10px 4px; }
 :root[data-theme="dark"] :is(.materials details, .materials pre, .web-design-toggle) { background: var(--rail); }
 :root[data-theme="dark"] .chat-bubble { background: #382d47; border-color: #655370; }
 :root[data-theme="dark"] .chat-message[data-speaker="用户"] .chat-bubble { background: #3f3427; border-color: #6d573b; }
-:root[data-theme="dark"] .mock-window .term-link { color: #126062; }
-:root[data-theme="dark"] .mock-window :is(.mock-sidebar, .mock-login-aside) .term-link { color: #9fe5d8; }
 
 @media (max-width: 950px) {
   .track-label { display: none; }

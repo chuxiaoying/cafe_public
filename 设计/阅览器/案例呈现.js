@@ -118,10 +118,13 @@ function renderWorkflow({caption, stages, outline}) {
 }
 
 function renderMaterial(material, textTag, graphId) {
-  if (!material.ref) return element(textTag, "", material.text);
+  if (!material.ref) {
+    const proseExcerpt = textTag === "pre" && material.view !== "json";
+    return element(material.view === "json" ? "pre" : textTag, proseExcerpt ? "material-excerpt" : "", material.text);
+  }
   const source = sharedMaterials[material.ref];
   switch (source.type) {
-    case "records": return material.view === "json" ? element(textTag, "", JSON.stringify(source.records, null, 2)) : renderRecordTable(source);
+    case "records": return material.view === "json" ? element("pre", "", JSON.stringify(source.records, null, 2)) : renderRecordTable(source);
     case "workflow": return renderWorkflow(source);
     case "reference": return renderParagraph(source.text, source.links);
     case "dependencies": return dependencyGraph(source.edges.map(({from, to, mode, condition}) => ["", to, from, mode, condition]), [], graphId, source.caption);

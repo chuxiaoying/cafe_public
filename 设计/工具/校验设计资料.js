@@ -77,25 +77,26 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
   }
 }
 
-export async function checkDesign(design, groups) {
+export async function checkDesign(design, groups, topicLinks) {
   const { overview, stories, actors, chapters, sharedMaterials, views } = globalThis.cafeTimelineData;
   const topics = new Map(groups.flatMap(group => group.topics.map(topic => [topic.id, topic])));
   const reader = new URL("index.html", design);
   const implementation = new URL("../实现/", design).pathname;
   const routes = new Set(["case", "topics", "terms", "knowledge"]);
   const problems = [];
-  const links = [];
+  const links = [...topicLinks];
   const spellings = new Map();
 
   for (const [kind, catalog] of [["term", globalThis.cafeDesignTerms], ["knowledge", globalThis.cafeDesignKnowledge]]) {
     for (const group of catalog) {
       routes.add(kind + "-group/" + group.title);
       for (const { name, aliases = [], topics: related = [] } of group.entries) {
-        routes.add(kind + "/" + name);
+        const route = kind + "/" + name;
+        routes.add(route);
         for (const spelling of [name, ...aliases]) {
           const key = spelling.normalize("NFKC").toLowerCase();
-          if (spellings.has(key)) problems.push(`${name} 与 ${spellings.get(key)} 共用写法「${spelling}」`);
-          spellings.set(key, name);
+          if (spellings.has(key)) problems.push(`${route} 与 ${spellings.get(key)} 共用写法「${spelling}」`);
+          spellings.set(key, route);
         }
         for (const id of related) if (!topics.has(id)) problems.push(`${name} 引用了未登记的专题 ${id}`);
       }
@@ -106,7 +107,6 @@ export async function checkDesign(design, groups) {
     const route = "topic/" + topic.id;
     routes.add(route);
     for (const { anchor } of topic.headings) routes.add(route + "/" + anchor);
-    for (const [, href] of topic.html.matchAll(/<a href="([^"]+)"/g)) links.push([href, topic.source]);
   }
 
   for (const id of Object.keys(stories.anchors)) routes.add("point-" + id);
@@ -122,7 +122,7 @@ export async function checkDesign(design, groups) {
         const context = `${chapter.title} / ${name}`;
         routes.add(["action", chapter.id, who, id].join("/"));
         if (!Object.hasOwn(actors, who)) problems.push(`${context} 使用了未登记的主体 ${who}`);
-        for (const { href } of related) links.push([href, context]);
+        for (const { href, title } of related) links.push([href, context, title]);
         for (const { ref } of materials) {
           if (ref && !Object.hasOwn(sharedMaterials, ref)) problems.push(`${context} 缺少材料 ${ref}`);
         }
@@ -140,22 +140,26 @@ export async function checkDesign(design, groups) {
   }
 
   for (const block of [...overview, ...Object.values(sharedMaterials)]) {
-    for (const { href } of block.links ?? []) links.push([href, "案例概览或共享材料"]);
+    for (const { href, title } of block.links ?? []) links.push([href, "案例概览或共享材料", title]);
   }
   const markdown = new Marked();
   markdown.walkTokens(markdown.lexer(await readFile(new URL("README.md", design), "utf8")), token => {
-    if (token.type === "link") links.push([token.href, "README.md"]);
+    if (token.type === "link") links.push([token.href, "README.md", token.text]);
   });
 
-  for (const [href, context] of links) {
+  for (const [href, context, label] of links) {
     const url = new URL(href, reader);
     if (url.protocol !== "file:") continue;
     const page = new URL(url);
     page.hash = "";
+    const route = page.href === reader.href && url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
+    const named = spellings.get(label?.trim().normalize("NFKC").toLowerCase());
     if (page.pathname === implementation.slice(0, -1) || page.pathname.startsWith(implementation)) {
       problems.push(`${context} 引用了实现区 ${href}`);
-    } else if (page.href === reader.href && url.hash && !routes.has(decodeURIComponent(url.hash.slice(1)))) {
-      problems.push(`${context} 无法定位 ${decodeURIComponent(url.hash)}`);
+    } else if (route && !routes.has(route)) {
+      problems.push(`${context} 无法定位 ${route}`);
+    } else if (/^(term|knowledge)\//.test(route) && named && route !== named) {
+      problems.push(`${context} 中「${label}」应链接到 ${named}，实际链接到 ${route}`);
     } else {
       try { await access(page); } catch { problems.push(`${context} 找不到 ${href}`); }
     }
