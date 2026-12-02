@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node 生成专题数据.js",
+    "check": "node 生成专题数据.js --check"
+  },
+  "devDependencies": {
+    "marked": "17.0.5"
+  }
+}

@@ -30,31 +30,6 @@ globalThis.cafeTimelineData = {
         }
       ]
     },
-    {"heading": "常用术语"},
-    {
-      "terms": [
-        {"term": "交付候选版本", "meaning": "已指定用于整体验收的具体成果版本，可以是一笔集成提交，也可以是一组版本明确的文件。App 委托用提交 e52a907 构建并验收体验版。"},
-        {"term": "投递、签收", "meaning": "投递是把成果送到约定的会话或渠道。签收是获准用户确认收到的具体交付版本。"},
-        {"term": "门禁、放行", "meaning": "门禁是工作继续前必须满足的检查条件。条件满足后，监视器可让下游任务进入可开始的状态，这一步叫放行。"},
-        {"term": "集成验收、整体验收", "meaning": "集成验收看有没有合入约定的上游成果。整体验收看整个交付版本是否符合委托约定。"},
-        {"term": "Cafe 用户账号、Codex 执行账号", "meaning": "前者用于登录 Cafe 和打开自己的会话，后者用于运行代理人或 worker。"},
-        {"term": "执行配置、候补配置", "meaning": "执行配置是一组 Codex 执行账号、模型和推理档位。前面的配置暂时用不了时，可以按约定考虑候补配置。"},
-        {"term": "本机进程名额、账号并发名额", "meaning": "前者限制本机同时占用的进程，后者限制同一 Codex 账号同时进行的推理。"},
-        {"term": "代理人会话、当前进程", "meaning": "会话保存用户的对话和待办。当前进程负责运行这个会话，可按需启动和退出。"},
-        {"term": "待核对", "meaning": "Cafe 暂时无法确认进程是否退出、远端是否收到预期提交等事实，受影响的工作等待确认。"},
-        {"term": "首个可见响应", "meaning": "用户第一次看到响应的时点，与任务完成的时点分别记录。"}
-      ]
-    },
-    {"heading": "任务图术语"},
-    {
-      "terms": [
-        {"term": "逻辑节点", "meaning": "任务图中定义的节点，记录输入、输出、验收要求和依赖。叶子中有的可直接派工，有的作为展开模板，按清单生成物理节点。"},
-        {"term": "物理节点", "meaning": "逻辑节点展开后生成的执行任务。按页展开时，以所属逻辑节点和页面标识定位。一次 worker 启动用执行记录表示。"},
-        {"term": "物理接线", "meaning": "监视器按声明的实例标识配对。一个上游实例达到要求时，对应的下游实例满足这条依赖。"},
-        {"term": "逻辑接线", "meaning": "监视器按上游逻辑节点放行。上游按清单展开时，等本次清单展开完成且所需物理节点全部达到要求。"}
-      ]
-    },
-    {"text": "两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。"},
     {"heading": "案例"},
     {
       "text": "主线从安装和团队登录走到 App 首次交付。交付候选版本推送后，可以进入重启接续支线，跟着 Cafe 核对原提交，再回到集成核验。首次交付收尾后，可以继续读团队交接支线，顺序看值班说明遇到额度耗尽、两单并行时一单取消、排版手册时更新任务图。支线沿用已建立的机器和会话，每个委托各自受理、验收和收尾。同一时点的动作可以并行。终端命令、任务编号和提交 SHA 均为案例示例。"
@@ -65,9 +40,9 @@ globalThis.cafeTimelineData = {
     },
     {
       "links": [
-        {"title": "设计专题索引", "href": "./专题索引.md"},
-        {"title": "工作流行为约定与术语", "href": "./工作流行为约定.md#常用术语"},
-        {"title": "时间线校验规则", "href": "./时间线设计与校验规则.md"}
+        {"title": "专题目录", "href": "#topics"},
+        {"title": "术语表", "href": "#terms"},
+        {"title": "时间线校验规则", "href": "./专题/时间线设计与校验规则.md"}
       ]
     }
   ],
@@ -554,7 +529,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "代理人会话01", "user01", "—"], ["+", "代理人会话02", "user02", "—"]]
                 }
               ],
-              "topics": [{"title": "多用户与任务隔离", "href": "./多用户与任务隔离.md"}]
+              "topics": [{"title": "多用户与任务隔离", "href": "./专题/多用户与任务隔离.md"}]
             },
             {
               "who": "安装 Agent",
@@ -632,7 +607,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程01"]]]}
               ],
-              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "./一体机codex进程生命周期.md"}]
+              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "./专题/一体机codex进程生命周期.md"}]
             },
             {
               "who": "代理人",
@@ -640,7 +615,7 @@ globalThis.cafeTimelineData = {
               "description": "代理人按启动时加载的 Skill 查团队资料库。这是从零开发到交付的委托，目前没有已确认的适用 SOP。它参考随包提供的应用研发流程，结合 PRD 起草十步方案，请用户确认。",
               "changes": [{"type": "chat", "target": "委托对话", "text": "这单要从空仓库做到能试用。开工前，我们先定一下每一步要用什么、交什么、怎么验。我根据你的需求拟了十步，你看看。"}],
               "materials": [{"title": "十步研发 SOP 草案", "ref": "研发流程"}],
-              "topics": [{"title": "代理人 Skill 设计", "href": "./代理人Skill设计.md"}]
+              "topics": [{"title": "代理人 Skill 设计", "href": "./专题/代理人Skill设计.md"}]
             },
             {
               "who": "用户",
@@ -674,7 +649,7 @@ globalThis.cafeTimelineData = {
                   "text": "采用已确认的《应用研发手册》第 1 版，按节点读取相关指南。\n单页面设计和前端开发按已验收的页面清单展开。\n历史详情页和服务设计共用「已结束的问诊能否编辑」这个决定。\n交付候选版本通过整体验收后投递。用户签收同一版本后，按授权收尾。"
                 }
               ],
-              "topics": [{"title": "委托与任务上下文", "href": "./委托与任务上下文.md"}]
+              "topics": [{"title": "委托与任务上下文", "href": "./专题/委托与任务上下文.md"}]
             },
             {
               "who": "Cafe CLI",
@@ -730,7 +705,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "任务依赖表", "columns": ["下游任务", "上游任务", "接线方式", "放行条件"], "rowsFrom": "问诊任务图"}
               ],
-              "topics": [{"title": "工作流行为约定", "href": "./工作流行为约定.md"}]
+              "topics": [{"title": "工作流行为约定", "href": "./专题/工作流行为约定.md"}]
             },
             {
               "who": "Cafe 服务",
@@ -756,7 +731,7 @@ globalThis.cafeTimelineData = {
                   "facts": [["执行配置", "配置01"], ["执行账号", "codex2"], ["本轮执行名额", "可用"]]
                 }
               ],
-              "topics": [{"title": "资源调度与配置选择", "href": "./资源调度与配置选择.md"}]
+              "topics": [{"title": "资源调度与配置选择", "href": "./专题/资源调度与配置选择.md"}]
             },
             {
               "who": "任务监视器",
@@ -853,7 +828,7 @@ globalThis.cafeTimelineData = {
                   "session": ["~", "执行会话02", [["状态", ["运行中", "已完成"]], ["所属执行", "执行02"]]]
                 }
               ],
-              "topics": [{"title": "门禁与成果验收", "href": "./门禁与成果验收.md"}]
+              "topics": [{"title": "门禁与成果验收", "href": "./专题/门禁与成果验收.md"}]
             },
             {
               "who": "任务监视器",
@@ -1008,7 +983,7 @@ globalThis.cafeTimelineData = {
                 {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "页面设计", "展开模板", ["待展开", "已展开"]]]}
               ],
               "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}],
-              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+              "topics": [{"title": "任务图与增量调度", "href": "./专题/任务图与增量调度.md"}]
             },
             {
               "who": "任务监视器",
@@ -1241,7 +1216,7 @@ globalThis.cafeTimelineData = {
               "action": "唤起代理人处理阻塞",
               "description": "任务板登记事件07后，Cafe 唤醒代理人会话01，提醒代理人通过 CLI 读取。",
               "changes": [{"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的待确认事项", "facts": [["总任务", "CAFE-001"], ["事件", "事件07"]]}],
-              "topics": [{"title": "任务反馈与代理人决策", "href": "./任务反馈与代理人决策.md"}]
+              "topics": [{"title": "任务反馈与代理人决策", "href": "./专题/任务反馈与代理人决策.md"}]
             },
             {
               "who": "代理人",
@@ -1338,7 +1313,7 @@ globalThis.cafeTimelineData = {
                 {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/历史详情", ["待接续", "运行中"]]]},
                 {"type": "table", "target": "执行记录表", "columns": ["执行编号", "要求版本"], "rows": [["~", "执行05", [1, 2]]]}
               ],
-              "topics": [{"title": "门禁与成果验收", "href": "./门禁与成果验收.md"}]
+              "topics": [{"title": "门禁与成果验收", "href": "./专题/门禁与成果验收.md"}]
             },
             {
               "who": "worker06",
@@ -1984,7 +1959,7 @@ globalThis.cafeTimelineData = {
               "action": "发现 worker15 超时未回报",
               "description": "提交已推到远端，Cafe 还没收到执行15的完成回报。监视器先把这次执行标为待核对。",
               "changes": [{"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行15", ["运行中", "待核对"]]]}],
-              "topics": [{"title": "运行观测与排障", "href": "./运行观测与排障.md"}]
+              "topics": [{"title": "运行观测与排障", "href": "./专题/运行观测与排障.md"}]
             },
             {
               "who": "任务监视器",
@@ -2459,7 +2434,7 @@ globalThis.cafeTimelineData = {
                   "facts": [["总任务", "CAFE-001"], ["所属账号", "user01"], ["目标会话", "代理人会话01"]]
                 }
               ],
-              "topics": [{"title": "恢复、取消与收尾", "href": "./恢复取消与收尾.md"}]
+              "topics": [{"title": "恢复、取消与收尾", "href": "./专题/恢复取消与收尾.md"}]
             },
             {
               "who": "任务监视器",
@@ -2514,7 +2489,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "验收03", "CAFE-001", "e52a907", 2, "就绪"]]
                 }
               ],
-              "topics": [{"title": "Git 权限与交付", "href": "./Git权限与交付.md"}]
+              "topics": [{"title": "Git 权限与交付", "href": "./专题/Git权限与交付.md"}]
             },
             {
               "who": "任务监视器",
@@ -2744,7 +2719,7 @@ globalThis.cafeTimelineData = {
                   "facts": [["分支", "delivery/consult-app"], ["提交", "e52a907"]]
                 }
               ],
-              "topics": [{"title": "Git 权限与交付", "href": "./Git权限与交付.md"}]
+              "topics": [{"title": "Git 权限与交付", "href": "./专题/Git权限与交付.md"}]
             },
             {
               "who": "代理人",
@@ -2916,7 +2891,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["代理人进程03", "—"]]]}
               ],
-              "topics": [{"title": "资源调度与配置选择", "href": "./资源调度与配置选择.md"}]
+              "topics": [{"title": "资源调度与配置选择", "href": "./专题/资源调度与配置选择.md"}]
             },
             {
               "who": "任务监视器",
@@ -2960,7 +2935,7 @@ globalThis.cafeTimelineData = {
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程04"]]]},
                 {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "待处理事项", "facts": [["事件", "事件28"]]}
               ],
-              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "./一体机codex进程生命周期.md"}]
+              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "./专题/一体机codex进程生命周期.md"}]
             },
             {
               "who": "代理人",
@@ -3251,7 +3226,7 @@ globalThis.cafeTimelineData = {
                 {"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-003"], ["监视器", "任务监视器03"]]},
                 {"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-004"], ["监视器", "任务监视器04"]]}
               ],
-              "topics": [{"title": "多用户与任务隔离", "href": "./多用户与任务隔离.md"}]
+              "topics": [{"title": "多用户与任务隔离", "href": "./专题/多用户与任务隔离.md"}]
             },
             {
               "who": "任务监视器03",
@@ -3334,7 +3309,7 @@ globalThis.cafeTimelineData = {
                 {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理会议资料", ["运行中", "取消中"]]]},
                 {"type": "message", "target": "执行26 / 停止信号", "text": "停止当前工作并退出", "facts": [["总任务", "CAFE-004"], ["来源", "事件33"]]}
               ],
-              "topics": [{"title": "恢复、取消与收尾", "href": "./恢复取消与收尾.md"}]
+              "topics": [{"title": "恢复、取消与收尾", "href": "./专题/恢复取消与收尾.md"}]
             },
             {
               "who": "worker26",
@@ -3528,7 +3503,7 @@ globalThis.cafeTimelineData = {
               "description": "同页正文与样式配对，汇编等两页样式。",
               "changes": [{"type": "message", "target": "Cafe 服务 / 收到委托", "text": "收到手册排版第 1 版计划", "facts": [["交付约定", "代理人验收后投递原会话"]]}],
               "materials": [{"title": "本单任务图", "ref": "手册任务图"}],
-              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+              "topics": [{"title": "任务图与增量调度", "href": "./专题/任务图与增量调度.md"}]
             },
             {
               "who": "Cafe 服务",
@@ -3629,7 +3604,7 @@ globalThis.cafeTimelineData = {
                   "session": ["+", "执行会话28", [["状态", "运行中"], ["所属执行", "执行28"], ["任务", "手册内容/交接页"], ["输入", "交接页要点"], ["要求版本", 1]]]
                 }
               ],
-              "topics": [{"title": "资源调度与配置选择", "href": "./资源调度与配置选择.md"}]
+              "topics": [{"title": "资源调度与配置选择", "href": "./专题/资源调度与配置选择.md"}]
             },
             {
               "who": "worker27",
@@ -3712,7 +3687,7 @@ globalThis.cafeTimelineData = {
                   "session": ["+", "执行会话29", [["状态", "运行中"], ["所属执行", "执行29"], ["任务", "手册样式/入组页"], ["输入", "入组页正文·第 1 版"], ["要求版本", 1]]]
                 }
               ],
-              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+              "topics": [{"title": "任务图与增量调度", "href": "./专题/任务图与增量调度.md"}]
             }
           ]
         },
@@ -3762,7 +3737,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "打印稿", "手册样式", "物理接线", "同一页面标识的当前样式通过验收"], ["+", "汇编手册", "打印稿", "逻辑接线", "本版要求的打印稿均已验收"]]
                 }
               ],
-              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+              "topics": [{"title": "任务图与增量调度", "href": "./专题/任务图与增量调度.md"}]
             },
             {
               "who": "任务监视器",
@@ -3807,7 +3782,7 @@ globalThis.cafeTimelineData = {
                 }
               ],
               "materials": [{"title": "接续/入组页样式-v1.md", "text": "旧稿用彩色背景标出需要注意的步骤。"}],
-              "topics": [{"title": "门禁与成果验收", "href": "./门禁与成果验收.md"}]
+              "topics": [{"title": "门禁与成果验收", "href": "./专题/门禁与成果验收.md"}]
             },
             {
               "who": "任务监视器",
@@ -4209,7 +4184,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["~", "CAFE-005", ["进行中", "待收尾"], ["—", "团队手册汇编·第 1 版 · 交付/团队手册汇编.md"]]]
                 }
               ],
-              "topics": [{"title": "恢复、取消与收尾", "href": "./恢复取消与收尾.md"}],
+              "topics": [{"title": "恢复、取消与收尾", "href": "./专题/恢复取消与收尾.md"}],
               "screens": [
                 {
                   "title": "Cafe 对话页 · 交付手册汇编",

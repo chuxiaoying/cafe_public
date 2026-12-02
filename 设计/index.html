@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cafe 设计 IDE</title>
+<link rel="stylesheet" href="./阅览器/案例样式.css">
+<link rel="stylesheet" href="./阅览器/样式.css">
+</head>
+<body>
+<div class="app">
+  <header class="masthead" id="masthead">
+    <a class="brand" href="#case">Cafe <span>设计 IDE</span></a>
+    <nav class="mode-nav" aria-label="阅读区域">
+      <a id="case-tab" href="#case" data-view="case">案例</a>
+      <a href="#topics" data-view="topics">专题</a>
+      <a href="#terms" data-view="terms">术语</a>
+    </nav>
+    <button type="button" class="theme-button" id="theme-toggle" aria-label="切换到深色主题">深色</button>
+  </header>
+  <main class="workspace" aria-label="设计内容">
+    <aside class="navigator" id="navigator" aria-labelledby="navigator-title">
+      <header class="navigator-head">
+        <h2 id="navigator-title">案例树</h2>
+        <span id="tree-hint">↑↓ 选择 · ←→ 展开或折叠</span>
+        <label class="filter" id="filter" hidden>
+          <span class="sr-only" id="filter-label">筛选</span>
+          <input type="search" id="filter-input" aria-labelledby="filter-label" autocomplete="off">
+        </label>
+      </header>
+      <div class="navigator-body" id="navigator-body">
+        <ul class="tree" id="case-tree" role="tree" aria-labelledby="navigator-title"></ul>
+        <nav id="reference-nav" class="reference-nav" aria-labelledby="navigator-title" hidden></nav>
+      </div>
+    </aside>
+    <section class="detail" id="detail" aria-labelledby="detail-title">
+      <div class="detailbar">
+        <span id="detail-position"></span>
+        <div class="detail-controls">
+          <button type="button" id="previous">上一个</button>
+          <button type="button" id="next">下一个</button>
+          <button type="button" id="close-detail">导航</button>
+        </div>
+      </div>
+      <p id="data-error" role="alert" hidden>设计数据未能加载。请保留「设计」目录结构，再打开 index.html。</p>
+      <noscript><p>启用 JavaScript 后可阅读案例、专题和术语。</p></noscript>
+      <div class="detail-body" id="detail-body"></div>
+    </section>
+  </main>
+  <div id="announcement" class="sr-only" role="status"></div>
+</div>
+<dialog class="design-overview web-design-dialog" id="web-design-dialog" aria-labelledby="web-design-title">
+  <header class="overview-header">
+    <h2 id="web-design-title"></h2>
+    <form method="dialog">
+      <button type="submit" class="overview-button" autofocus>关闭设计稿</button>
+    </form>
+  </header>
+  <div class="web-design-full web-design-frame" id="web-design-full"></div>
+</dialog>
+<template id="mock-cafe-activate">
+  <div class="mock-window mock-activation">
+    <div class="mock-login-aside">
+      <div class="mock-brand"><span aria-hidden="true">C</span><span>Cafe</span></div>
+    </div>
+    <div class="mock-login-body">
+      <h3 data-copy="title"></h3>
+      <p class="mock-login-account"><span data-copy="accountLabel"></span> <strong data-copy="account"></strong></p>
+      <div class="mock-field"><div data-copy="field"></div><span data-copy="fieldExample" aria-label="示例密码已遮挡"></span></div>
+      <span class="mock-primary" data-copy="action"></span>
+    </div>
+  </div>
+</template>
+<template id="mock-codex-device-approval">
+  <div class="mock-window mock-activation">
+    <div class="mock-login-aside"><p data-copy="sidebar"></p></div>
+    <div class="mock-login-body">
+      <h3 data-copy="title"></h3>
+      <p class="mock-login-account" data-copy="note"></p>
+      <div class="mock-field"><div data-copy="field"></div><span data-copy="fieldExample"></span></div>
+      <span class="mock-primary" data-copy="action"></span>
+    </div>
+  </div>
+</template>
+<template id="mock-cafe-login">
+  <div class="mock-window mock-login">
+    <div class="mock-login-aside">
+      <div class="mock-brand"><span aria-hidden="true">C</span><span>Cafe</span></div>
+      <div>
+        <strong data-copy="picker"></strong>
+        <ul class="mock-account-list" aria-label="Cafe 账号"></ul>
+      </div>
+    </div>
+    <div class="mock-login-body">
+      <h3 data-copy="title"></h3>
+      <p class="mock-login-account"><span data-copy="accountLabel"></span> <strong data-copy="account"></strong></p>
+      <div class="mock-field"><div data-copy="field"></div><span data-copy="fieldExample" aria-label="示例密码已遮挡"></span></div>
+      <span class="mock-primary" data-copy="action"></span>
+    </div>
+  </div>
+</template>
+<template id="mock-cafe-chat">
+  <div class="mock-window mock-chat">
+    <div class="mock-sidebar">
+      <div class="mock-brand"><span aria-hidden="true">C</span><span>Cafe</span></div>
+      <p class="mock-thread"></p>
+      <p data-copy="account"></p>
+    </div>
+    <div class="mock-chat-main">
+      <header></header>
+      <ol class="mock-chat-log"></ol>
+      <div class="mock-compose"><span data-copy="prompt"></span><span class="mock-primary" data-copy="action"></span></div>
+    </div>
+  </div>
+</template>
+<template id="mock-consult-history">
+  <div class="mock-window mock-history">
+    <header data-copy="app"></header>
+    <div class="mock-history-body">
+      <span data-copy="back"></span>
+      <div class="mock-history-title"><h3 data-copy="title"></h3><span data-copy="status"></span></div>
+      <div class="mock-history-detail"><h4 data-copy="section"></h4></div>
+    </div>
+  </div>
+</template>
+<script src="./数据/案例.js"></script>
+<script src="./数据/术语.js"></script>
+<script src="./数据/专题.js"></script>
+<script src="./阅览器/案例呈现.js"></script>
+<script src="./阅览器/阅览器.js"></script>
+</body>
+</html>

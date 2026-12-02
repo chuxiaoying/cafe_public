@@ -1,0 +1,685 @@
+if (!globalThis.cafeTimelineData || !globalThis.cafeDesignTopics || !globalThis.cafeDesignTerms) {
+  document.getElementById("data-error").hidden = false;
+  throw new Error("设计数据未能加载");
+}
+
+const { overview: overviewContent, actors, chapters, sharedMaterials, stories, views } = cafeTimelineData;
+const tree = document.getElementById("case-tree");
+const detail = document.getElementById("detail");
+const detailBody = document.getElementById("detail-body");
+const position = document.getElementById("detail-position");
+const navigator = document.getElementById("navigator");
+const navigatorBody = document.getElementById("navigator-body");
+const navigatorTitle = document.getElementById("navigator-title");
+const referenceNav = document.getElementById("reference-nav");
+const filter = document.getElementById("filter");
+const filterInput = document.getElementById("filter-input");
+const filterLabel = document.getElementById("filter-label");
+const previous = document.getElementById("previous");
+const next = document.getElementById("next");
+const close = document.getElementById("close-detail");
+const webDesignDialog = document.getElementById("web-design-dialog");
+const webDesignTitle = document.getElementById("web-design-title");
+const webDesignFull = document.getElementById("web-design-full");
+const modeLinks = [...document.querySelectorAll(".mode-nav a")];
+const caseTab = document.getElementById("case-tab");
+const mobile = matchMedia("(max-width: 740px)");
+const sessionKey = "cafe-design-reader:" + location.pathname;
+const events = [];
+const caseRoutes = new Map();
+const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(topic => [topic.id, topic])));
+const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
+
+function stored(storage, operation, key, value) {
+  try {
+    return window[storage][operation](key, value);
+  } catch {
+    return null;
+  }
+}
+
+let saved = {};
+try { saved = JSON.parse(stored("sessionStorage", "getItem", sessionKey)) || {}; } catch {}
+const expanded = new Set(Array.isArray(saved.expanded) ? saved.expanded : ["#case"]);
+let activeView;
+let selectedCase;
+let caseHash;
+let activeReference;
+const queries = { topics: "", terms: "" };
+
+function topicRoute(id, heading) {
+  return "#topic/" + encodeURIComponent(id) + (heading ? "/" + encodeURIComponent(heading) : "");
+}
+
+function termRoute(name) {
+  return "#term/" + encodeURIComponent(name);
+}
+
+function decoded(value) {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+
+function modeFor(hash) {
+  if (hash === "#topics" || hash.startsWith("#topic/")) return "topics";
+  if (hash === "#terms" || hash.startsWith("#term/")) return "terms";
+  return "case";
+}
+
+function linkTo(title, href) {
+  return renderLink({ title, href });
+}
+
+function putCaseRoute(hash, node) {
+  if (caseRoutes.has(hash)) throw new Error("重复的案例节点：" + hash);
+  caseRoutes.set(hash, node);
+}
+
+function makeNode(parent, kind, title, hash, extra = {}) {
+  const node = { parent, kind, title, hash, children: [], ...extra };
+  if (parent) parent.children.push(node);
+  putCaseRoute(hash, node);
+  return node;
+}
+
+const chapterEvents = new Map(chapters.map(chapter => {
+  let time = 0;
+  return [chapter.id, chapter.phases.flatMap((phase, phaseIndex) => phase.events.map(entry => {
+    if (!entry.parallel) time++;
+    const phaseId = (chapter.id === "delivery" ? "phase-" : chapter.id + "-phase-") + (phaseIndex + 1);
+    const { who, action } = entry;
+    const event = { materials: [], ...entry, time, phase, phaseId, chapter, index: events.length,
+      changes: entry.changes.map(changeArguments),
+      hash: "#action/" + [chapter.id, who, action].map(encodeURIComponent).join("/") };
+    events.push(event);
+    return event;
+  }))];
+}));
+
+const points = Object.fromEntries(Object.entries(stories.anchors).map(([id, { source, action }]) => {
+  const matches = chapterEvents.get(source).filter(event => event.action === action);
+  if (matches.length !== 1) throw new Error("无法定位故事时点：" + id);
+  return [id, matches[0]];
+}));
+
+function sourceEvents(source) {
+  const entries = chapterEvents.get(source.chapter);
+  const first = source.after ? entries.indexOf(points[source.after]) + 1 : 0;
+  const end = source.before ? entries.indexOf(points[source.before]) : entries.length;
+  if ((source.after && first === 0) || end <= first) throw new Error("无法定位故事范围：" + source.chapter);
+  return entries.slice(first, end);
+}
+
+function buildStory(story, parent) {
+  const hash = parent ? "#story-" + story.id : "#case";
+  const node = makeNode(parent, parent ? "branch" : "story", story.title, hash, { story });
+  if (!parent) putCaseRoute("#story-" + story.id, node);
+  const branches = stories.lines.filter(line => line.parent === story.id);
+  const detached = new Set(branches.flatMap(branch => branch.sources.filter(source => source.takeFromParent).flatMap(sourceEvents)));
+  let elapsed = 0;
+  for (const source of story.sources) {
+    const entries = sourceEvents(source).filter(event => !detached.has(event));
+    const stage = source.stage;
+    const outer = stage ? makeNode(node, "stage", stage.title, "#handoff-" + stage.id, { note: stage.bridge }) : node;
+    let phaseNode;
+    let timeNode;
+    for (const [index, event] of entries.entries()) {
+      const tick = String(event.time + (stage ? elapsed : 0)).padStart(2, "0");
+      if (event.phase !== entries[index - 1]?.phase) {
+        const prefix = source.chapter === "installation" ? event.chapter.label + " · " : "";
+        const phaseHash = source.takeFromParent ? hash + "/过程" : "#" + event.phaseId;
+        phaseNode = makeNode(outer, "phase", prefix + event.phase.title, phaseHash);
+        timeNode = undefined;
+      }
+      if (event.time !== entries[index - 1]?.time) {
+        timeNode = entries[index + 1]?.time === event.time
+          ? makeNode(phaseNode, "parallel", "并行", phaseNode.hash + "/parallel-" + tick, { tick })
+          : undefined;
+      }
+      const track = stage?.tracks?.find(lane => lane.actors.includes(event.who))?.label;
+      const action = makeNode(timeNode || phaseNode, "action", event.action, event.hash, { event, tick, track });
+      if (index === 0 && !source.takeFromParent) putCaseRoute("#chapter-" + source.chapter, action);
+      for (const [id, point] of Object.entries(points)) {
+        if (event === point) putCaseRoute("#point-" + id, action);
+      }
+      for (const branch of branches.filter(item => points[item.entry] === event)) buildStory(branch, action);
+    }
+    if (stage) elapsed += entries.at(-1).time;
+  }
+  return node;
+}
+
+const rootStory = buildStory(stories.lines.find(line => !line.parent), null);
+const nodes = new Map();
+const kindNames = { story: "主线", branch: "支线", stage: "阶段", phase: "阶段", parallel: "并行", action: "动作" };
+
+function renderTreeNode(node, list) {
+  const item = element("li", "tree-node");
+  item.dataset.node = node.hash;
+  item.dataset.kind = node.kind;
+  item.setAttribute("role", "treeitem");
+  item.setAttribute("aria-selected", "false");
+  item.tabIndex = -1;
+  item.setAttribute("aria-label", (node.tick ? "时点 " + node.tick + " " : "") + node.title);
+  const row = element("div", "tree-row");
+  const caret = element("span", "tree-caret");
+  caret.setAttribute("aria-hidden", "true");
+  const mark = element("span", "node-mark", node.tick ?? "");
+  mark.setAttribute("aria-hidden", "true");
+  const title = element("span", "tree-title", node.title);
+  row.append(caret, mark, title);
+  if (node.track) row.append(element("small", "track-label", node.track));
+  item.append(row);
+  list.append(item);
+  node.item = item;
+  node.row = row;
+  nodes.set(node.hash, node);
+  if (node.children.length) {
+    node.group = element("ul", "tree-group");
+    node.group.setAttribute("role", "group");
+    item.append(node.group);
+    setExpanded(node, expanded.has(node.hash));
+    for (const child of node.children) renderTreeNode(child, node.group);
+  }
+}
+
+function setExpanded(node, open) {
+  if (!node.group) return;
+  node.item.setAttribute("aria-expanded", String(open));
+  node.group.hidden = !open;
+  if (open) expanded.add(node.hash);
+  else expanded.delete(node.hash);
+}
+
+renderTreeNode(rootStory, tree);
+
+function visibleNodes(from = rootStory) {
+  return expanded.has(from.hash)
+    ? [from, ...from.children.flatMap(child => visibleNodes(child))]
+    : [from];
+}
+
+function adjacent(direction) {
+  const visible = visibleNodes();
+  return visible[visible.indexOf(selectedCase) + direction];
+}
+
+function saveCase() {
+  if (!selectedCase) return;
+  stored("sessionStorage", "setItem", sessionKey, JSON.stringify({
+    node: selectedCase.hash, caseHash, expanded: [...expanded], detailOpen: detail.classList.contains("is-open"),
+  }));
+}
+
+function toggleNode(node) {
+  const open = expanded.has(node.hash);
+  setExpanded(node, !open);
+  if (open && selectedCase !== node && node.group.contains(selectedCase?.item)) selectCase(node);
+  saveCase();
+  syncControls();
+}
+
+function ensureRowVisible(node) {
+  node.row.scrollIntoView({block: "nearest"});
+}
+
+function selectCase(node, { focus = false, open = false, updateHash = true } = {}) {
+  if (!node) return;
+  hideTerm();
+  for (let parent = node.parent; parent; parent = parent.parent) setExpanded(parent, true);
+  if (selectedCase) {
+    selectedCase.item.tabIndex = -1;
+    selectedCase.item.setAttribute("aria-selected", "false");
+  }
+  selectedCase = node;
+  node.item.tabIndex = 0;
+  node.item.setAttribute("aria-selected", "true");
+  if (updateHash) history.replaceState(null, "", node.hash);
+  caseHash = updateHash ? node.hash : location.hash;
+  caseTab.href = caseHash;
+  renderCase(node);
+  if (!detail.classList.contains("is-open")) ensureRowVisible(node);
+  if (focus) node.item.focus({preventScroll: true});
+  setDetailOpen(open || detail.classList.contains("is-open"));
+  saveCase();
+  syncControls();
+  document.getElementById("announcement").textContent = "已选中 " + node.title;
+}
+
+function detailTitle(title) {
+  const heading = element("h2", "detail-title", title);
+  heading.id = "detail-title";
+  heading.tabIndex = -1;
+  return heading;
+}
+
+function nodePath(node) {
+  const parts = [];
+  for (let current = node; current; current = current.parent) {
+    if (current.kind !== "action") parts.unshift(current.title);
+  }
+  if (node.tick) parts.push("时点 " + node.tick);
+  return parts.join(" / ");
+}
+
+function renderCase(node) {
+  position.textContent = nodePath(node);
+  annotateTerms(position);
+  const index = node.event?.index;
+  const event = node.event;
+  detailBody.className = "detail-body";
+  detailBody.replaceChildren();
+  if (event) {
+    const { kind, label } = actors[event.who];
+    const actor = element("p", "detail-meta actor-label", event.who);
+    actor.dataset.kind = kind;
+    actor.append(element("span", "actor-kind", label));
+    detailBody.append(actor);
+  }
+  detailBody.append(detailTitle(node.kind === "parallel" ? "时点 " + node.tick + " · 并行" : node.title));
+  if (node.kind === "story") {
+    const overview = element("div", "overview-body");
+    renderOverview(overview);
+    detailBody.append(overview);
+  }
+  if (node.kind === "branch") {
+    const { entry, returnTo, context, outcome } = node.story;
+    detailBody.append(element("p", "detail-description", context));
+    detailBody.append(linkTo("从主线「" + stories.anchors[entry].label + "」进入", "#point-" + entry));
+    detailBody.append(element("p", "branch-outcome", outcome));
+    detailBody.append(linkTo("回到主线 · " + stories.anchors[returnTo].label, "#point-" + returnTo));
+  }
+  if (node.note) detailBody.append(element("p", "detail-description", node.note));
+  if (node.children.length) {
+    const outline = element("ul", node.kind === "parallel" ? "parallel-outline" : "node-outline");
+    for (const child of node.children) {
+      const item = element("li", "");
+      const label = child.track ? child.track + " · " + child.title : child.title;
+      item.append(linkTo(label, child.hash));
+      if (node.kind === "parallel") item.append(element("span", "", child.event.who));
+      outline.append(item);
+    }
+    detailBody.append(outline);
+  }
+  if (event) {
+    if (event.description) detailBody.append(element("p", "detail-description", event.description));
+    if (event.topics?.length) {
+      const links = element("p", "action-topics");
+      links.append(element("span", "", "相关专题"));
+      event.topics.forEach(topic => links.append(renderLink(topic)));
+      detailBody.append(links);
+    }
+    if (event.screens?.length) detailBody.append(renderWebDesigns(event.screens, index));
+    detailBody.append(renderChanges(event.changes, index));
+    if (event.materials?.length) {
+      const materials = element("section", "materials");
+      materials.append(element("h3", "", "材料"));
+      const files = new Set(event.changes.filter(([form]) => form === "file")
+        .flatMap(([, , entries]) => entries.map(([, path]) => path)));
+      event.materials.forEach((material, number) => {
+        const entry = element(files.size ? "section" : "details", files.size ? "material-entry" : "");
+        if (files.size) {
+          entry.id = "material-" + number;
+          entry.tabIndex = -1;
+          entry.append(element("h4", "", material.title));
+        } else {
+          entry.open = true;
+          entry.append(element("summary", "", material.title));
+        }
+        const isFile = files.has(material.title);
+        if (isFile && material.text !== undefined) entry.append(element("p", "material-note", "内容节选"));
+        entry.append(renderMaterial(material, isFile ? "pre" : "p", index + "-" + number));
+        materials.append(entry);
+      });
+      detailBody.append(materials);
+    }
+  }
+  detail.scrollTop = 0;
+  annotateTerms(detailBody);
+}
+
+tree.addEventListener("click", event => {
+  const row = event.target.closest(".tree-row");
+  const node = nodes.get(row?.parentElement.dataset.node);
+  if (!node || event.defaultPrevented) return;
+  if (event.target.closest(".tree-caret") && node.group) {
+    toggleNode(node);
+    if (selectedCase === node) node.item.focus({preventScroll: true});
+    return;
+  }
+  selectCase(node, { focus: !mobile.matches, open: true });
+});
+
+tree.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const node = nodes.get(event.target.closest(".tree-node")?.dataset.node);
+  if (!node) return;
+  let target;
+  switch (event.key) {
+    case "ArrowUp": target = adjacent(-1); break;
+    case "ArrowDown": target = adjacent(1); break;
+    case "Home": target = rootStory; break;
+    case "End": target = visibleNodes().at(-1); break;
+    case "ArrowRight":
+      if (node.group && !expanded.has(node.hash)) toggleNode(node);
+      else target = node.children[0];
+      break;
+    case "ArrowLeft":
+      if (node.group && expanded.has(node.hash)) toggleNode(node);
+      else target = node.parent;
+      break;
+    case "Enter":
+    case " ": selectCase(node, { open: true }); break;
+    default: return;
+  }
+  event.preventDefault();
+  if (target) selectCase(target, { focus: true });
+});
+
+function setDetailOpen(open) {
+  const show = mobile.matches && open;
+  detail.classList.toggle("is-open", show);
+  document.body.classList.toggle("panel-open", show);
+  navigator.inert = show;
+  if (show) {
+    detail.tabIndex = -1;
+    detail.focus({preventScroll: true});
+  }
+}
+
+function syncControls() {
+  previous.hidden = activeView !== "case";
+  next.hidden = activeView !== "case";
+  previous.disabled = !adjacent(-1);
+  next.disabled = !adjacent(1);
+}
+
+previous.addEventListener("click", () => selectCase(adjacent(-1)));
+next.addEventListener("click", () => selectCase(adjacent(1)));
+close.addEventListener("click", () => {
+  setDetailOpen(false);
+  if (activeView === "case") selectedCase?.item.focus({preventScroll: true});
+  else referenceNav.querySelector("[aria-current]")?.focus({preventScroll: true});
+  saveCase();
+});
+mobile.addEventListener("change", () => setDetailOpen(false));
+
+function searchable(value) {
+  return value.normalize("NFKC").toLocaleLowerCase().trim();
+}
+
+function writeReferenceNav(mode) {
+  referenceNav.replaceChildren();
+  const query = searchable(queries[mode]);
+  const groups = mode === "topics" ? cafeDesignTopics : cafeDesignTerms;
+  for (const group of groups) {
+    const items = mode === "topics" ? group.topics : group.entries;
+    const matches = items.filter(item => searchable(mode === "topics"
+      ? item.title + " " + item.description
+      : [item.name, ...(item.aliases ?? []), item.meaning].join(" ")).includes(query));
+    if (!matches.length) continue;
+    const section = element("section", "reference-group");
+    section.append(element("h3", "", group.title));
+    const list = element("ul", "");
+    for (const item of matches) {
+      const row = element("li", "");
+      const link = mode === "topics" ? linkTo(item.title, topicRoute(item.id)) : linkTo(item.name, termRoute(item.name));
+      if (item === activeReference) link.setAttribute("aria-current", "location");
+      row.append(link);
+      list.append(row);
+    }
+    section.append(list);
+    referenceNav.append(section);
+  }
+  if (!referenceNav.children.length) referenceNav.append(element("p", "empty", "没有匹配项"));
+  if (mode === "topics") annotateTerms(referenceNav);
+}
+
+function showReference(mode, hash) {
+  const [, rawId, rawSection] = hash.split("/");
+  const id = decoded(rawId ?? "");
+  activeReference = mode === "topics" ? topicById.get(id) : termsByName.get(id);
+  position.textContent = mode === "topics" ? "专题" : "术语";
+  detailBody.className = "detail-body reference-content";
+  detailBody.replaceChildren();
+  if (activeReference && mode === "topics") {
+    const topic = activeReference;
+    const tools = element("div", "article-tools");
+    tools.append(element("p", "", topic.description), linkTo("查看 Markdown", "./" + topic.source));
+    const article = element("article", "topic-article");
+    article.innerHTML = topic.html;
+    const title = article.querySelector("h1");
+    title.id = "detail-title";
+    title.tabIndex = -1;
+    detailBody.append(tools);
+    if (topic.headings.length > 1) {
+      const headings = element("nav", "topic-outline");
+      headings.setAttribute("aria-label", "专题内跳转");
+      for (const { anchor, title: text, depth } of topic.headings) {
+        if (depth === 2) headings.append(linkTo(text, topicRoute(topic.id, anchor)));
+      }
+      detailBody.append(headings);
+    }
+    detailBody.append(article);
+    annotateTerms(detailBody);
+    detail.scrollTop = 0;
+    if (rawSection) document.getElementById(decoded(rawSection))?.scrollIntoView({block: "start"});
+  } else if (activeReference) {
+    const entry = activeReference;
+    detailBody.append(detailTitle(entry.name));
+    if (entry.aliases?.length) detailBody.append(element("p", "term-aliases", entry.aliases.join(" · ")));
+    detailBody.append(element("p", "term-definition", entry.meaning));
+    if (entry.topics?.length) {
+      const links = element("div", "action-topics");
+      links.append(element("span", "", "相关专题"));
+      for (const id of entry.topics) {
+        const topic = topicById.get(id);
+        if (topic) links.append(linkTo(topic.title, topicRoute(id)));
+      }
+      detailBody.append(links);
+    }
+    annotateTerms(detailBody.querySelector(".term-definition"), entry.name);
+    detail.scrollTop = 0;
+  } else {
+    detailBody.append(detailTitle(mode === "topics" ? "专题目录" : "术语表"));
+    const groups = mode === "topics" ? cafeDesignTopics : cafeDesignTerms;
+    for (const group of groups) {
+      const section = element("section", "catalog-section");
+      section.append(element("h3", "", group.title));
+      const list = element("ul", "catalog-list");
+      for (const item of mode === "topics" ? group.topics : group.entries) {
+        const row = element("li", "");
+        row.append(mode === "topics" ? linkTo(item.title, topicRoute(item.id)) : linkTo(item.name, termRoute(item.name)));
+        if (mode === "topics") row.append(element("p", "", item.description));
+        list.append(row);
+      }
+      section.append(list);
+      detailBody.append(section);
+    }
+    detail.scrollTop = 0;
+    if (mode === "topics") annotateTerms(detailBody);
+  }
+  writeReferenceNav(mode);
+}
+
+filterInput.addEventListener("input", () => {
+  queries[activeView] = filterInput.value;
+  writeReferenceNav(activeView);
+});
+
+function showView(hash, { initial = false } = {}) {
+  hideTerm();
+  if (detail.classList.contains("is-open")) setDetailOpen(false);
+  activeView = modeFor(hash);
+  const isCase = activeView === "case";
+  tree.hidden = !isCase;
+  referenceNav.hidden = isCase;
+  filter.hidden = isCase;
+  document.getElementById("tree-hint").hidden = !isCase;
+  navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录" : "术语索引";
+  for (const link of modeLinks) {
+    if (link.dataset.view === activeView) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (isCase) {
+    const node = (initial && (!hash || hash === saved.caseHash) ? nodes.get(saved.node) : undefined)
+      ?? caseRoutes.get(hash) ?? selectedCase ?? rootStory;
+    const open = initial ? Boolean(saved.detailOpen && node.hash === saved.node) : Boolean(hash && hash !== "#case");
+    selectCase(node, { open, updateHash: false });
+  } else {
+    caseTab.href = caseHash || saved.caseHash || "#case";
+    const label = activeView === "topics" ? "筛选专题" : "搜索术语";
+    filterLabel.textContent = label;
+    filterInput.placeholder = label + "…";
+    filterInput.value = queries[activeView];
+    renderReferenceMode(hash);
+  }
+  syncControls();
+  if (!isCase && initial && !activeReference) navigatorBody.scrollTop = 0;
+}
+
+function renderReferenceMode(hash) {
+  setDetailOpen(hash.startsWith("#topic/") || hash.startsWith("#term/"));
+  showReference(activeView, hash);
+}
+
+window.addEventListener("hashchange", () => showView(location.hash));
+document.addEventListener("keydown", event => {
+  if (webDesignDialog.open) return;
+  if (event.key === "Escape" && detail.classList.contains("is-open")) {
+    close.click();
+    event.preventDefault();
+    return;
+  }
+  if (activeView !== "case" || event.defaultPrevented || event.altKey || event.ctrlKey ||
+      event.metaKey || event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    const move = adjacent(event.key === "ArrowUp" ? -1 : 1);
+    if (move) selectCase(move);
+    event.preventDefault();
+  }
+});
+
+const themeButton = document.getElementById("theme-toggle");
+const themePreference = matchMedia("(prefers-color-scheme: dark)");
+let explicitTheme = stored("localStorage", "getItem", "cafe-design-theme");
+function applyTheme() {
+  const theme = explicitTheme || (themePreference.matches ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === "dark" ? "浅色" : "深色";
+  themeButton.setAttribute("aria-label", "切换到" + themeButton.textContent + "主题");
+}
+
+themeButton.addEventListener("click", () => {
+  explicitTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  stored("localStorage", "setItem", "cafe-design-theme", explicitTheme);
+  applyTheme();
+});
+themePreference.addEventListener("change", applyTheme);
+applyTheme();
+
+const glossary = [...termsByName.values()];
+const termLookup = new Map();
+for (const entry of glossary) {
+  for (const word of [entry.name, ...(entry.aliases ?? [])]) termLookup.set(word.toLowerCase(), entry);
+}
+const numberedTerms = new Map([
+  ["worker", "worker"],
+  ["codex", "Codex 执行账号"],
+  ["代理人会话", "代理人会话"],
+  ["执行会话", "执行会话"],
+  ["任务监视器", "任务监视器"],
+  ["代理人", "代理人"],
+]);
+const variants = [...termLookup.keys()].sort((a, b) => b.length - a.length)
+  .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+const termsPattern = new RegExp([...numberedTerms.keys()].map(prefix => prefix + "[0-9]+").join("|") +
+  "|" + variants.join("|"), "gi");
+const tooltip = element("div", "term-tooltip");
+tooltip.id = "term-tooltip";
+tooltip.setAttribute("role", "tooltip");
+tooltip.hidden = true;
+document.body.append(tooltip);
+let activeTerm;
+
+function annotateTerms(root, omittedName) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const pieces = [];
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    if (text.parentElement.closest("pre, code, .term-link, .mock-field, .web-design-toggle, .sr-only")) continue;
+    pieces.push(text);
+  }
+  for (const node of pieces) {
+    const value = node.nodeValue;
+    const fragment = document.createDocumentFragment();
+    let start = 0;
+    for (const match of value.matchAll(termsPattern)) {
+      const word = match[0].toLowerCase();
+      const entry = termLookup.get(word) ?? termsByName.get(numberedTerms.get(word.replace(/[0-9]+$/, "")));
+      const begin = match.index;
+      const end = begin + match[0].length;
+      if (entry.name === omittedName) continue;
+      if (/^[a-z\d]/i.test(match[0]) && /[a-z\d_]/i.test(value[begin - 1] || "")) continue;
+      if (/[a-z\d]$/i.test(match[0]) && /[a-z\d_]/i.test(value[end] || "")) continue;
+      const insideControl = node.parentElement.closest("a, button, [role=treeitem]");
+      const term = element(insideControl ? "span" : "a", "term-link", match[0]);
+      term.dataset.term = entry.name;
+      if (!insideControl) term.href = termRoute(entry.name);
+      fragment.append(value.slice(start, begin), term);
+      start = end;
+    }
+    if (start) {
+      fragment.append(value.slice(start));
+      node.replaceWith(fragment);
+    }
+  }
+}
+
+function hideTerm() {
+  if (activeTerm) activeTerm.removeAttribute("aria-describedby");
+  activeTerm = undefined;
+  tooltip.hidden = true;
+}
+
+function showTerm(term) {
+  const entry = termsByName.get(term?.dataset.term);
+  if (!entry || activeTerm === term) return;
+  hideTerm();
+  activeTerm = term;
+  const host = webDesignDialog.open && webDesignDialog.contains(term) ? webDesignDialog : document.body;
+  if (tooltip.parentElement !== host) host.append(tooltip);
+  term.setAttribute("aria-describedby", tooltip.id);
+  tooltip.replaceChildren(element("strong", "", entry.name), element("p", "", entry.meaning),
+    element("span", "", "⌘ / Ctrl + 点击查看术语"));
+  tooltip.hidden = false;
+  const box = term.getBoundingClientRect();
+  const width = tooltip.offsetWidth;
+  const height = tooltip.offsetHeight;
+  tooltip.style.left = Math.max(8, Math.min(box.left, innerWidth - width - 8)) + "px";
+  const top = box.bottom + height + 8 < innerHeight ? box.bottom + 6 : Math.max(8, box.top - height - 6);
+  tooltip.style.top = top + "px";
+}
+
+document.addEventListener("pointerover", event => showTerm(event.target.closest?.(".term-link")));
+document.addEventListener("pointerout", event => {
+  if (activeTerm?.contains(event.target) &&
+      (!(event.relatedTarget instanceof Node) || !activeTerm.contains(event.relatedTarget))) hideTerm();
+});
+document.addEventListener("focusin", event => showTerm(event.target.closest?.(".term-link")));
+document.addEventListener("focusout", event => {
+  if (activeTerm?.contains(event.target)) hideTerm();
+});
+document.addEventListener("scroll", hideTerm, true);
+webDesignDialog.addEventListener("close", hideTerm);
+document.addEventListener("click", event => {
+  const term = event.target.closest?.(".term-link");
+  if (!term) return;
+  if (webDesignDialog.open && (term.tagName === "A" || event.metaKey || event.ctrlKey)) webDesignDialog.close();
+  if (!(event.metaKey || event.ctrlKey)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  location.hash = termRoute(term.dataset.term);
+}, true);
+
+annotateTerms(tree);
+showView(location.hash, { initial: true });
