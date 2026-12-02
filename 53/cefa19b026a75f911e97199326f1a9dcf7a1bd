@@ -1,0 +1,35 @@
+实现/cafe/appliance_runtime.py
+  s_795c187a26ad7a::t_cd68c8be18fa91 284-287
+  s_795c187a26ad7a::t_fd70953fc9e966 195,237,243,353-355
+  s_795c187a26ad7a::t_782ba7ad265ceb 512-514,548
+实现/cafe/appliance_actions.py
+  s_795c187a26ad7a::t_7a979b61080ef6 2,19,25-27,31-32,49,109,111,116,142-143,145
+  s_795c187a26ad7a::t_9fc57ba667473d 144
+实现/tests/test_appliance.py
+  s_795c187a26ad7a::t_116ea1569223c1 533-551,572-583
+  s_795c187a26ad7a::t_3c5f50c7407df0 552-571
+  s_795c187a26ad7a::t_c2b8d31fa3c4c7 131,139-143
+实现/cafe/appliance.py
+  s_795c187a26ad7a::t_a7a26c7354bd01 10,105-109
+实现/cafe/appliance_web.py
+  s_795c187a26ad7a::t_28926296c21b3e 29,79-86
+实现/cafe/appliance_plan.py
+  s_795c187a26ad7a::t_57b4699ca6c26d 107-111,159
+  s_795c187a26ad7a::t_77223179e56203 154-158,160-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "53cefa19b026a75f911e97199326f1a9dcf7a1bd",
+  "prompts": {},
+  "sessions": {
+    "s_795c187a26ad7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2326f-a962-7710-94cd-7b9551aa08cb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
