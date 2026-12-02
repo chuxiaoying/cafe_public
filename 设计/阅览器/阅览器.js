@@ -723,6 +723,7 @@ const numberedTerms = new Map([
   ["执行会话", "执行会话"],
   ["任务监视器", "任务监视器"],
   ["代理人", "代理人"],
+  ["用户", "用户"],
 ]);
 const variants = [...termLookup.keys()].sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
