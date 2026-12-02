@@ -38,7 +38,7 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
         const { target, columns, rowsFrom } = change;
         const rows = change.rows ?? sharedMaterials[rowsFrom]?.edges?.map(({ from, to, mode, condition }) =>
           ["+", to, from, mode, condition]) ?? [];
-        const keyFields = ["任务依赖表", "任务事件处理表"].includes(target) ? 2 : 1;
+        const keyFields = target === "任务依赖表" ? 2 : 1;
         if (!tables.has(target)) tables.set(target, new Map());
         const table = tables.get(target);
 
@@ -47,6 +47,10 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
           const context = `${path} / ${entry.action} / ${target} ${key}`;
           const previous = table.get(key);
           if (values.length !== columns.length) problems.push(`${context} 的值与列数不符`);
+          if (target === "任务事件表" && op !== "+") {
+            problems.push(`${context} 只能追加事件`);
+            continue;
+          }
           if (op === "+" ? previous : !previous) {
             problems.push(`${context} ${op === "+" ? "重复新增" : "此前尚未登记"}`);
             continue;

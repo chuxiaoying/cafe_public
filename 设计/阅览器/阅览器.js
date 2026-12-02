@@ -34,6 +34,7 @@ const previousTermRoutes = new Map([
   ["执行配置", termRoute("推理配置")],
   ["执行记录表", termRoute("运行记录表")],
   ["交付候选版本", topicRoute("门禁与成果验收", "从验收到签收")],
+  ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
   ["派工", topicRoute("任务图与增量调度", "改图与派工")],
   ["放行", topicRoute("门禁与成果验收", "门禁的来源")],
