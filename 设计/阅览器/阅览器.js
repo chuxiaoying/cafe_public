@@ -31,17 +31,35 @@ const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(top
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const previousTermRoutes = new Map([
+  ["代理人", termRoute("代理人 Agent")],
+  ["worker", termRoute("干活 Agent")],
   ["执行配置", termRoute("推理配置")],
   ["执行记录表", topicRoute("运行时与会话生命周期", "当前运行与任务事件")],
   ["运行记录表", topicRoute("运行时与会话生命周期", "当前运行与任务事件")],
   ["交付候选版本", topicRoute("门禁与成果验收", "从验收到签收")],
   ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
-  ["派工", topicRoute("任务图与增量调度", "改图与派工")],
+  ["派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
   ["放行", topicRoute("门禁与成果验收", "门禁的来源")],
   ["投递", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
   ["签收", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
   ["取消", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
+]);
+
+const previousTopicSections = new Map([
+  ["代理人Skill设计/代理人怎样学会用-cafe-做事", topicRoute("代理人Skill设计", "代理人-agent-怎样学会用-cafe-做事")],
+  ["任务反馈与代理人决策/改图后收到旧提问的答复", topicRoute("任务反馈与代理人决策", "任务图更新后收到旧提问的答复")],
+  ["任务图与增量调度/改图与派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
+  ["任务图与增量调度/手册排版中的改图样例", topicRoute("任务图与增量调度", "手册排版中怎样更新任务图")],
+  ["委托与任务上下文/每次派工给-worker-什么", topicRoute("委托与任务上下文", "把任务交给干活-agent-时要提供什么")],
+  ["恢复取消与收尾/接续同时看任务和成果", topicRoute("恢复取消与收尾", "重启后先核对任务和成果")],
+  ["恢复取消与收尾/投递后继续处理非必做工作", topicRoute("恢复取消与收尾", "成果发出后继续处理非必做工作")],
+  ["时间线设计与校验规则/5-放行顺序与任务图和验收记录一致", topicRoute("时间线设计与校验规则", "5-任务开工顺序与任务图和验收记录一致")],
+  ["资源调度与配置选择/首轮规则--接纳与公平", topicRoute("资源调度与配置选择", "首轮规则--何时可以开始名额怎样分配")],
+  ["资源调度与配置选择/普通竞争的待决问题", topicRoute("资源调度与配置选择", "名额不足时先让谁开始")],
+  ["资源调度与配置选择/等待代理人决定的-worker-如何让位", topicRoute("资源调度与配置选择", "等待代理人-agent-决定的干活-agent-如何让位")],
+  ["资源调度与配置选择/观测耗时与资格", topicRoute("资源调度与配置选择", "怎样测耗时检查配置是否可用")],
+  ["门禁与成果验收/改图与-worker-运行或验收同时发生", topicRoute("门禁与成果验收", "更新任务图与干活-agent-运行或验收同时发生")],
 ]);
 
 function stored(storage, operation, key, value) {
@@ -297,10 +315,10 @@ function renderCase(node) {
   detailBody.className = "detail-body";
   detailBody.replaceChildren();
   if (event) {
-    const { kind, label } = actors[event.who];
-    const actor = element("p", "detail-meta actor-label", event.who);
+    const { name = event.who, kind, label } = actors[event.who];
+    const actor = element("p", "detail-meta actor-label", name);
     actor.dataset.kind = kind;
-    actor.append(element("span", "actor-kind", label));
+    if (kind !== "agent") actor.append(element("span", "actor-kind", label));
     detailBody.append(actor);
   }
   detailBody.append(detailTitle(node.kind === "parallel" ? "时点 " + node.tick + " · 并行" : node.title));
@@ -323,7 +341,10 @@ function renderCase(node) {
       const item = element("li", "");
       const label = child.track ? child.track + " · " + child.title : child.title;
       item.append(linkTo(label, child.hash));
-      if (node.kind === "parallel") item.append(element("span", "", child.event.who));
+      if (node.kind === "parallel") {
+        const who = child.event.who;
+        item.append(element("span", "", actors[who].name ?? who));
+      }
       outline.append(item);
     }
     detailBody.append(outline);
@@ -772,7 +793,8 @@ function showView(hash, { initial = false } = {}) {
   const updated = section === "topic" && name === "一体机codex进程生命周期" ? topicRoute("运行时与会话生命周期", heading)
     : section === "term" && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
     : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
-    : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
+    : section === "knowledge" && termsByName.has(name) ? termRoute(name)
+    : section === "topic" ? previousTopicSections.get(name + "/" + heading) : undefined;
   if (updated) {
     history.replaceState(null, "", updated);
     hash = updated;
@@ -902,15 +924,17 @@ for (const group of cafeDesignKnowledge) {
   }
 }
 const numberedTerms = new Map([
-  ["worker", "worker"],
+  ["worker", "干活 Agent"],
+  ["干活 agent", "干活 Agent"],
   ["代理人会话", "代理人会话"],
   ["任务监视器", "任务监视器"],
-  ["代理人", "代理人"],
+  ["代理人", "代理人 Agent"],
+  ["代理人 agent", "代理人 Agent"],
   ["用户", "用户"],
 ]);
 const variants = [...new Set([...termLookup.keys(), ...knowledgeLookup.keys()])].sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-const termsPattern = new RegExp([...numberedTerms.keys()].map(prefix => prefix + "[0-9]+").join("|") +
+const termsPattern = new RegExp([...numberedTerms.keys()].map(prefix => prefix + " ?[0-9]+").join("|") +
   "|" + variants.join("|"), "gi");
 const tooltip = element("div", "term-tooltip");
 tooltip.id = "term-tooltip";
@@ -934,7 +958,7 @@ function annotateTerms(root, omittedName) {
     for (const match of value.matchAll(termsPattern)) {
       const word = match[0].toLowerCase();
       const knowledge = knowledgeLookup.get(word);
-      const entry = termLookup.get(word) ?? termsByName.get(numberedTerms.get(word.replace(/[0-9]+$/, ""))) ?? knowledge;
+      const entry = termLookup.get(word) ?? termsByName.get(numberedTerms.get(word.replace(/ ?[0-9]+$/, ""))) ?? knowledge;
       if (!entry) continue;
       const kind = entry === knowledge ? "knowledge" : "term";
       const begin = match.index;

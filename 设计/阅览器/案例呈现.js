@@ -321,7 +321,7 @@ function diffChat(index, location) {
     const item = element("li", "chat-message");
     item.dataset.speaker = who.replace(/\d+$/, "");
     if (current) item.dataset.current = "";
-    const speaker = who + (current ? " · 本步消息" : "");
+    const speaker = (actors[who].name ?? who) + (current ? " · 本步消息" : "");
     item.append(element("div", "chat-speaker", speaker), element("p", "chat-bubble", message));
     list.append(item);
   }
@@ -366,7 +366,7 @@ function renderWebDesign(design, index) {
     const turn = element("li", "mock-turn");
     const speaker = who.replace(/\d+$/, "");
     turn.dataset.speaker = speaker;
-    turn.append(element("span", "", speaker === "代理人" ? "助手" : "我"), element("p", "", message));
+    turn.append(element("span", "", speaker === "代理人" ? actors[who].name : "我"), element("p", "", message));
     if (i === messages.length - 1 && attachments.length) {
       const files = element("div", "mock-attachments");
       files.append(...attachments.map(name => element("span", "", name)));
@@ -583,7 +583,7 @@ function templateExpansion(changes, index) {
 }
 
 function attemptHandoff(columns, rows, index) {
-  const created = rows.find(row => row[0] === "+" && row[columns.indexOf("事件") + 1] === "已启动 worker");
+  const created = rows.find(row => row[0] === "+" && row[columns.indexOf("事件") + 1] === "已启动干活 Agent");
   if (!created) return null;
   const current = Object.fromEntries(columns.map((key, i) => [key, created[i + 1]]));
   current["状态"] = "运行中";
@@ -595,7 +595,7 @@ function attemptHandoff(columns, rows, index) {
         const fact = Object.fromEntries(fields.map((key, i) => [key, row[i + 1]]));
         const run = fact["运行编号"];
         if (fact["任务编号"] !== current["任务编号"] || fact["验收编号"] !== current["验收编号"]) continue;
-        if (fact["事件"] === "已启动 worker") previous.set(run, fact);
+        if (fact["事件"] === "已启动干活 Agent") previous.set(run, fact);
         const prior = previous.get(run);
         if (!prior) continue;
         if (fact["采用的要求版本"] !== undefined) prior["要求版本"] = fact["采用的要求版本"];
@@ -613,7 +613,7 @@ function attemptHandoff(columns, rows, index) {
     if (attempt === current) route.append(element("b", "attempt-arrow", "→"));
     const node = element("div", attempt === current ? "diff-add" : "");
     node.append(element("strong", "", attempt["运行编号"]),
-      element("span", "", attempt.worker + "｜" + attempt["状态"]));
+      element("span", "", attempt["干活 Agent"] + "｜" + attempt["状态"]));
     if (newerRequirement) node.append(element("span", "", "要求第 " + (attempt["要求版本"] || 1) + " 版"));
     route.append(node);
   }

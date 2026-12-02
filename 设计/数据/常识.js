@@ -3,7 +3,7 @@ globalThis.cafeDesignKnowledge = [
     "title": "通用技术",
     "entries": [
       {"name": "Agent", "aliases": ["智能体"], "meaning": "由模型驱动、能调用工具完成任务的程序。"},
-      {"name": "Agent 运行时", "meaning": "用模型驱动 Agent、承载它的会话并让它调用工具的程序，例如 Codex、Qoder、Claude Code。Cafe 用接入的运行时运行代理人或 worker。", "topics": ["运行时与会话生命周期"]},
+      {"name": "Agent 运行时", "meaning": "用模型驱动 Agent、承载它的会话并让它调用工具的程序，例如 Codex、Qoder、Claude Code。Cafe 用接入的运行时运行代理人 Agent 或干活 Agent。", "topics": ["运行时与会话生命周期"]},
       {"name": "模型", "meaning": "驱动 Agent 的语言模型。"},
       {"name": "推理", "meaning": "模型根据输入生成下一步动作的过程。"},
       {"name": "推理档位", "meaning": "控制模型愿花多少时间或计算资源思考的一组可选设置。", "topics": ["资源调度与配置选择"]},
@@ -86,7 +86,7 @@ globalThis.cafeDesignKnowledge = [
   {
     "title": "Cafe 补充说明",
     "entries": [
-      {"name": "Cafe CLI", "meaning": "Cafe 的命令行入口，代理人通过它提交委托、更新任务图和读取反馈。", "topics": ["工作流行为约定"]},
+      {"name": "Cafe CLI", "meaning": "Cafe 的命令行入口，代理人 Agent 通过它提交委托、更新任务图和读取反馈。", "topics": ["工作流行为约定"]},
       {"name": "当前进程", "meaning": "代理人会话记录中指向正在运行该会话的进程的字段。", "topics": ["运行时与会话生命周期"]},
       {"name": "本机进程名额", "meaning": "同一台机器可同时占用的进程上限。", "topics": ["资源调度与配置选择"]},
       {"name": "账号并发名额", "meaning": "同一账号可同时进行的推理上限。", "topics": ["资源调度与配置选择"]},
