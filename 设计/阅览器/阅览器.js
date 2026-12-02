@@ -31,6 +31,12 @@ const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(top
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const previousTermRoutes = new Map([
+  ["用户", topicRoute("多用户与任务隔离", "身份和归属")],
+  ["门禁", topicRoute("门禁与成果验收", "验收条件与证据")],
+  ["当前进程", topicRoute("运行时与会话生命周期", "会话与进程")],
+  ["运行观测", topicRoute("运行观测与排障")],
+  ["待决定事项", topicRoute("任务反馈与代理人决策", "谁作决定")],
+  ["候补配置", topicRoute("资源调度与配置选择", "先检查哪些配置可用再按策略排序")],
   ["Agent 运行时", termRoute("Agent 容器")],
   ["代理人", termRoute("代理人 Agent")],
   ["worker", termRoute("干活 Agent")],
@@ -41,13 +47,14 @@ const previousTermRoutes = new Map([
   ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
   ["派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
-  ["放行", topicRoute("门禁与成果验收", "门禁的来源")],
+  ["放行", topicRoute("门禁与成果验收", "验收条件与证据")],
   ["投递", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
   ["签收", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
   ["取消", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
 ]);
 
 const previousTopicSections = new Map([
+  ["门禁与成果验收/门禁的来源", topicRoute("门禁与成果验收", "验收条件与证据")],
   ["运行时与会话生命周期/cafe-与-agent-运行时的分工", topicRoute("运行时与会话生命周期", "cafe-与-agent-容器的分工")],
   ["代理人Skill设计/代理人怎样学会用-cafe-做事", topicRoute("代理人Skill设计", "代理人-agent-怎样学会用-cafe-做事")],
   ["任务反馈与代理人决策/改图后收到旧提问的答复", topicRoute("任务反馈与代理人决策", "任务图更新后收到旧提问的答复")],
@@ -931,10 +938,10 @@ const numberedTerms = new Map([
   ["worker", "干活 Agent"],
   ["干活 agent", "干活 Agent"],
   ["代理人会话", "代理人会话"],
+  ["待办", "会话待办"],
   ["任务监视器", "任务监视器"],
   ["代理人", "代理人 Agent"],
   ["代理人 agent", "代理人 Agent"],
-  ["用户", "用户"],
 ]);
 const variants = [...new Set([...termLookup.keys(), ...knowledgeLookup.keys()])].sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
