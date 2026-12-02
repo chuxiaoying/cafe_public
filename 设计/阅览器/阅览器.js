@@ -48,6 +48,10 @@ const previousTermRoutes = new Map([
   ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["会话待办", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["会话待办表", topicRoute("任务反馈与代理人决策", "事件与送达")],
+  ["Cafe CLI", topicRoute("工作流行为约定", "谁负责什么")],
+  ["本机进程名额", topicRoute("资源调度与配置选择", "首轮规则--何时可以开始名额怎样分配")],
+  ["账号并发名额", topicRoute("资源调度与配置选择", "首轮规则--何时可以开始名额怎样分配")],
+  ["待核对", topicRoute("运行时与会话生命周期", "首轮规则--怎样核对进程并继续工作")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
   ["派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
   ["放行", topicRoute("门禁与成果验收", "验收条件与证据")],
@@ -953,6 +957,8 @@ function resolveViewHash(hash) {
   if (previousReference && previousTermRoutes.has(name)) return previousTermRoutes.get(name);
   if (section === "term" && knowledgeByName.has(name)) return knowledgeRoute(name);
   if ((section === "knowledge" || section === "term-table") && termsByName.has(name)) return termRoute(name);
+  if (section === "knowledge" && !knowledgeByName.has(name)) return "#knowledge";
+  if (section === "knowledge-group" && !cafeDesignKnowledge.some(group => group.title === name)) return "#knowledge";
   return hash;
 }
 
