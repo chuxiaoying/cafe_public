@@ -1,0 +1,177 @@
+/* 阅览器、案例效果和示意网页的调色板。 */
+:root {
+  color-scheme: light;
+  --paper: #f8fafc;
+  --surface: #ffffff;
+  --rail: #eaeff5;
+  --chrome: color-mix(in srgb, var(--paper) 86%, transparent);
+  --ink: #263140;
+  --navy: #172234;
+  --muted: #536171;
+  --line: #d5dee8;
+  --line-soft: #e4eaf1;
+  --line-strong: #adbacc;
+  --hover: #e0e7f0;
+  --active: #3b649b;
+  --active-strong: #263b57;
+  --active-bg: #d9e6f8;
+  --focus: var(--focus-on-light);
+  --focus-halo: color-mix(in srgb, var(--focus) 18%, transparent);
+  --row-hover: color-mix(in srgb, var(--rail) 55%, transparent);
+  --tooltip: var(--surface);
+  --shadow-soft: 0 1px 2px rgba(24, 30, 40, .04), 0 10px 30px rgba(24, 30, 40, .06);
+  --shadow-pop: 0 18px 48px rgba(24, 30, 40, .18);
+  --backdrop: rgba(23, 33, 48, .48);
+
+  --link-on-light: #244f94;
+  --term-on-light: #0b625e;
+  --instance-on-light: #69428d;
+  --focus-on-light: #2c60ac;
+  --link-on-dark: #b1ccff;
+  --term-on-dark: #94e5d7;
+  --instance-on-dark: #e7c4ff;
+  --focus-on-dark: #a6c6fd;
+  --link: var(--link-on-light);
+  --term: var(--term-on-light);
+  --instance: var(--instance-on-light);
+  --glossary-target: color-mix(in srgb, var(--active-bg) 45%, var(--surface));
+
+  --branch: #775020;
+  --parallel: #634198;
+  --added: #185534;
+  --removed: #982a3f;
+  --added-bg: #e6f6eb;
+  --removed-bg: #fcecee;
+  --added-mark: #c5e9d0;
+  --removed-mark: #f5cdd2;
+  --added-line: #76aa89;
+  --removed-line: #c38a91;
+
+  --human-ink: #664012;
+  --human-bg: #faedce;
+  --agent-ink: #503378;
+  --agent-bg: #eee4f9;
+  --engineering-ink: #17495f;
+  --engineering-bg: #d8ebf6;
+
+  --chat-agent-bg: #f4edf8;
+  --chat-agent-line: #ddcee9;
+  --chat-user-bg: #f9efda;
+  --chat-user-line: #ead9ac;
+
+  --runtime-bg: #101813;
+  --runtime-ink: #b3eab7;
+  --runtime-muted: #a9bbad;
+  --runtime-line: #70a982;
+  --runtime-id: #d2f9cb;
+  --runtime-new: #b8f7a0;
+  --runtime-add-bg: #203b28;
+  --runtime-add-ink: #baf1b4;
+  --runtime-update-bg: #383523;
+  --runtime-update-ink: #efd494;
+  --terminal-bg: #1e2530;
+  --terminal-ink: #dfe7f3;
+  --terminal-muted: #bbc9d8;
+  --terminal-prompt: #ffcc8e;
+  --terminal-command: #f3f7fc;
+
+  --mock-ink: #203833;
+  --mock-dark: #173b35;
+  --mock-green: #196957;
+  --mock-paper: #fffefa;
+  --mock-surface: #ffffff;
+  --mock-soft: #edf2eb;
+  --mock-line: #d9e4da;
+  --mock-muted: #476258;
+  --mock-inverse: #edf6ef;
+  --mock-inverse-muted: #d1e6d7;
+  --mock-selected: #2c5148;
+  --mock-selected-line: #c5e6d3;
+  --mock-account-line: #547b6e;
+  --mock-user-bg: #dceee3;
+  --mock-attachment-line: #9dbdaf;
+  --mock-history-paper: #f7fafb;
+  --mock-history-ink: #213c49;
+  --mock-history-line: #d6e2e7;
+  --mock-history-link: #365e7a;
+  --mock-history-status: #e1edf1;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151a22;
+  --surface: #1b222d;
+  --rail: #202a37;
+  --ink: #dee7f1;
+  --navy: #f3f7fc;
+  --muted: #a8b5c5;
+  --line: #334156;
+  --line-soft: #2b3748;
+  --line-strong: #576c86;
+  --hover: #29384b;
+  --active: #92abd1;
+  --active-strong: #e8efff;
+  --active-bg: #344967;
+  --tooltip: #222c3a;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .24);
+  --shadow-pop: 0 20px 56px rgba(0, 0, 0, .6);
+  --backdrop: rgba(0, 0, 0, .58);
+
+  --branch: #e5bc85;
+  --parallel: #d4b8ff;
+  --added: #a0e8be;
+  --removed: #ffabba;
+  --added-bg: #203a2d;
+  --removed-bg: #452b36;
+  --added-mark: #2a4837;
+  --removed-mark: #55323f;
+  --added-line: #76aa89;
+  --removed-line: #c38a91;
+
+  --human-ink: #f4d396;
+  --human-bg: #49391f;
+  --agent-ink: #e1c9ff;
+  --agent-bg: #3b2c51;
+  --engineering-ink: #b5ddf7;
+  --engineering-bg: #243d54;
+
+  --chat-agent-bg: #382d47;
+  --chat-agent-line: #655370;
+  --chat-user-bg: #3f3427;
+  --chat-user-line: #6d573b;
+}
+
+/* 网页稿按自身画面选色。终端与进程树固定使用深底。 */
+.mock-window {
+  --link: var(--link-on-light);
+  --term: var(--term-on-light);
+  --instance: var(--instance-on-light);
+  --focus: var(--focus-on-light);
+}
+:root[data-theme="dark"],
+.diff-hunk[data-effect="runtime"], .terminal-transcript,
+.mock-window :is(.mock-login-aside, .mock-sidebar, .mock-primary) {
+  --link: var(--link-on-dark);
+  --term: var(--term-on-dark);
+  --instance: var(--instance-on-dark);
+  --focus: var(--focus-on-dark);
+}
+
+/* 案例的效果类型通过卡片标题区区分。 */
+.diff-hunk[data-effect="table"] { --effect-head: #e9f2fb; --effect-line: #b7cce2; --effect-ink: #254d76; }
+.diff-hunk[data-effect="file"] { --effect-head: #fff1d9; --effect-line: #ddc193; --effect-ink: #795019; }
+.diff-hunk[data-effect="status"] { --effect-head: #e4f2ef; --effect-line: #acd0c8; --effect-ink: #205b51; }
+.diff-hunk[data-effect="message"] { --effect-head: #efe9fa; --effect-line: #c9badd; --effect-ink: #594478; }
+.diff-hunk[data-effect="branch"] { --effect-head: #faeaf0; --effect-line: #dcbac8; --effect-ink: #803e58; }
+.diff-hunk[data-effect="chat"] { --effect-head: #f8eee5; --effect-line: #dfc7b6; --effect-ink: #794630; }
+.diff-hunk[data-effect="terminal"] { --effect-head: #e8edf3; --effect-line: #b9c3d0; --effect-ink: #3a465b; }
+
+.diff-hunk[data-effect="runtime"] { --effect-head: #18291f; --effect-line: #355442; --effect-ink: #a2e4a7; }
+
+:root[data-theme="dark"] .diff-hunk[data-effect="table"] { --effect-head: #23354b; --effect-line: #415e79; --effect-ink: #bfdeff; }
+:root[data-theme="dark"] .diff-hunk[data-effect="file"] { --effect-head: #403424; --effect-line: #655037; --effect-ink: #f1d2a2; }
+:root[data-theme="dark"] .diff-hunk[data-effect="status"] { --effect-head: #213d37; --effect-line: #3b6259; --effect-ink: #a8e0d1; }
+:root[data-theme="dark"] .diff-hunk[data-effect="message"] { --effect-head: #372d49; --effect-line: #5a476f; --effect-ink: #e5d1ff; }
+:root[data-theme="dark"] .diff-hunk[data-effect="branch"] { --effect-head: #402f40; --effect-line: #69465f; --effect-ink: #f1c7df; }
+:root[data-theme="dark"] .diff-hunk[data-effect="chat"] { --effect-head: #3d3028; --effect-line: #624c3b; --effect-ink: #f4d2b8; }
+:root[data-theme="dark"] .diff-hunk[data-effect="terminal"] { --effect-head: #2b3748; --effect-line: #4a5b72; --effect-ink: #d4e1f3; }

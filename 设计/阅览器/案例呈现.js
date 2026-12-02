@@ -466,15 +466,10 @@ function dependencyGraph(rows, changes, index, title = "局部依赖图") {
   });
   const defs = svgElement("defs", {});
   drawing.append(defs);
-  const paints = {
-    "": { color: "#56717e" },
-    "+": { color: "#28724a", legend: "+ 新增" },
-    "-": { color: "#a22135", legend: "− 移除" },
-    "~": { color: "#a22135", legend: "~ 条件变更" }
-  };
+  const legends = { "+": "+ 新增", "-": "− 移除", "~": "~ 条件变更" };
   const signs = [...new Set(edges.map(({sign}) => sign))];
   for (const [signIndex, sign] of signs.entries()) {
-    const {color, legend} = paints[sign];
+    const legend = legends[sign];
     if (legend) {
       const label = element("span", "dependency-legend", legend);
       label.dataset.change = sign;
@@ -485,7 +480,7 @@ function dependencyGraph(rows, changes, index, title = "局部依赖图") {
       id: markerId, viewBox: "0 0 10 10", refX: 9, refY: 5,
       markerWidth: 14, markerHeight: 7, markerUnits: "userSpaceOnUse", orient: "auto"
     });
-    arrow.append(svgElement("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: color }));
+    arrow.append(svgElement("path", { class: "dependency-arrow", "data-change": sign, d: "M 0 0 L 10 5 L 0 10 z" }));
     defs.append(arrow);
     for (const edge of edges.filter(item => item.sign === sign)) {
       const from = positions.get(edge.from);
@@ -500,7 +495,7 @@ function dependencyGraph(rows, changes, index, title = "局部依赖图") {
       const path = svgElement("path", {
         class: "dependency-edge", "data-change": sign, d: route,
         "data-from": edge.from, "data-to": edge.to,
-        stroke: color, "marker-end": "url(#" + markerId + ")"
+        "marker-end": "url(#" + markerId + ")"
       });
       const condition = Array.isArray(edge.condition) ? edge.condition.join(" → ") : edge.condition;
       const tooltip = svgElement("title", {});

@@ -694,6 +694,7 @@ function buildGlossary() {
           : linkTo("查看首次出现的案例", exampleHash);
         const reference = element("p", "");
         reference.append(link);
+        if (table) annotateTerms(reference);
         block.append(reference);
       }
       const related = (entry.topics ?? []).map(id => topicById.get(id)).filter(Boolean);
@@ -1058,6 +1059,15 @@ let activeTerm;
 
 function annotateTerms(root, omittedName) {
   if (!root) return;
+  for (const link of root.querySelectorAll('a[href^="#term/"], a[href^="#term-table/"]')) {
+    const hash = link.hash;
+    const key = decoded(hash.slice(hash.indexOf("/") + 1));
+    const entry = hash.startsWith("#term/") ? termsByName.get(key) : caseTables.get(key);
+    if (entry) {
+      link.classList.add("term-link");
+      link.dataset.term = entry.name;
+    }
+  }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const pieces = [];
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
