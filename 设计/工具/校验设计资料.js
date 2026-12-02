@@ -166,8 +166,8 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
 }
 
 export async function checkDesign(design, groups, topicLinks, prose, sources) {
-  const { caseData, terms, knowledge } = sources;
-  const problems = checkDataShapes(caseData, terms, knowledge);
+  const { caseData, terms } = sources;
+  const problems = checkDataShapes(caseData, terms);
   if (problems.length) return problems;
   const { overview, stories, actors, chapters, sharedMaterials, views } = caseData;
   const topics = new Map(groups.flatMap(group => group.topics.map(topic => [topic.id, topic])));
@@ -182,7 +182,7 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
   const templates = new Set([...readerHtml.matchAll(/<template\b[^>]*\sid\s*=\s*["']([^"']+)["']/gi)]
     .map(match => match[1]));
   const implementation = new URL("../实现/", design).pathname;
-  const routes = new Set(["case", "topics", "terms", "knowledge"]);
+  const routes = new Set(["case", "topics", "terms"]);
   const links = [...topicLinks];
   const spellings = new Map();
   const caseTableNames = new Set();
@@ -206,27 +206,25 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
     }
   }
 
-  for (const [kind, catalog] of [["term", terms], ["knowledge", knowledge]]) {
-    for (const group of catalog) {
-      const groupRoute = kind + "-group/" + group.title;
-      if (routes.has(groupRoute)) problems.push(`词条分组「${group.title}」重名`);
-      routes.add(groupRoute);
-      for (const { name, aliases = [], topics: related = [], caseTable } of group.entries) {
-        const route = kind + "/" + name;
-        routes.add(route);
-        if (group.showCaseTables) {
-          tableTerms.add(name);
-          if (!name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
-          if (aliases.length) problems.push("数据表词条「" + name + "」只使用完整表名");
-        }
-        if (caseTable) termTableExamples.set(name, caseTable);
-        for (const spelling of [name, ...aliases]) {
-          const key = spelling.normalize("NFKC").toLowerCase();
-          if (spellings.has(key)) problems.push(`${route} 与 ${spellings.get(key)} 共用写法「${spelling}」`);
-          spellings.set(key, route);
-        }
-        for (const id of related) if (!topics.has(id)) problems.push(`${name} 引用了未登记的专题 ${id}`);
+  for (const group of terms) {
+    const groupRoute = "term-group/" + group.title;
+    if (routes.has(groupRoute)) problems.push(`词条分组「${group.title}」重名`);
+    routes.add(groupRoute);
+    for (const { name, aliases = [], topics: related = [], caseTable } of group.entries) {
+      const route = "term/" + name;
+      routes.add(route);
+      if (group.showCaseTables) {
+        tableTerms.add(name);
+        if (!name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
+        if (aliases.length) problems.push("数据表词条「" + name + "」只使用完整表名");
       }
+      if (caseTable) termTableExamples.set(name, caseTable);
+      for (const spelling of [name, ...aliases]) {
+        const key = spelling.normalize("NFKC").toLowerCase();
+        if (spellings.has(key)) problems.push(`${route} 与 ${spellings.get(key)} 共用写法「${spelling}」`);
+        spellings.set(key, route);
+      }
+      for (const id of related) if (!topics.has(id)) problems.push(`${name} 引用了未登记的专题 ${id}`);
     }
   }
 
@@ -285,7 +283,7 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
     else if (!tableTerms.has(table)) problems.push("数据表词条「" + table + "」应在「数据表」分组");
   }
 
-  checkTermUse(caseData, terms, knowledge, caseTableNames, prose, problems);
+  checkTermUse(caseData, terms, caseTableNames, prose, problems);
 
   for (const block of [...overview, ...Object.values(sharedMaterials)]) {
     for (const { href, title } of block.links ?? []) links.push([href, "案例概览或共享材料", title]);
@@ -318,15 +316,12 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
     page.hash = "";
     const route = page.href === reader.href ? fragment : "";
     const termName = route.match(/^(?:term|term-table)\/(.+)$/)?.[1];
-    const named = spellings.get(label?.trim().normalize("NFKC").toLowerCase());
     if (page.pathname === implementation.slice(0, -1) || page.pathname.startsWith(implementation)) {
       problems.push(`${context} 引用了实现区 ${href}`);
     } else if (route && !routes.has(route)) {
       problems.push(`${context} 无法定位 ${route}`);
     } else if (termName && label?.trim() !== termName) {
       problems.push(`${context} 中指向词条「${termName}」的链接应写作「${termName}」，实际写作「${label}」`);
-    } else if (route.startsWith("knowledge/") && named && route !== named) {
-      problems.push(`${context} 中「${label}」应链接到 ${named}，实际链接到 ${route}`);
     } else {
       try { await access(page); } catch { problems.push(`${context} 找不到 ${href}`); }
     }

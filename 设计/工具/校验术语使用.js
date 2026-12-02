@@ -58,10 +58,9 @@ function* caseText({ title, summary, overview, stories, chapters, actors, shared
   }
 }
 
-export function checkTermUse(caseData, terms, knowledge, tables, prose, problems) {
+export function checkTermUse(caseData, terms, tables, prose, problems) {
   const required = new Map(terms.flatMap(group => group.entries.map(entry => [entry.name.toLowerCase(), entry.name])));
-  const candidates = [terms, knowledge].flatMap(groups => groups.flatMap(group =>
-    group.entries.flatMap(entry => [entry.name, ...(entry.aliases ?? [])])));
+  const candidates = terms.flatMap(group => group.entries.flatMap(entry => [entry.name, ...(entry.aliases ?? [])]));
   const variants = [...new Set([...candidates, ...tables].map(name => name.toLowerCase()))]
     .sort((left, right) => right.length - left.length)
     .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));

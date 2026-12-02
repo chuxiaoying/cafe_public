@@ -104,20 +104,19 @@ const caseSchema = record({
   actors: map(record({ kind: { enum: ["human", "agent", "engineering"] }, label: text }, { name: text, instance: text })),
   sharedMaterials: map(sharedMaterial),
 });
-const glossarySchema = allowCaseTables => list(record({
+const glossarySchema = list(record({
   title: text,
   entries: list(record({ name: text, meaning: text }, {
-    aliases: names, topics: names, ...(allowCaseTables ? { caseTable: text } : {}),
+    aliases: names, topics: names, caseTable: text,
   })),
-}, allowCaseTables ? { showCaseTables: flag } : {}));
+}, { showCaseTables: flag }));
 
 const ajv = new Ajv({
   allErrors: true, discriminator: true, allowUnionTypes: true, strict: true, strictRequired: false, strictTuples: false,
 });
 const checks = [
   ["数据/案例.js", ajv.compile(caseSchema)],
-  ["数据/术语.js", ajv.compile(glossarySchema(true))],
-  ["数据/常识.js", ajv.compile(glossarySchema(false))],
+  ["数据/术语.js", ajv.compile(glossarySchema)],
 ];
 
 function describe(error) {
@@ -135,8 +134,8 @@ function describe(error) {
   return error.message;
 }
 
-export function checkDataShapes(caseData, terms, knowledge) {
-  const inputs = [caseData, terms, knowledge];
+export function checkDataShapes(caseData, terms) {
+  const inputs = [caseData, terms];
   return checks.flatMap(([file, validate], index) => {
     if (validate(inputs[index])) return [];
     return validate.errors.map(error => `[结构] ${file}#${error.instancePath || "/"} ${describe(error)}`);

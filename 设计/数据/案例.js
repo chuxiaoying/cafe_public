@@ -10,7 +10,7 @@ globalThis.cafeTimelineData = {
       "terms": [
         {
           "term": "代理人 Agent 制定任务图",
-          "meaning": "Cafe 为代理人 Agent 加载该会话指定的 Skill。代理人 Agent 据此复用适用的团队 SOP，遇到需要确认的流程再和用户商定。代理人 Agent 结合本次需求与仓库制定可修改的任务图（workflow），并负责每次分配任务时给出的要求、材料、可用工具和权限，以及指导干活 Agent 的 Skill。任务图声明依赖、输入输出和验收条件。父任务组织工作，干活 Agent 完成叶子任务，集成本身也是一项工作。验收任务属于被验收的节点，交付前还要验收整单成果。"
+          "meaning": "Cafe 为代理人 Agent 加载该会话指定的操作指引（Skill）。代理人 Agent 据此复用适用的团队标准操作流程（SOP），遇到需要确认的流程再和用户商定。代理人 Agent 结合本次需求与仓库制定可修改的任务图（workflow），并负责每次分配任务时给出的要求、材料、可用工具和权限，以及指导干活 Agent 的 Skill。任务图声明依赖、输入输出和验收条件。父任务组织工作，干活 Agent 完成叶子任务，集成本身也是一项工作。验收任务属于被验收的节点，交付前还要验收整单成果。"
         },
         {
           "term": "监视器推进任务图",
@@ -38,7 +38,6 @@ globalThis.cafeTimelineData = {
       "links": [
         {"title": "专题目录", "href": "#topics"},
         {"title": "术语表", "href": "#terms"},
-        {"title": "常识表", "href": "#knowledge"},
         {"title": "时间线校验规则", "href": "#topic/%E6%97%B6%E9%97%B4%E7%BA%BF%E8%AE%BE%E8%AE%A1%E4%B8%8E%E6%A0%A1%E9%AA%8C%E8%A7%84%E5%88%99"}
       ]
     }
@@ -582,7 +581,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "用户",
               "action": "交出需求和空仓库",
-              "description": "用户在自己的代理人会话发送 PRD 和空仓库链接，授权在这个仓库的工作分支开发，并将体验版提交推到指定分支。Cafe 把消息和附件登记到该会话。",
+              "description": "用户在自己的代理人会话发送产品需求文档（PRD）和空仓库链接，授权在这个仓库的工作分支开发，并将体验版提交推到指定分支。Cafe 把消息和附件登记到该会话。",
               "changes": [
                 {"type": "chat", "target": "委托对话", "text": "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"},
                 {"type": "message", "target": "代理人会话01 / 收到消息", "text": "首条消息已登记", "facts": [["账号", "user01"], ["材料", "PRD、空仓库链接"]]},
@@ -765,6 +764,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "worker01",
               "action": "开始领域建模",
+              "description": "干活 Agent 01 梳理问诊和消息之间的关系，以及问诊状态怎样变化。生成的领域模型供后续页面和服务设计使用。",
               "changes": [{"type": "file", "target": "建模工作区", "entries": [["+", "设计/领域模型.md"]]}],
               "materials": [{"title": "设计/领域模型.md", "text": "# 领域模型 · 草稿\n\n问诊：贯穿发起、进行和结束。\n消息：属于一次问诊。\n历史记录：用于查阅已结束的问诊。"}]
             },
@@ -1336,6 +1336,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "worker06",
               "action": "提交领域服务设计",
+              "description": "干活 Agent 06 交代可以查询哪些问诊、什么情况下要拒绝写入。后续接口设计再确定怎样调用这些业务操作。",
               "parallel": true,
               "changes": [
                 {

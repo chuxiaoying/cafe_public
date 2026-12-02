@@ -134,7 +134,6 @@ const sources = {};
 for (const [key, file, name] of [
   ["caseData", "数据/案例.js", "cafeTimelineData"],
   ["terms", "数据/术语.js", "cafeDesignTerms"],
-  ["knowledge", "数据/常识.js", "cafeDesignKnowledge"],
 ]) {
   try {
     sources[key] = await readDesignData(file, name);
@@ -142,7 +141,7 @@ for (const [key, file, name] of [
     warnings.push(`[结构] ${file} 无法读取数据（${error.message}）`);
   }
 }
-if (Object.keys(sources).length === 3) warnings.push(...await checkDesign(design, groups, links, prose, sources));
+if (Object.keys(sources).length === 2) warnings.push(...await checkDesign(design, groups, links, prose, sources));
 
 const content = "// 由工具/生成专题数据.js 从专题 Markdown 生成。\nglobalThis.cafeDesignTopics = " +
   JSON.stringify(groups, null, 2) + ";\n";

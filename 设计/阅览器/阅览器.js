@@ -1,4 +1,4 @@
-if (!globalThis.cafeTimelineData || !globalThis.cafeDesignTopics || !globalThis.cafeDesignTerms || !globalThis.cafeDesignKnowledge) {
+if (!globalThis.cafeTimelineData || !globalThis.cafeDesignTopics || !globalThis.cafeDesignTerms) {
   document.getElementById("data-error").hidden = false;
   throw new Error("设计数据未能加载");
 }
@@ -30,7 +30,6 @@ const events = [];
 const caseRoutes = new Map();
 const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(topic => [topic.id, topic])));
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
-const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const previousTermRoutes = new Map([
   ["用户", topicRoute("多用户与任务隔离", "身份和归属")],
   ["门禁", topicRoute("门禁与成果验收", "验收条件与证据")],
@@ -52,6 +51,18 @@ const previousTermRoutes = new Map([
   ["本机进程名额", topicRoute("资源调度与配置选择", "首轮规则--何时可以开始名额怎样分配")],
   ["账号并发名额", topicRoute("资源调度与配置选择", "首轮规则--何时可以开始名额怎样分配")],
   ["待核对", topicRoute("运行时与会话生命周期", "首轮规则--怎样核对进程并继续工作")],
+  ["Agent", topicRoute("运行时与会话生命周期", "cafe-与-agent-容器的分工")],
+  ["Skill", topicRoute("代理人Skill设计", "代理人-agent-怎样学会用-cafe-做事")],
+  ["推理档位", topicRoute("资源调度与配置选择", "先检查哪些配置可用再按策略排序")],
+  ["进程树", topicRoute("运行时与会话生命周期", "会话与进程")],
+  ["工作区", topicRoute("委托与任务上下文", "把任务交给干活-agent-时要提供什么")],
+  ["限流", topicRoute("资源调度与配置选择", "怎样测耗时检查配置是否可用")],
+  ["分支头", topicRoute("Git权限与交付", "首轮规则--推送核对和收尾")],
+  ["提交 SHA", topicRoute("Git权限与交付", "首轮规则--推送核对和收尾")],
+  ["PRD", topicRoute("委托与任务上下文", "案例--从一句先开工到有据可查")],
+  ["SOP", topicRoute("委托与任务上下文", "从团队-sop-到本次任务图")],
+  ["领域建模", actionRoute("delivery", "worker01", "开始领域建模")],
+  ["领域服务设计", actionRoute("delivery", "worker06", "提交领域服务设计")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
   ["派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
   ["放行", topicRoute("门禁与成果验收", "验收条件与证据")],
@@ -101,7 +112,7 @@ let activeView;
 let selectedCase;
 let caseHash;
 let activeReference;
-const queries = { topics: "", terms: "", knowledge: "" };
+const queries = { topics: "", terms: "" };
 let focusEntries = [];
 let focusIndex = -1;
 try {
@@ -112,10 +123,11 @@ try {
         typeof entry.query === "string")) {
     for (const [index, entry] of savedHistory.entries.entries()) {
       const hash = resolveViewHash(entry.hash);
-      if (focusEntries.at(-1)?.hash !== hash) focusEntries.push({ hash, query: entry.query });
+      const query = modeFor(entry.hash) === modeFor(hash) ? entry.query : "";
+      if (focusEntries.at(-1)?.hash !== hash) focusEntries.push({ hash, query });
       if (index === savedHistory.index) {
         focusIndex = focusEntries.length - 1;
-        focusEntries[focusIndex].query = entry.query;
+        focusEntries[focusIndex].query = query;
       }
     }
   }
@@ -141,14 +153,6 @@ function termGroupRoute(title) {
   return "#term-group/" + encodeURIComponent(title);
 }
 
-function knowledgeRoute(name) {
-  return "#knowledge/" + encodeURIComponent(name);
-}
-
-function knowledgeGroupRoute(title) {
-  return "#knowledge-group/" + encodeURIComponent(title);
-}
-
 function decoded(value) {
   try { return decodeURIComponent(value); } catch { return value; }
 }
@@ -156,7 +160,6 @@ function decoded(value) {
 function modeFor(hash) {
   if (hash === "#topics" || hash.startsWith("#topic/")) return "topics";
   if (hash === "#terms" || hash.startsWith("#term/") || hash.startsWith("#term-group/") || hash.startsWith("#term-table/")) return "terms";
-  if (hash === "#knowledge" || hash.startsWith("#knowledge/") || hash.startsWith("#knowledge-group/")) return "knowledge";
   return "case";
 }
 
@@ -598,7 +601,7 @@ function referenceLinks() {
 
 function isGroupReference(link) {
   const href = link.getAttribute("href");
-  return href.startsWith("#term-group/") || href.startsWith("#knowledge-group/");
+  return href.startsWith("#term-group/");
 }
 
 function focusReference(link) {
@@ -612,7 +615,7 @@ function writeReferenceNav(mode) {
   const focusedRoute = document.activeElement?.closest?.("#reference-nav a[href]")?.getAttribute("href") ?? null;
   referenceNav.replaceChildren();
   const query = searchable(queries[mode]);
-  const groups = mode === "topics" ? cafeDesignTopics : mode === "knowledge" ? cafeDesignKnowledge : glossaryGroups;
+  const groups = mode === "topics" ? cafeDesignTopics : glossaryGroups;
   for (const group of groups) {
     const items = mode === "topics" ? group.topics : group.entries;
     const matches = items.filter(item => searchable(mode === "topics"
@@ -624,7 +627,7 @@ function writeReferenceNav(mode) {
     if (mode === "topics") {
       heading.textContent = group.title;
     } else {
-      const groupLink = linkTo(group.title, mode === "knowledge" ? knowledgeGroupRoute(group.title) : termGroupRoute(group.title));
+      const groupLink = linkTo(group.title, termGroupRoute(group.title));
       if (group === activeReference) groupLink.setAttribute("aria-current", "location");
       heading.append(groupLink);
     }
@@ -633,7 +636,6 @@ function writeReferenceNav(mode) {
     for (const item of matches) {
       const row = element("li", "");
       const link = mode === "topics" ? linkTo(item.title, topicRoute(item.id))
-        : mode === "knowledge" ? linkTo(item.name, knowledgeRoute(item.name))
         : linkTo(item.name, glossaryEntryRoute(item));
       if (item === activeReference) link.setAttribute("aria-current", "location");
       row.append(link);
@@ -744,66 +746,6 @@ function revealReference(element, mode) {
   if (delta) detail.scrollTop += delta;
 }
 
-function buildKnowledge() {
-  const article = element("article", "topic-article knowledge-article");
-  const title = element("h1", "", "常识表");
-  title.id = "detail-title";
-  title.tabIndex = -1;
-  const outline = element("nav", "topic-outline");
-  outline.setAttribute("aria-label", "常识文档内跳转");
-  article.append(title, outline);
-  for (const group of cafeDesignKnowledge) {
-    const groupHash = knowledgeGroupRoute(group.title);
-    outline.append(linkTo(group.title, groupHash));
-    const section = element("section", "knowledge-group");
-    const heading = element("h2", "", group.title);
-    heading.id = decoded(groupHash.slice(1));
-    section.append(heading);
-    for (const entry of group.entries) {
-      const block = element("section", "knowledge-entry");
-      const term = element("h3", "", entry.name);
-      term.id = decoded(knowledgeRoute(entry.name).slice(1));
-      block.append(term);
-      if (entry.aliases?.length) block.append(element("p", "term-aliases", entry.aliases.join(" · ")));
-      const meaning = element("p", "term-definition", entry.meaning);
-      annotateTerms(meaning, entry.name);
-      block.append(meaning);
-      const related = (entry.topics ?? []).map(id => topicById.get(id)).filter(Boolean);
-      if (related.length) {
-        const links = element("div", "glossary-references");
-        links.append(element("span", "", "相关专题"));
-        for (const topic of related) links.append(linkTo(topic.title, topicRoute(topic.id)));
-        block.append(links);
-      }
-      section.append(block);
-    }
-    article.append(section);
-  }
-  return article;
-}
-
-function showKnowledge(hash, keepNavFocus = false, scrollMode = "start") {
-  const key = decoded(hash.split("/")[1] ?? "");
-  activeReference = hash.startsWith("#knowledge-group/")
-    ? cafeDesignKnowledge.find(group => group.title === key) : knowledgeByName.get(key);
-  position.textContent = "常识";
-  detailBody.className = "detail-body reference-content";
-  if (!detailBody.querySelector(".knowledge-article")) detailBody.replaceChildren(buildKnowledge());
-  const target = activeReference && document.getElementById(decoded(hash.slice(1)));
-  const card = target?.closest(".knowledge-entry");
-  for (const marked of detailBody.querySelectorAll("[data-glossary-target]")) marked.removeAttribute("data-glossary-target");
-  if (target) {
-    (card ?? target).dataset.glossaryTarget = "";
-    if (!keepNavFocus) {
-      target.tabIndex = -1;
-      target.focus({preventScroll: true});
-    }
-    if (scrollMode !== "none") revealReference(card ?? target, scrollMode);
-  } else {
-    detail.scrollTop = 0;
-  }
-}
-
 function showTopic(hash) {
   const [, rawId, rawSection] = hash.split("/");
   const id = decoded(rawId ?? "");
@@ -856,7 +798,7 @@ let referenceActivation = null;
 let pendingReferenceFocus = null;
 
 function previewReference(link) {
-  if (!link || (activeView !== "terms" && activeView !== "knowledge")) return;
+  if (!link || activeView !== "terms") return;
   const href = link.getAttribute("href");
   if (!href) return;
   if (location.hash !== href) {
@@ -866,8 +808,7 @@ function previewReference(link) {
     if (item === link) item.setAttribute("aria-current", "location");
     else item.removeAttribute("aria-current");
   }
-  if (activeView === "terms") showGlossary(href, true, "nearest");
-  else showKnowledge(href, true, "nearest");
+  showGlossary(href, true, "nearest");
   recordFocus(href);
 }
 
@@ -882,7 +823,6 @@ function showReference(mode, hash, restoreFocus = false) {
   referenceActivation = null;
   pendingReferenceFocus = fromNav ? hash : null;
   if (mode === "terms") showGlossary(hash, fromNav || restoreFocus);
-  else if (mode === "knowledge") showKnowledge(hash, fromNav || restoreFocus);
   else showTopic(hash);
   writeReferenceNav(mode);
   pendingReferenceFocus = null;
@@ -947,18 +887,15 @@ function resolveViewHash(hash) {
   }
   // Move bookmarked entries with their definition when the catalog changes.
   const topicName = name === "一体机codex进程生命周期" ? "运行时与会话生命周期" : name;
-  const previousReference = section === "term" || section === "term-table" ||
-    (section === "knowledge" && !knowledgeByName.has(name));
+  const previousReference = ["term", "term-table", "knowledge"].includes(section);
   if (section === "topic") {
     return previousTopicSections.get(topicName + "/" + heading) ??
       (topicName !== name ? topicRoute(topicName, heading) : hash);
   }
   if (section === "term-group" && name === "数据结构") return "#terms";
   if (previousReference && previousTermRoutes.has(name)) return previousTermRoutes.get(name);
-  if (section === "term" && knowledgeByName.has(name)) return knowledgeRoute(name);
   if ((section === "knowledge" || section === "term-table") && termsByName.has(name)) return termRoute(name);
-  if (section === "knowledge" && !knowledgeByName.has(name)) return "#knowledge";
-  if (section === "knowledge-group" && !cafeDesignKnowledge.some(group => group.title === name)) return "#knowledge";
+  if (section === "knowledge" || section === "knowledge-group") return "#terms";
   return hash;
 }
 
@@ -977,11 +914,9 @@ function showView(requestedHash, { initial = false, fromHistory = false, focusCa
   hint.hidden = false;
   hint.textContent = isCase ? "↑↓ 切换节点 · ←→ 展开或收起 · ⌘↑↓ 滚动正文"
     : activeView === "terms" ? "↑↓ 浏览词条 · Esc 回到搜索"
-    : activeView === "knowledge" ? "↑↓ 浏览常识 · Esc 回到搜索"
     : "↑↓ 遍历专题 · Enter 打开 · Esc 回到搜索";
   hint.textContent += " · ⌘←/→ 焦点历史";
-  navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录"
-    : activeView === "knowledge" ? "常识索引" : "术语索引";
+  navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录" : "术语索引";
   for (const link of modeLinks) {
     if (link.dataset.view === activeView) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -989,12 +924,13 @@ function showView(requestedHash, { initial = false, fromHistory = false, focusCa
   if (isCase) {
     const node = (initial && (!hash || hash === saved.caseHash) ? nodes.get(saved.node) : undefined)
       ?? caseRoutes.get(hash) ?? selectedCase ?? rootStory;
-    const open = initial ? Boolean(saved.detailOpen && node.hash === saved.node) : Boolean(hash && hash !== "#case");
+    const open = initial && hash === requestedHash
+      ? Boolean(saved.detailOpen && node.hash === saved.node) : Boolean(hash && hash !== "#case");
     const focus = (initial || fromHistory || focusCase) && (!mobile.matches || !open);
     selectCase(node, { focus, open, updateHash: false });
   } else {
     caseTab.href = caseHash || saved.caseHash || "#case";
-    const label = activeView === "topics" ? "筛选专题" : activeView === "knowledge" ? "搜索常识" : "搜索术语";
+    const label = activeView === "topics" ? "筛选专题" : "搜索术语";
     filterLabel.textContent = label;
     filterInput.placeholder = label + "…";
     const storedFocus = focusEntries[focusIndex];
@@ -1008,7 +944,7 @@ function showView(requestedHash, { initial = false, fromHistory = false, focusCa
 }
 
 function renderReferenceMode(hash, restoreFocus) {
-  setDetailOpen(activeView === "terms" || activeView === "knowledge" || hash.startsWith("#topic/"));
+  setDetailOpen(activeView === "terms" || hash.startsWith("#topic/"));
   showReference(activeView, hash, restoreFocus);
 }
 
@@ -1092,15 +1028,6 @@ const termLookup = new Map();
 for (const entry of glossary) {
   for (const word of [entry.name, ...(entry.aliases ?? [])]) termLookup.set(word.toLowerCase(), entry);
 }
-const knowledgeLookup = new Map();
-for (const group of cafeDesignKnowledge) {
-  for (const entry of group.entries) {
-    for (const word of [entry.name, ...(entry.aliases ?? [])]) {
-      const key = word.toLowerCase();
-      if (!termLookup.has(key)) knowledgeLookup.set(key, entry);
-    }
-  }
-}
 const numberedTerms = new Map([
   ["worker", "干活 Agent"],
   ["干活 agent", "干活 Agent"],
@@ -1111,7 +1038,7 @@ const numberedTerms = new Map([
 ]);
 const escapePattern = word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const byLength = (left, right) => right.length - left.length;
-const variants = [...new Set([...termLookup.keys(), ...caseTableLookup.keys(), ...knowledgeLookup.keys()])]
+const variants = [...new Set([...termLookup.keys(), ...caseTableLookup.keys()])]
   .sort(byLength).map(escapePattern);
 const instanceNames = [...caseInstances].filter(([, declaration]) => declaration).map(([name]) => name).sort(byLength);
 const inlineInstances = instanceNames.filter(name => /[\d/]/.test(name)).map(escapePattern);
@@ -1134,7 +1061,7 @@ function annotateTerms(root, omittedName) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const pieces = [];
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (text.parentElement.closest("pre:not(.material-excerpt), code, svg, .term-link, .knowledge-link, .instance-link, .sr-only")) continue;
+    if (text.parentElement.closest("pre:not(.material-excerpt), code, svg, .term-link, .instance-link, .sr-only")) continue;
     pieces.push(text);
   }
   for (const node of pieces) {
@@ -1160,20 +1087,13 @@ function annotateTerms(root, omittedName) {
         }
         continue;
       }
-      const knowledge = knowledgeLookup.get(word);
       const entry = termLookup.get(word) ?? caseTableLookup.get(word) ??
-        termsByName.get(numberedTerms.get(word.replace(/ ?[0-9]+$/, ""))) ?? knowledge;
+        termsByName.get(numberedTerms.get(word.replace(/ ?[0-9]+$/, "")));
       if (!entry) continue;
-      const kind = entry === knowledge ? "knowledge" : "term";
       if (entry.name === omittedName) continue;
-      const link = element(insideControl ? "span" : "a", kind === "knowledge" ? "knowledge-link" : "term-link", match[0]);
-      if (kind === "knowledge") {
-        link.dataset.knowledge = entry.name;
-        if (!insideControl) link.href = knowledgeRoute(entry.name);
-      } else {
-        link.dataset.term = entry.name;
-        if (!insideControl) link.href = glossaryEntryRoute(entry);
-      }
+      const link = element(insideControl ? "span" : "a", "term-link", match[0]);
+      link.dataset.term = entry.name;
+      if (!insideControl) link.href = glossaryEntryRoute(entry);
       fragment.append(value.slice(start, begin), link);
       start = end;
     }
@@ -1191,17 +1111,15 @@ function hideTerm() {
 }
 
 function showTerm(term) {
-  const knowledge = term?.dataset.knowledge;
   const name = term?.dataset.term;
-  const entry = knowledge ? knowledgeByName.get(knowledge) : termsByName.get(name) ?? caseTables.get(name);
+  const entry = termsByName.get(name) ?? caseTables.get(name);
   if (!entry || activeTerm === term) return;
   hideTerm();
   activeTerm = term;
   const host = webDesignDialog.open && webDesignDialog.contains(term) ? webDesignDialog : document.body;
   if (tooltip.parentElement !== host) host.append(tooltip);
   term.setAttribute("aria-describedby", tooltip.id);
-  tooltip.dataset.kind = knowledge ? "knowledge" : "term";
-  const label = knowledge ? "常识" : entry.caseHash ? "数据表" : "术语";
+  const label = entry.caseHash ? "数据表" : "术语";
   tooltip.replaceChildren(element("strong", "", entry.name),
     element("span", "term-tooltip-kind", label),
     element("p", "", entry.meaning ?? "表条目链接到本表首次出现的案例。"),
@@ -1215,12 +1133,12 @@ function showTerm(term) {
   tooltip.style.top = top + "px";
 }
 
-document.addEventListener("pointerover", event => showTerm(event.target.closest?.(".term-link, .knowledge-link")));
+document.addEventListener("pointerover", event => showTerm(event.target.closest?.(".term-link")));
 document.addEventListener("pointerout", event => {
   if (activeTerm?.contains(event.target) &&
       (!(event.relatedTarget instanceof Node) || !activeTerm.contains(event.relatedTarget))) hideTerm();
 });
-document.addEventListener("focusin", event => showTerm(event.target.closest?.(".term-link, .knowledge-link")));
+document.addEventListener("focusin", event => showTerm(event.target.closest?.(".term-link")));
 document.addEventListener("focusout", event => {
   if (activeTerm?.contains(event.target)) hideTerm();
 });
@@ -1235,15 +1153,14 @@ document.addEventListener("click", event => {
     showView(instance.hash, { focusCase: true });
     return;
   }
-  const term = event.target.closest?.(".term-link, .knowledge-link");
+  const term = event.target.closest?.(".term-link");
   if (!term) return;
   if (webDesignDialog.open && (term.tagName === "A" || event.metaKey || event.ctrlKey)) webDesignDialog.close();
   if (!(event.metaKey || event.ctrlKey)) return;
   event.preventDefault();
   event.stopPropagation();
   const name = term.dataset.term;
-  location.hash = term.dataset.knowledge ? knowledgeRoute(term.dataset.knowledge)
-    : glossaryEntryRoute(termsByName.get(name) ?? caseTables.get(name));
+  location.hash = glossaryEntryRoute(termsByName.get(name) ?? caseTables.get(name));
 }, true);
 
 annotateTerms(tree);

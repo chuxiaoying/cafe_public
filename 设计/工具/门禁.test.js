@@ -60,14 +60,15 @@ test("当前设计目录通过零警告门禁", () => {
   assert.match(result.stdout, /通过（0 warning）/);
 });
 
-test("错误词条目标和省略表字的链接都会失败", async t => {
+test("错误词条目标、省略表字和已移除的入口都会失败", async t => {
   const directory = await fixture(t);
   await edit(directory, topic, text => text + "\n" +
     "[任务表](../index.html#term/任务事件表)\n\n" +
     "[任务事件](../index.html#term/任务事件表)\n\n" +
-    "[任务事件表](../index.html#term/不存在的词条)\n");
+    "[任务事件表](../index.html#term/不存在的词条)\n\n" +
+    "[分支头](../index.html#knowledge/分支头)\n");
   fails(run(directory, "--check"), /应写作「任务事件表」，实际写作「任务表」/,
-    /应写作「任务事件表」，实际写作「任务事件」/, /无法定位 term\/不存在的词条/);
+    /应写作「任务事件表」，实际写作「任务事件」/, /无法定位 term\/不存在的词条/, /无法定位 knowledge\/分支头/);
 });
 
 test("只在定义、别名、代码或链接地址里出现的术语仍然未使用", async t => {

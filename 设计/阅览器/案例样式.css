@@ -212,7 +212,6 @@
     --mock-ink: #203833; --mock-dark: #173b35; --mock-green: #196957;
     --mock-paper: #fffefa; --mock-soft: #edf2eb; --mock-line: #d9e4da;
     --term: #126062; --term-bg: #e8f2ef;
-    --knowledge: #34588e; --knowledge-bg: #e8eff9;
     display: grid; min-height: 28em; background: var(--mock-paper); color: var(--mock-ink);
     font: 1.8cqi/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   }
@@ -247,7 +246,6 @@
   .mock-primary { padding: .6em .93em; border-radius: .38em; background: var(--mock-green); color: #fff; text-align: center; font-weight: 640; }
   .mock-window :is(.mock-login-aside, .mock-sidebar, .mock-primary) {
     --term: #b1f4e6; --term-bg: #173b35;
-    --knowledge: #deebff; --knowledge-bg: #173b35;
   }
   .mock-login-body .mock-primary { display: block; }
   .mock-chat { grid-template-columns: minmax(0, .24fr) minmax(0, .76fr); }
