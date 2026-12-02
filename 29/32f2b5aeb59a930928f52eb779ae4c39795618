@@ -1,0 +1,37 @@
+设计/工作流行为约定.md
+  s_a5107de38206bf::t_3f05f176686d16 22
+设计/一体机codex进程生命周期.md
+  s_a5107de38206bf::t_820803d01163cf 7-9,21
+设计/Git权限与交付.md
+  s_a5107de38206bf::t_820803d01163cf 17,21
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_b49a2ec9979263 709-712,716-721,800,1284,1286,1288-1289,1319,1384,1487
+设计/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_820803d01163cf 7-17
+设计/任务图与增量调度.md
+  s_a5107de38206bf::t_820803d01163cf 16
+设计/资源调度与配置选择.md
+  s_a5107de38206bf::t_3f05f176686d16 15
+  s_a5107de38206bf::t_bce51f1318c39e 19
+  s_a5107de38206bf::t_820803d01163cf 10,16-18,20-22
+设计/代理人Skill设计.md
+  s_a5107de38206bf::t_820803d01163cf 7-8
+设计/门禁与成果验收.md
+  s_a5107de38206bf::t_820803d01163cf 15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2932f2b5aeb59a930928f52eb779ae4c39795618",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
