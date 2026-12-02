@@ -4,6 +4,75 @@ import "../数据/案例.js";
 import "../数据/术语.js";
 import "../数据/常识.js";
 
+function checkCaseRows(chapters, stories, sharedMaterials, problems) {
+  const actions = new Map(chapters.map(chapter => [
+    chapter.id, chapter.phases.flatMap(phase => phase.events),
+  ]));
+  const all = [...actions.values()].flat();
+  const detached = new Set();
+  for (const line of stories.lines) {
+    for (const source of line.sources.filter(source => source.takeFromParent)) {
+      const entries = actions.get(source.chapter) ?? [];
+      const findAnchor = id => {
+        const anchor = stories.anchors[id];
+        return anchor?.source === source.chapter
+          ? entries.findIndex(entry => (entry.id ?? entry.action) === anchor.action)
+          : -1;
+      };
+      const first = source.after ? findAnchor(source.after) + 1 : 0;
+      const end = source.before ? findAnchor(source.before) : entries.length;
+      if ((source.after && first === 0) || end <= first) {
+        problems.push(`${line.title} 找不到主线分叉或返回动作`);
+        continue;
+      }
+      for (const entry of entries.slice(first, end)) detached.add(entry);
+    }
+  }
+
+  const paths = [["含支线的案例顺序", all]];
+  if (detached.size) paths.push(["跳过分叉的主线", all.filter(entry => !detached.has(entry))]);
+  for (const [path, entries] of paths) {
+    const tables = new Map();
+    for (const entry of entries) {
+      for (const change of entry.changes.filter(change => change.type === "table")) {
+        const { target, columns, rowsFrom } = change;
+        const rows = change.rows ?? sharedMaterials[rowsFrom]?.edges?.map(({ from, to, mode, condition }) =>
+          ["+", to, from, mode, condition]) ?? [];
+        const keyFields = ["任务依赖表", "任务事件处理表"].includes(target) ? 2 : 1;
+        if (!tables.has(target)) tables.set(target, new Map());
+        const table = tables.get(target);
+
+        for (const [op, ...values] of rows) {
+          const key = JSON.stringify(values.slice(0, keyFields));
+          const context = `${path} / ${entry.action} / ${target} ${key}`;
+          const previous = table.get(key);
+          if (values.length !== columns.length) problems.push(`${context} 的值与列数不符`);
+          if (op === "+" ? previous : !previous) {
+            problems.push(`${context} ${op === "+" ? "重复新增" : "此前尚未登记"}`);
+            continue;
+          }
+          if (op === "-") {
+            table.delete(key);
+            continue;
+          }
+          const fields = previous ?? new Map();
+          for (const [index, value] of values.entries()) {
+            const field = columns[index];
+            if (Array.isArray(value)) {
+              const [before, after] = value;
+              if (fields.has(field) && fields.get(field) !== before) problems.push(`${context} 的「${field}」旧值与上一步不一致`);
+              fields.set(field, after);
+            } else {
+              fields.set(field, value);
+            }
+          }
+          table.set(key, fields);
+        }
+      }
+    }
+  }
+}
+
 export async function checkDesign(design, groups) {
   const { overview, stories, actors, chapters, sharedMaterials, views } = globalThis.cafeTimelineData;
   const topics = new Map(groups.flatMap(group => group.topics.map(topic => [topic.id, topic])));
@@ -88,5 +157,6 @@ export async function checkDesign(design, groups) {
     }
   }
 
+  checkCaseRows(chapters, stories, sharedMaterials, problems);
   if (problems.length) throw new Error("设计资料校验失败\n" + problems.map(problem => "- " + problem).join("\n"));
 }

@@ -32,7 +32,7 @@ globalThis.cafeTimelineData = {
     },
     {"heading": "案例"},
     {
-      "text": "主线从安装和团队登录走到 App 首次交付。交付候选版本推送后，可以进入重启接续支线，跟着 Cafe 核对原提交，再回到集成核验。首次交付收尾后，可以继续读团队交接支线，顺序看值班说明遇到额度耗尽、两单并行时一单取消、排版手册时更新任务图。支线沿用已建立的机器和会话，每个委托各自受理、验收和收尾。同一时点的动作可以并行。终端命令、任务编号和提交 SHA 均为案例示例。"
+      "text": "主线从安装和团队登录走到 App 首次交付。推送交付候选版本后，正常路径收到集成回报，重启支线从已有记录找回本次运行。两条路径回到同一个动作，核对远端的原提交。首次交付收尾后，可以继续读团队交接支线，顺序看值班说明遇到额度耗尽、两单并行时一单取消、排版手册时更新任务图。各委托单独受理、验收和收尾。"
     },
     {
       "links": [
@@ -60,6 +60,11 @@ globalThis.cafeTimelineData = {
         "source": "delivery",
         "action": "推送交付候选版本"
       },
+      "remote-check": {
+        "label": "核对远端交付版本",
+        "source": "delivery",
+        "action": "核对远端交付分支指向的提交"
+      },
       "verification": {
         "label": "核验集成内容",
         "source": "delivery",
@@ -75,6 +80,7 @@ globalThis.cafeTimelineData = {
       "installation",
       "assignment",
       "published",
+      "remote-check",
       "verification",
       "delivered"
     ],
@@ -98,14 +104,14 @@ globalThis.cafeTimelineData = {
         "theme": "recovery",
         "parent": "main",
         "entry": "published",
-        "returnTo": "verification",
+        "returnTo": "remote-check",
         "context": "交付候选版本已推送，集成回报尚未收到。",
-        "outcome": "Cafe 核对到原提交 e52a907，主线用这笔提交继续核验集成内容。",
+        "outcome": "Cafe 从旧运行和事件20找回已登记的提交 e52a907，回主线核对远端，再验收同一版本。",
         "sources": [
           {
             "chapter": "delivery",
             "after": "published",
-            "before": "verification",
+            "before": "remote-check",
             "takeFromParent": true
           }
         ]
@@ -722,7 +728,7 @@ globalThis.cafeTimelineData = {
               "who": "任务监视器",
               "action": "为领域建模选定推理配置",
               "id": "为领域建模选定执行资源",
-              "description": "本次任务图的首选是序章登记的配置01。它对应已授权且自检通过的 codex2，本轮也有可用名额，监视器选中它启动 worker01。",
+              "description": "本单沿用本机默认顺序，配置01排在首位。它对应已授权且试跑通过的 codex2，本轮也有名额。",
               "changes": [
                 {
                   "type": "status",
@@ -1924,9 +1930,9 @@ globalThis.cafeTimelineData = {
                 {
                   "type": "table",
                   "target": "任务事件表",
-                  "columns": ["事件编号", "任务编号", "运行编号", "事件", "分支", "提交", "来源事件"],
+                  "columns": ["事件编号", "任务编号", "运行编号", "事件", "分支", "预期分支头", "提交", "来源事件"],
                   "rows": [
-                    ["+", "事件17", "后端开发", "运行15", "登记待推送版本", "work/consult-backend", "8c7d4e14270297de025f5923d9dad3b1cf4e0e32", "事件16"]
+                    ["+", "事件17", "后端开发", "运行15", "登记待推送版本", "work/consult-backend", "分支未创建", "8c7d4e14270297de025f5923d9dad3b1cf4e0e32", "事件16"]
                   ]
                 }
               ]
@@ -1934,27 +1940,14 @@ globalThis.cafeTimelineData = {
             {
               "who": "worker15",
               "action": "推送修复提交",
-              "description": "worker15 把修复提交推到任务图约定的工作分支。",
+              "description": "按事件17登记的目标和授权，只有目标分支仍未创建时才推送。仓库确认条件成立，接收修复提交。",
               "changes": [
                 {
                   "type": "branch",
                   "target": "代码仓库 / 工作分支",
                   "branch": "work/consult-backend",
                   "commit": "8c7d4e1",
-                  "note": "包含重复写入修复"
-                },
-                {
-                  "type": "terminal",
-                  "target": "修复工作区 / 推送",
-                  "commands": [
-                    [
-                      "把当前提交推到本单获准使用的工作分支。",
-                      "git push origin HEAD:refs/heads/work/consult-backend",
-                      "…\n * [new branch] HEAD -> work/consult-backend"
-                    ]
-                  ],
-                  "result": "修复提交已推送",
-                  "facts": [["提交", "8c7d4e1"]]
+                  "note": "按预期初次创建，包含重复写入修复"
                 }
               ]
             },
@@ -2016,7 +2009,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "启动接手 worker16",
-              "description": "监视器按本单任务图的优先次序跳过暂缓使用的配置01，取有名额的配置02。worker16 从已核对的 8c7d4e1 继续，按新编号运行16回报。",
+              "description": "监视器按本单采用的默认顺序跳过暂缓使用的配置01，取有名额的配置02。worker16 从已核对的 8c7d4e1 继续，按新编号运行16回报。",
               "changes": [
                 {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["待接手", "运行中"]]]},
                 {
@@ -2310,7 +2303,7 @@ globalThis.cafeTimelineData = {
           ]
         },
         {
-          "title": "集成、重启与交付",
+          "title": "集成与交付",
           "events": [
             {
               "who": "任务监视器",
@@ -2334,6 +2327,20 @@ globalThis.cafeTimelineData = {
               "materials": [{"title": "本次集成输入摘要", "text": "后端 8c7d4e1、历史列表 a41e730、历史详情 b57c821、问诊发起 c6a9d42、问诊会话 d73f458"}]
             },
             {
+              "who": "Cafe 服务",
+              "action": "收回空闲的代理人进程01",
+              "description": "开发与集成继续进行，代理人会话01没有进行中的轮次或可处理待办。空闲到期后，Cafe 结束原进程并保留会话。",
+              "changes": [
+                {
+                  "type": "runtime",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程01", [["状态", ["运行中", "已退出"]], ["推理配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["当前进程", ["代理人进程01", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["代理人进程01", "—"]]]}
+              ]
+            },
+            {
               "who": "worker21",
               "action": "登记交付候选版本",
               "description": "worker21 从后端 8c7d4e1 出发，按登记的提交合入四个页面分支，将包含五笔完整提交身份的清单一同提交。",
@@ -2341,7 +2348,7 @@ globalThis.cafeTimelineData = {
                 {
                   "type": "table",
                   "target": "任务事件表",
-                  "columns": ["事件编号", "任务编号", "运行编号", "事件", "分支", "提交", "集成输入"],
+                  "columns": ["事件编号", "任务编号", "运行编号", "事件", "分支", "预期分支头", "提交", "集成输入"],
                   "rows": [
                     [
                       "+",
@@ -2350,6 +2357,7 @@ globalThis.cafeTimelineData = {
                       "运行21",
                       "登记交付候选版本",
                       "delivery/consult-app",
+                      "分支未创建",
                       "e52a907f93b4521309745d91b1308f591237cd92",
                       ".cafe/集成输入.md"
                     ]
@@ -2367,26 +2375,14 @@ globalThis.cafeTimelineData = {
             {
               "who": "worker21",
               "action": "推送交付候选版本",
+              "description": "按事件20登记的授权把提交推到指定分支。仓库确认分支仍未创建，接收候选提交，供后续验收。",
               "changes": [
                 {
                   "type": "branch",
                   "target": "代码仓库 / 交付分支",
                   "branch": "delivery/consult-app",
                   "commit": "e52a907",
-                  "note": "包含后端与四页实现"
-                },
-                {
-                  "type": "terminal",
-                  "target": "集成工作区 / 推送",
-                  "commands": [
-                    [
-                      "把交付候选版本对应的提交推到本单指定用于交付的分支，供后续验收取用。",
-                      "git push origin HEAD:refs/heads/delivery/consult-app",
-                      "…\n * [new branch] HEAD -> delivery/consult-app"
-                    ]
-                  ],
-                  "result": "交付候选版本已推送",
-                  "facts": [["提交", "e52a907"]]
+                  "note": "按预期初次创建，包含后端与四页实现"
                 }
               ]
             },
@@ -2402,40 +2398,25 @@ globalThis.cafeTimelineData = {
                   "commands": [["查看最近的启动记录，确认当前启动编号已经变化。", "journalctl --list-boots --no-pager", "-1  4d831c2a…\n 0  6792baf0…"]],
                   "result": "已重新启动",
                   "facts": []
-                },
-                {
-                  "type": "runtime",
-                  "target": "本机 / worker 进程",
-                  "process": ["~", "worker21", [["状态", ["运行中", "已退出"]], ["运行编号", "运行21"], ["推理配置", "配置01"]]],
-                  "session": ["~", "worker 会话21", [["状态", ["运行中", "已中断"]], ["所属运行", "运行21"]]]
-                },
-                {
-                  "type": "runtime",
-                  "target": "本机 / 代理人",
-                  "process": ["~", "代理人进程01", [["状态", ["运行中", "已退出"]], ["用途", "托管代理人"]]],
-                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程01", "—"]]]]
                 }
               ]
             },
             {
               "who": "Cafe 服务",
               "action": "恢复任务板和本机接续",
-              "description": "Cafe 恢复任务图 v2 后，确认运行21和代理人进程01都属于上一次系统启动。Cafe 将运行21标为已中断，清除会话01与已退出进程的关联，并保留原会话与消息。监视器重新开始核对集成。",
+              "description": "Cafe 找回任务图 v2 和事件20，确认运行21属于上一次系统启动，旧进程已退出。完成回报仍缺失，原代理人会话保留。监视器从远端核对继续。",
               "changes": [
-                {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行21", ["运行中", "已中断"]]]},
-                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["代理人进程01", "—"]]]},
-                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "集成", ["运行中", "待核对"]]]},
                 {
                   "type": "status",
                   "target": "本机 / 任务监视器",
                   "text": "监视器已恢复运行",
-                  "facts": [["总任务", "CAFE-001"], ["已加载", "任务图 v2 和上次运行记录表"]]
+                  "facts": [["总任务", "CAFE-001"], ["已找回", "任务图 v2、运行21、事件20"]]
                 },
                 {
                   "type": "status",
-                  "target": "本机 / 会话接续",
-                  "text": "可继续按事件唤醒代理人",
-                  "facts": [["总任务", "CAFE-001"], ["所属账号", "user01"], ["目标会话", "代理人会话01"]]
+                  "target": "运行21 / 退出核对",
+                  "text": "旧进程已退出，完成回报缺失",
+                  "facts": [["退出依据", "进程归属上一次系统启动"], ["下一步", "用事件20核对远端"]]
                 }
               ],
               "topics": [{"title": "恢复、取消与收尾", "href": "#topic/%E6%81%A2%E5%A4%8D%E5%8F%96%E6%B6%88%E4%B8%8E%E6%94%B6%E5%B0%BE"}]
@@ -2443,13 +2424,20 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "核对远端交付分支指向的提交",
-              "description": "监视器确认远端完整提交与事件20一致（界面简称 e52a907），登记一次验收，检查这笔提交是否包含约定的输入成果。",
+              "description": "正常路径收到了运行21的回报并确认退出，重启路径按系统启动记录确认旧进程退出。监视器核对远端完整提交与事件20一致（简称 e52a907），登记集成验收。",
               "changes": [
+                {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行21", ["运行中", "已结束"]]]},
+                {
+                  "type": "runtime",
+                  "target": "本机 / worker 进程",
+                  "process": ["~", "worker21", [["状态", ["运行中", "已退出"]], ["运行编号", "运行21"], ["推理配置", "配置01"]]],
+                  "session": ["~", "worker 会话21", [["状态", ["运行中", "已结束"]], ["所属运行", "运行21"]]]
+                },
                 {
                   "type": "table",
                   "target": "任务表",
                   "columns": ["任务编号", "状态", "成果引用"],
-                  "rows": [["~", "集成", ["待核对", "待验收"], ["—", "e52a907"]]]
+                  "rows": [["~", "集成", ["运行中", "待验收"], ["—", "e52a907"]]]
                 },
                 {
                   "type": "table",
@@ -2498,7 +2486,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "任务监视器",
               "action": "启动整体验收 worker22",
-              "description": "worker22 收到重启后核对过的交付候选版本 e52a907，以及计划第 2 版的验收要求。",
+              "description": "worker22 收到已核对的交付候选版本 e52a907，以及计划第 2 版的验收要求。",
               "changes": [
                 {
                   "type": "table",
@@ -2576,12 +2564,12 @@ globalThis.cafeTimelineData = {
             {
               "who": "Cafe 服务",
               "action": "唤起代理人处理交付",
-              "description": "事件23登记后，Cafe 启动代理人进程02，沿用代理人会话01的 Skill 版本，恢复原会话并提示读取交付结果。此时 user01 还没有登录。",
+              "description": "事件23登记后，Cafe 启动代理人进程02，沿用原会话的 Skill 版本，并提示读取交付结果。会话可以在用户离线时接收任务待办。",
               "changes": [
                 {
                   "type": "runtime",
                   "target": "本机 / 代理人",
-                  "process": ["+", "代理人进程02", [["状态", "运行中"], ["用途", "托管代理人"]]],
+                  "process": ["+", "代理人进程02", [["状态", "运行中"], ["推理配置", "配置01"]]],
                   "session": [
                     "~",
                     "代理人会话01",
@@ -3308,7 +3296,7 @@ globalThis.cafeTimelineData = {
                   "type": "table",
                   "target": "任务事件表",
                   "columns": ["事件编号", "任务编号", "事件", "来源"],
-                  "rows": [["+", "事件33", "CAFE-004", "取消已请求", "user02 在代理人会话02的指令"]]
+                  "rows": [["+", "事件33", "CAFE-004", "取消已受理", "user02 在代理人会话02的指令"]]
                 }
               ]
             },
