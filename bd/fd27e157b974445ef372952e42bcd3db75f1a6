@@ -1,0 +1,18 @@
+设计/README.md
+  h_c70aa1407e9daa 28
+设计/数据/术语.js
+  h_c70aa1407e9daa 3,8-9,11-12,14,16-27,30-37,39-63,69,75,81,83-92
+设计/阅览器/阅览器.js
+  h_c70aa1407e9daa 726
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bdfd27e157b974445ef372952e42bcd3db75f1a6",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
