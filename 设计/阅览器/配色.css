@@ -74,6 +74,8 @@
   --terminal-muted: #bbc9d8;
   --terminal-prompt: #ffcc8e;
   --terminal-command: #f3f7fc;
+  --terminal-diff-ink: #ffb6bf;
+  --terminal-diff-bg: #4b2935;
 
   --mock-ink: #203833;
   --mock-dark: #173b35;

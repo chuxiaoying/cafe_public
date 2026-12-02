@@ -71,6 +71,27 @@ function renderTopic(markdown, id, links, prose, warnings) {
     html(token) {
       return escapeHtml(token.text);
     },
+    blockquote({ tokens }) {
+      const blocks = tokens.filter(token => token.type !== "space");
+      if (blocks.length !== 2 || blocks[0].type !== "table" ||
+          blocks[1].type !== "code" || blocks[1].lang !== "reality") return false;
+
+      const terminal = blocks[1].text.split("\n").map(line => {
+        if (line.startsWith("$ ")) {
+          return '<span class="terminal-command"><span class="terminal-prompt">$ </span>' +
+            escapeHtml(line.slice(2)) + "</span>";
+        }
+        if (line.startsWith("! ")) {
+          return '<mark class="reality-diff">' + escapeHtml(line) + "</mark>";
+        }
+        return escapeHtml(line);
+      }).join("\n");
+      return '<div class="lifecycle-check">' +
+        '<div class="lifecycle-expectation"><div class="lifecycle-label">预期 · 数据库</div>' +
+        this.parser.parse([blocks[0]]) + "</div>" +
+        '<div class="lifecycle-reality"><div class="lifecycle-label">现场 · 终端</div>' +
+        '<div class="terminal-transcript"><pre><code>' + terminal + "</code></pre></div></div></div>\n";
+    },
     heading(token) {
       if (token.depth === 1) titles.push(token.text);
       const slug = token.text.trim().toLowerCase().replace(/[^\p{Letter}\p{Number}\p{Mark}_ -]/gu, "").replace(/ /g, "-");
