@@ -1,0 +1,57 @@
+设计/专题/时间线设计与校验规则.md
+  s_a5107de38206bf::t_6f5753de63b6e2 11
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_79e7bbd4dbceb2 9-10,13-15,32,39-41
+  s_a5107de38206bf::t_c8c938a231075b 11
+设计/README.md
+  s_a5107de38206bf::t_e6c9eb953b1ed5 44
+  s_a5107de38206bf::t_ddf807d36fca58 7-8
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_e5e93b0672adbb 7-15,25-27,29-75,160
+  s_a5107de38206bf::t_6a6c9328ec73df 16-24,28
+设计/专题/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_21b4421d8c188a 34-35
+设计/数据/案例.js
+  s_a5107de38206bf::t_122393be1dc60d 35,63-67,83,107,109,114,731,2012,2329-2341,2407,2413,2417-2419,2427,2429-2435,2440,2489,2567,2572
+  s_a5107de38206bf::t_120e48e91604b4 1933,1935,1943,1950,2306,2351,2360,2378,2385,3299
+  s_bf25257a817dfa::t_5a856abeab35c0 2342
+设计/专题/Git权限与交付.md
+  s_a5107de38206bf::t_489bbf5137003d 26
+  s_a5107de38206bf::t_8fa8d4afbe721f 13,22,25
+  s_a5107de38206bf::t_e473cdb1469a27 21
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_993f3547626e6a 50
+设计/数据/专题.js
+  s_a5107de38206bf::t_9e5282eedff197 11,248,272
+  s_a5107de38206bf::t_7b6ee0cf0770b3 19-22,122,141,175,359
+  s_a5107de38206bf::t_26a110765732fa 18
+设计/专题/门禁与成果验收.md
+  s_a5107de38206bf::t_ddac2cac6e1a7c 13,15
+设计/专题/恢复取消与收尾.md
+  s_a5107de38206bf::t_9a313e754897cb 5,16,19,36
+  s_a5107de38206bf::t_21d9d87658367e 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3bd56389fc3a38d4bbc6e094749ddbce777b44cd",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
