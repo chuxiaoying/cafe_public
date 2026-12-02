@@ -30,7 +30,16 @@ const caseRoutes = new Map();
 const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(topic => [topic.id, topic])));
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
-const previousTermNames = new Map([["执行配置", "推理配置"], ["执行记录表", "运行记录表"]]);
+const previousTermRoutes = new Map([
+  ["执行配置", termRoute("推理配置")],
+  ["执行记录表", termRoute("运行记录表")],
+  ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
+  ["派工", topicRoute("任务图与增量调度", "改图与派工")],
+  ["放行", topicRoute("门禁与成果验收", "门禁的来源")],
+  ["投递", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
+  ["签收", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
+  ["取消", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
+]);
 
 function stored(storage, operation, key, value) {
   try {
@@ -752,7 +761,7 @@ referenceNav.addEventListener("keydown", event => {
 function showView(hash, { initial = false } = {}) {
   const [section, name] = hash.slice(1).split("/").map(decoded);
   // Move bookmarked entries with their definition when the catalog changes.
-  const updated = section === "term" && previousTermNames.has(name) ? termRoute(previousTermNames.get(name))
+  const updated = section === "term" && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
     : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
     : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
   if (updated) {
