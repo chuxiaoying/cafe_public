@@ -184,11 +184,13 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
   const implementation = new URL("../实现/", design).pathname;
   const routes = new Set(["case", "topics", "terms"]);
   const links = [...topicLinks];
+  const missingTermLinks = new Set();
   const spellings = new Map();
   const caseTableNames = new Set();
   const tableTerms = new Set();
   const termTableExamples = new Map();
   const declarations = new Set();
+  const usedMaterials = new Set();
   checkStoryReferences(chapters, stories, actors, problems);
   for (const view of Object.keys(views)) {
     if (!templates.has(view)) problems.push(`网页稿「${view}」缺少阅览器中的对应模板`);
@@ -213,6 +215,7 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
     for (const { name, aliases = [], topics: related = [], caseTable } of group.entries) {
       const route = "term/" + name;
       routes.add(route);
+      missingTermLinks.add(name);
       if (group.showCaseTables) {
         tableTerms.add(name);
         if (!name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
@@ -257,6 +260,7 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
         for (const { href, title } of related) links.push([href, context, title]);
         for (const { ref } of materials) {
           if (ref && !Object.hasOwn(sharedMaterials, ref)) problems.push(`${context} 缺少材料 ${ref}`);
+          if (ref) usedMaterials.add(ref);
         }
         for (const { view } of screens) {
           if (!Object.hasOwn(views, view)) problems.push(`${context} 缺少设计稿 ${view}`);
@@ -285,18 +289,23 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
 
   checkTermUse(caseData, terms, caseTableNames, prose, problems);
 
-  for (const block of [...overview, ...Object.values(sharedMaterials)]) {
-    for (const { href, title } of block.links ?? []) links.push([href, "案例概览或共享材料", title]);
+  for (const block of overview) {
+    for (const { href, title } of block.links ?? []) links.push([href, "案例概览", title]);
+  }
+  for (const [name, material] of Object.entries(sharedMaterials)) {
+    for (const { href, title } of material.links ?? []) {
+      links.push([href, `案例共享材料「${name}」`, title, usedMaterials.has(name)]);
+    }
   }
   const markdown = new Marked();
   const parser = new markdown.Parser();
   markdown.walkTokens(markdown.lexer(await readFile(new URL("README.md", design), "utf8")), token => {
     if (token.type === "link") {
-      links.push([token.href, "README.md", parser.parseInline(token.tokens, parser.textRenderer)]);
+      links.push([token.href, "README.md", parser.parseInline(token.tokens, parser.textRenderer), false]);
     }
   });
 
-  for (const [href, context, label] of links) {
+  for (const [href, context, label, countsForCoverage = true] of links) {
     let url;
     let fragment;
     try {
@@ -323,10 +332,14 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
     } else if (termName && label?.trim() !== termName) {
       problems.push(`${context} 中指向词条「${termName}」的链接应写作「${termName}」，实际写作「${label}」`);
     } else {
+      if (countsForCoverage && route.startsWith("term/")) missingTermLinks.delete(termName);
       try { await access(page); } catch { problems.push(`${context} 找不到 ${href}`); }
     }
   }
 
+  for (const name of missingTermLinks) {
+    problems.push(`[术语] 数据/术语.js 中的「${name}」没有在案例或专题中以全名显式链接到词条`);
+  }
   checkCaseRows(chapters, stories, sharedMaterials, problems);
   return [...new Set(problems)];
 }

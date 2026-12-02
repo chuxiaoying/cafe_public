@@ -83,8 +83,35 @@ test("只在定义、别名、代码或链接地址里出现的术语仍然未�
     original + "\n未使用测试别名，`只在代码里的设计词`。\n\n" +
     "[示例](https://example.invalid/只在代码里的设计词)\n\n" +
     "```text\n只在代码里的设计词\n```\n");
-  fails(run(directory, "--check"), /「只在代码里的设计词」没有在案例或专题中以全名引用/);
+  fails(run(directory, "--check"), /「只在代码里的设计词」没有在案例或专题中以全名引用/,
+    /「只在代码里的设计词」没有在案例或专题中以全名显式链接到词条/);
   await writeFile(join(directory, topic), original + "\n引用只在代码里的设计词。\n");
+  const plainText = run(directory, "--check");
+  fails(plainText, /「只在代码里的设计词」没有在案例或专题中以全名显式链接到词条/);
+  assert.doesNotMatch(plainText.stderr, /「只在代码里的设计词」没有在案例或专题中以全名引用/);
+  await writeFile(join(directory, topic), original + "\n引用[只在代码里的设计词](../index.html#term/只在代码里的设计词)。\n");
+  const generation = run(directory);
+  assert.equal(generation.status, 0, generation.stderr);
+  assert.equal(run(directory, "--check").status, 0);
+});
+
+test("显式术语引用须来自案例或专题且链接文字是全名", async t => {
+  const directory = await fixture(t);
+  const name = "案例链接测试词";
+  const href = "#term/" + name;
+  const material = "备用测试材料";
+  await editData(directory, terms, data => data[0].entries.push({ name, meaning: "用于验证术语链接的计入条件。" }));
+  await edit(directory, "设计/README.md", text => text + `\n[${name}](index.html${href})\n`);
+  await edit(directory, topic, text => text + `\n本节提到${name}。\n\n[测试词](../index.html${href})\n`);
+  await editData(directory, example, data => {
+    data.sharedMaterials[material] = { type: "reference", text: "这份材料起初没有在案例被使用。", links: [{ title: name, href }] };
+  });
+  fails(run(directory, "--check"), /实际写作「测试词」/, /「案例链接测试词」没有在案例或专题中以全名显式链接到词条/);
+  await edit(directory, topic, text => text.replace(`\n\n[测试词](../index.html${href})\n`, "\n"));
+  await editData(directory, example, data => {
+    const action = data.chapters[0].phases[0].events[0];
+    action.materials = [...(action.materials ?? []), { title: material, ref: material }];
+  });
   const generation = run(directory);
   assert.equal(generation.status, 0, generation.stderr);
   assert.equal(run(directory, "--check").status, 0);
