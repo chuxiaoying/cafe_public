@@ -99,6 +99,7 @@ export async function checkDesign(design, groups, topicLinks) {
         if (group.showCaseTables) {
           tableTerms.add(name);
           if (!name.endsWith("表")) problems.push("数据表词条「" + name + "」须以「表」结尾");
+          if (aliases.length) problems.push("数据表词条「" + name + "」只使用完整表名");
         }
         if (caseTable) termTableExamples.set(name, caseTable);
         for (const spelling of [name, ...aliases]) {
@@ -163,8 +164,11 @@ export async function checkDesign(design, groups, topicLinks) {
     for (const { href, title } of block.links ?? []) links.push([href, "案例概览或共享材料", title]);
   }
   const markdown = new Marked();
+  const parser = new markdown.Parser();
   markdown.walkTokens(markdown.lexer(await readFile(new URL("README.md", design), "utf8")), token => {
-    if (token.type === "link") links.push([token.href, "README.md", token.text]);
+    if (token.type === "link") {
+      links.push([token.href, "README.md", parser.parseInline(token.tokens, parser.textRenderer)]);
+    }
   });
 
   for (const [href, context, label] of links) {
@@ -173,12 +177,15 @@ export async function checkDesign(design, groups, topicLinks) {
     const page = new URL(url);
     page.hash = "";
     const route = page.href === reader.href && url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
+    const termName = route.match(/^(?:term|term-table)\/(.+)$/)?.[1];
     const named = spellings.get(label?.trim().normalize("NFKC").toLowerCase());
     if (page.pathname === implementation.slice(0, -1) || page.pathname.startsWith(implementation)) {
       problems.push(`${context} 引用了实现区 ${href}`);
     } else if (route && !routes.has(route)) {
       problems.push(`${context} 无法定位 ${route}`);
-    } else if (/^(term|knowledge)\//.test(route) && named && route !== named) {
+    } else if (termName && label?.trim() !== termName) {
+      problems.push(`${context} 中指向词条「${termName}」的链接应写作「${termName}」，实际写作「${label}」`);
+    } else if (route.startsWith("knowledge/") && named && route !== named) {
       problems.push(`${context} 中「${label}」应链接到 ${named}，实际链接到 ${route}`);
     } else {
       try { await access(page); } catch { problems.push(`${context} 找不到 ${href}`); }

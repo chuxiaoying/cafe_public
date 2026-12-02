@@ -46,6 +46,7 @@ const previousTermRoutes = new Map([
   ["运行记录表", topicRoute("运行时与会话生命周期", "当前运行与任务事件")],
   ["交付候选版本", topicRoute("门禁与成果验收", "从验收到签收")],
   ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
+  ["会话待办", termRoute("会话待办表")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
   ["派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
   ["放行", topicRoute("门禁与成果验收", "验收条件与证据")],
@@ -96,8 +97,14 @@ try {
       savedHistory.index >= 0 && savedHistory.index < savedHistory.entries.length &&
       savedHistory.entries.every(entry => typeof entry?.hash === "string" && entry.hash.startsWith("#") &&
         typeof entry.query === "string")) {
-    focusEntries = savedHistory.entries;
-    focusIndex = savedHistory.index;
+    for (const [index, entry] of savedHistory.entries.entries()) {
+      const hash = resolveViewHash(entry.hash);
+      if (focusEntries.at(-1)?.hash !== hash) focusEntries.push({ hash, query: entry.query });
+      if (index === savedHistory.index) {
+        focusIndex = focusEntries.length - 1;
+        focusEntries[focusIndex].query = entry.query;
+      }
+    }
   }
 } catch {}
 
@@ -196,6 +203,7 @@ for (const { hash, changes } of events) {
   }
 }
 const caseOnlyTables = [...caseTables.values()].filter(table => !termsByName.has(table.name));
+const caseTableLookup = new Map(caseOnlyTables.map(table => [table.name.toLowerCase(), table]));
 const glossaryGroups = cafeDesignTerms.map(group => group.showCaseTables
   ? { ...group, entries: [...group.entries, ...caseOnlyTables] }
   : group);
@@ -870,21 +878,25 @@ referenceNav.addEventListener("keydown", event => {
   event.preventDefault();
 });
 
-function showView(hash, { initial = false, fromHistory = false } = {}) {
+function resolveViewHash(hash) {
   const [section, name, heading] = hash.slice(1).split("/").map(decoded);
   // Move bookmarked entries with their definition when the catalog changes.
   const topicName = name === "一体机codex进程生命周期" ? "运行时与会话生命周期" : name;
   const previousReference = section === "term" || (section === "knowledge" && !knowledgeByName.has(name));
-  const updated = section === "topic" ? previousTopicSections.get(topicName + "/" + heading) ??
-    (topicName !== name ? topicRoute(topicName, heading) : undefined)
-    : section === "term-group" && name === "数据结构" ? "#terms"
-    : previousReference && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
-    : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
-    : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
-  if (updated) {
-    history.replaceState(null, "", updated);
-    hash = updated;
+  if (section === "topic") {
+    return previousTopicSections.get(topicName + "/" + heading) ??
+      (topicName !== name ? topicRoute(topicName, heading) : hash);
   }
+  if (section === "term-group" && name === "数据结构") return "#terms";
+  if (previousReference && previousTermRoutes.has(name)) return previousTermRoutes.get(name);
+  if (section === "term" && knowledgeByName.has(name)) return knowledgeRoute(name);
+  if ((section === "knowledge" || section === "term-table") && termsByName.has(name)) return termRoute(name);
+  return hash;
+}
+
+function showView(requestedHash, { initial = false, fromHistory = false } = {}) {
+  const hash = resolveViewHash(requestedHash);
+  if (hash !== requestedHash) history.replaceState(null, "", hash);
   hideTerm();
   if (detail.classList.contains("is-open")) setDetailOpen(false);
   activeView = modeFor(hash);
@@ -1025,12 +1037,11 @@ const numberedTerms = new Map([
   ["worker", "干活 Agent"],
   ["干活 agent", "干活 Agent"],
   ["代理人会话", "代理人会话"],
-  ["待办", "会话待办"],
   ["任务监视器", "任务监视器"],
   ["代理人", "代理人 Agent"],
   ["代理人 agent", "代理人 Agent"],
 ]);
-const variants = [...new Set([...termLookup.keys(), ...knowledgeLookup.keys()])].sort((a, b) => b.length - a.length)
+const variants = [...new Set([...termLookup.keys(), ...caseTableLookup.keys(), ...knowledgeLookup.keys()])].sort((a, b) => b.length - a.length)
   .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 const termsPattern = new RegExp([...numberedTerms.keys()].map(prefix => prefix + " ?[0-9]+").join("|") +
   "|" + variants.join("|"), "gi");
@@ -1056,7 +1067,8 @@ function annotateTerms(root, omittedName) {
     for (const match of value.matchAll(termsPattern)) {
       const word = match[0].toLowerCase();
       const knowledge = knowledgeLookup.get(word);
-      const entry = termLookup.get(word) ?? termsByName.get(numberedTerms.get(word.replace(/ ?[0-9]+$/, ""))) ?? knowledge;
+      const entry = termLookup.get(word) ?? caseTableLookup.get(word) ??
+        termsByName.get(numberedTerms.get(word.replace(/ ?[0-9]+$/, ""))) ?? knowledge;
       if (!entry) continue;
       const kind = entry === knowledge ? "knowledge" : "term";
       const begin = match.index;
@@ -1071,7 +1083,7 @@ function annotateTerms(root, omittedName) {
         if (!insideControl) link.href = knowledgeRoute(entry.name);
       } else {
         link.dataset.term = entry.name;
-        if (!insideControl) link.href = termRoute(entry.name);
+        if (!insideControl) link.href = glossaryEntryRoute(entry);
       }
       fragment.append(value.slice(start, begin), link);
       start = end;
@@ -1091,7 +1103,8 @@ function hideTerm() {
 
 function showTerm(term) {
   const knowledge = term?.dataset.knowledge;
-  const entry = knowledge ? knowledgeByName.get(knowledge) : termsByName.get(term?.dataset.term);
+  const name = term?.dataset.term;
+  const entry = knowledge ? knowledgeByName.get(knowledge) : termsByName.get(name) ?? caseTables.get(name);
   if (!entry || activeTerm === term) return;
   hideTerm();
   activeTerm = term;
@@ -1099,10 +1112,11 @@ function showTerm(term) {
   if (tooltip.parentElement !== host) host.append(tooltip);
   term.setAttribute("aria-describedby", tooltip.id);
   tooltip.dataset.kind = knowledge ? "knowledge" : "term";
+  const label = knowledge ? "常识" : entry.caseHash ? "数据表" : "术语";
   tooltip.replaceChildren(element("strong", "", entry.name),
-    element("span", "term-tooltip-kind", knowledge ? "常识" : "术语"),
-    element("p", "", entry.meaning),
-    element("span", "", "⌘ / Ctrl + 点击查看" + (knowledge ? "常识" : "术语")));
+    element("span", "term-tooltip-kind", label),
+    element("p", "", entry.meaning ?? "表条目链接到本表首次出现的案例。"),
+    element("span", "", "⌘ / Ctrl + 点击查看" + label));
   tooltip.hidden = false;
   const box = term.getBoundingClientRect();
   const width = tooltip.offsetWidth;
@@ -1130,7 +1144,9 @@ document.addEventListener("click", event => {
   if (!(event.metaKey || event.ctrlKey)) return;
   event.preventDefault();
   event.stopPropagation();
-  location.hash = term.dataset.knowledge ? knowledgeRoute(term.dataset.knowledge) : termRoute(term.dataset.term);
+  const name = term.dataset.term;
+  location.hash = term.dataset.knowledge ? knowledgeRoute(term.dataset.knowledge)
+    : glossaryEntryRoute(termsByName.get(name) ?? caseTables.get(name));
 }, true);
 
 annotateTerms(tree);
