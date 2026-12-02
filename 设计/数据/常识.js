@@ -57,6 +57,7 @@ globalThis.cafeDesignKnowledge = [
     "entries": [
       {"name": "门禁", "meaning": "计划规定的检查条件；满足后才能继续。", "topics": ["门禁与成果验收"]},
       {"name": "名额", "meaning": "同一时间可占用的数量上限。"},
+      {"name": "当前进程", "meaning": "代理人会话表里指向正在运行该会话的进程的字段。", "topics": ["一体机codex进程生命周期"]},
       {"name": "本机进程名额", "meaning": "同一台机器可同时占用的进程上限。", "topics": ["资源调度与配置选择"]},
       {"name": "账号并发名额", "meaning": "同一账号可同时进行的推理上限。", "topics": ["资源调度与配置选择"]},
       {"name": "交付候选版本", "meaning": "准备用于整体验收和交付的某个版本。", "topics": ["门禁与成果验收"]},
