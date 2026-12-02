@@ -33,7 +33,7 @@ globalThis.cafeTimelineData = {
     {"heading": "常用术语"},
     {
       "terms": [
-        {"term": "交付候选版本", "meaning": "已指定用于整体验收的具体成果版本，可以是一笔集成提交，也可以是一组版本明确的文件。第二章用提交 e52a907 构建并验收体验版。"},
+        {"term": "交付候选版本", "meaning": "已指定用于整体验收的具体成果版本，可以是一笔集成提交，也可以是一组版本明确的文件。App 委托用提交 e52a907 构建并验收体验版。"},
         {"term": "投递、签收", "meaning": "投递是把成果送到约定的会话或渠道。签收是获准用户确认收到的具体交付版本。"},
         {"term": "门禁、放行", "meaning": "门禁是工作继续前必须满足的检查条件。条件满足后，监视器可让下游任务进入可开始的状态，这一步叫放行。"},
         {"term": "集成验收、整体验收", "meaning": "集成验收看有没有合入约定的上游成果。整体验收看整个交付版本是否符合委托约定。"},
@@ -57,7 +57,7 @@ globalThis.cafeTimelineData = {
     {"text": "两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。"},
     {"heading": "案例"},
     {
-      "text": "序章从安装到团队登录。第二章从 PRD 和空仓库走到交付，包含失败重试、重启和签收。第三章展示配额用尽后的等待与接续。第四章展示两单并行、其中一单取消。第五章展示按实例放行、按整组汇合，以及运行中修改要求后怎样选用成果。各章单独编号，同一时点的多个动作可以并行。终端命令、任务编号和提交 SHA 都是目标系统的案例示例。"
+      "text": "主线从安装和团队登录走到 App 首次交付。交付候选版本推送后，可以进入重启接续支线，跟着 Cafe 核对原提交，再回到集成核验。首次交付收尾后，可以继续读团队交接支线，顺序看值班说明遇到额度耗尽、两单并行时一单取消、排版手册时更新任务图。支线沿用已建立的机器和会话，每个委托各自受理、验收和收尾。同一时点的动作可以并行。终端命令、任务编号和提交 SHA 均为案例示例。"
     },
     {
       "text": "序章的三账号、团队 HTTPS 与独立会话属于目标案例。v0.1 的健康检查只确认控制面有响应。",
@@ -71,6 +71,133 @@ globalThis.cafeTimelineData = {
       ]
     }
   ],
+  "stories": {
+    "anchors": {
+      "installation": {
+        "label": "准备执行机",
+        "source": "installation",
+        "action": "把 Cafe 仓库和目标主机交给安装 Agent"
+      },
+      "assignment": {
+        "label": "用户交出需求",
+        "source": "delivery",
+        "action": "交出需求和空仓库"
+      },
+      "published": {
+        "label": "推送交付候选版本",
+        "source": "delivery",
+        "action": "推送交付候选版本"
+      },
+      "verification": {
+        "label": "核验集成内容",
+        "source": "delivery",
+        "action": "核验交付候选版本的集成内容"
+      },
+      "delivered": {
+        "label": "首次交付收尾",
+        "source": "delivery",
+        "action": "在会话空闲到期后结束代理人进程"
+      }
+    },
+    "mainAnchors": [
+      "installation",
+      "assignment",
+      "published",
+      "verification",
+      "delivered"
+    ],
+    "lines": [
+      {
+        "id": "main",
+        "title": "安装到首次交付",
+        "theme": "main",
+        "sources": [
+          {
+            "chapter": "installation"
+          },
+          {
+            "chapter": "delivery"
+          }
+        ]
+      },
+      {
+        "id": "recovery",
+        "title": "重启后找回待验收的交付版本",
+        "theme": "recovery",
+        "parent": "main",
+        "entry": "published",
+        "returnTo": "verification",
+        "context": "交付候选版本已推送，集成回报尚未收到。",
+        "outcome": "Cafe 核对到原提交 e52a907，主线用这笔提交继续核验集成内容。",
+        "sources": [
+          {
+            "chapter": "delivery",
+            "after": "published",
+            "before": "verification",
+            "takeFromParent": true
+          }
+        ]
+      },
+      {
+        "id": "handoff",
+        "title": "更新团队交接材料",
+        "theme": "handoff",
+        "parent": "main",
+        "entry": "delivered",
+        "returnTo": "delivered",
+        "context": "首次交付后，团队用同一台 Cafe 准备下一轮值班交接。用户和同事继续使用各自的会话。",
+        "outcome": "值班说明、手册复核和新版手册各自交付。会议取消后，草稿保留在同事自己的任务里。",
+        "sources": [
+          {
+            "chapter": "resource",
+            "stage": {
+              "id": "quota",
+              "title": "整理值班说明",
+              "bridge": "用户先请 Cafe 根据值班清单整理交接说明。执行中账号额度用尽，Cafe 保留提纲，等可用账号接手。"
+            }
+          },
+          {
+            "chapter": "cooperation",
+            "stage": {
+              "id": "cancellation",
+              "title": "并行复核手册和准备会议资料",
+              "bridge": "拿到值班说明后，用户另开一单复核团队手册。同事同时准备交接会议的资料。后来会议取消，手册复核继续。",
+              "tracks": [
+                {
+                  "id": "review",
+                  "label": "手册复核",
+                  "actors": [
+                    "用户01",
+                    "代理人01",
+                    "任务监视器03",
+                    "worker25"
+                  ]
+                },
+                {
+                  "id": "meeting",
+                  "label": "会议资料",
+                  "actors": [
+                    "用户02",
+                    "代理人02",
+                    "任务监视器04",
+                    "worker26"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "chapter": "workflow",
+            "stage": {
+              "id": "change",
+              "title": "排版入组和交接手册",
+              "bridge": "手册复核交付后，用户另交一单，把入组和交接两页排成可分发的版本。排版途中，用户又补了打印要求。"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "actors": {
     "用户": {"kind": "human", "label": "人类"},
     "安装 Agent": {"kind": "agent", "label": "Agent"},
@@ -468,7 +595,6 @@ globalThis.cafeTimelineData = {
     },
     {
       "id": "delivery",
-      "label": "第二章",
       "title": "从委托到交付",
       "phases": [
         {
@@ -2206,14 +2332,6 @@ globalThis.cafeTimelineData = {
         },
         {
           "title": "集成、重启与交付",
-          "storyBranches": [
-            {
-              "title": "重启后找回待验收的交付版本",
-              "beginAfter": "推送交付候选版本",
-              "resumeAt": "核验交付候选版本的集成内容",
-              "outcome": "Cafe 重启后从远端找到原交付候选版本 e52a907，并为它登记集成验收。"
-            }
-          ],
           "events": [
             {
               "who": "任务监视器",
@@ -2678,7 +2796,6 @@ globalThis.cafeTimelineData = {
     },
     {
       "id": "resource",
-      "label": "第三章",
       "title": "执行账号额度耗尽",
       "phases": [
         {
@@ -2996,7 +3113,6 @@ globalThis.cafeTimelineData = {
     },
     {
       "id": "cooperation",
-      "label": "第四章",
       "title": "并行委托中的取消",
       "phases": [
         {
@@ -3363,7 +3479,6 @@ globalThis.cafeTimelineData = {
     },
     {
       "id": "workflow",
-      "label": "第五章",
       "title": "逐项放行与运行中改图",
       "phases": [
         {

@@ -53,19 +53,70 @@
   .overview-body dl { margin: 0 0 11px; }
   .overview-body dt { font-weight: 680; }
   .overview-body dd { margin: 0 0 8px; color: var(--muted); }
-  .chapter-nav, .phase-nav {
+  .phase-nav {
     display: flex; gap: 4px; padding: 8px clamp(16px, 3.8vw, 60px);
     border-bottom: 1px solid var(--line); overflow-x: auto; background: var(--paper);
   }
-  .chapter-nav a, .phase-nav a {
+  .phase-nav a {
     flex: none; color: var(--muted); text-decoration: none; padding: 5px 12px;
     border-radius: 4px; white-space: nowrap; font-size: .88rem;
   }
-  .chapter-nav a:hover, .phase-nav a:hover { background: var(--rail); }
-  .chapter-nav a[aria-current], .phase-nav a[aria-current] {
+  .phase-nav a:hover { background: var(--rail); }
+  .phase-nav a[aria-current] {
     color: var(--active); background: var(--active-bg); font-weight: 650;
   }
-  .chapter-nav a { font-weight: 650; }
+  .story-map {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px 8px;
+    padding: 8px clamp(16px, 3.8vw, 60px); border-bottom: 1px solid var(--line); background: var(--paper);
+  }
+  .story-map a, .story-links a, .story-context a {
+    --link-ink: var(--active); --link-wash: var(--active-bg);
+    border: 1px solid #b8d1c7; border-radius: 4px; padding: 4px 8px; color: var(--link-ink);
+    text-decoration: none; font-size: .84rem; font-weight: 650; overflow-wrap: anywhere;
+  }
+  .story-map a:hover, .story-map a[aria-current], .story-links a:hover, .story-context a:hover {
+    background: var(--link-wash); border-color: var(--link-ink);
+  }
+  .story-map .story-point { position: relative; }
+  .story-map .story-point + .story-point::before {
+    content: ""; position: absolute; left: -9px; top: 50%; width: 8px; border-top: 1px solid #7fa69a;
+  }
+  .story-map a[data-theme="recovery"], .story-links a[data-theme="recovery"] {
+    --link-ink: #78491e; --link-wash: #f5e9d9; border-color: #d8ba98;
+  }
+  .story-map .story-detour { grid-column: 3 / 5; grid-row: 2; justify-self: center; }
+  .story-map .story-extension { grid-column: 5; grid-row: 2; justify-self: stretch; }
+  .story-map .story-detour, .story-map .story-extension { position: relative; }
+  .story-map .story-detour::before, .story-map .story-detour::after, .story-map .story-extension::before {
+    content: ""; position: absolute; top: -6px; height: 5px;
+  }
+  .story-map .story-detour::before { left: 10px; border-inline-start: 1px solid #a67547; }
+  .story-map .story-detour::after { right: 10px; border-inline-end: 1px solid #a67547; }
+  .story-map .story-extension::before { left: 50%; border-inline-start: 1px solid #7fa69a; }
+  .story-context { padding: 12px 0 2px; }
+  .story-context h3 { margin: 0; font-size: 1.19rem; padding: 0; }
+  .story-context p { margin: 4px 0 7px; color: var(--muted); font-size: .9rem; }
+  .story-context a { display: inline-block; background: var(--paper); }
+  .story-links { margin: 5px 0 8px 59px; color: var(--muted); font-size: .86rem; }
+  .story-links a { display: inline-block; margin-right: 6px; }
+  .story-stage { padding: 13px 0 4px; }
+  .story-stage h3 { margin: 0 0 4px; padding-left: 59px; font-size: 1rem; color: var(--navy); }
+  .story-stage p { margin: 0 0 2px 59px; color: var(--muted); font-size: .87rem; }
+  .track-head, .parallel-row { display: grid; grid-template-columns: 30px repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .track-head { padding: 0 0 4px; color: var(--muted); font-size: .81rem; font-weight: 680; }
+  .track-head span:first-child { text-align: right; white-space: nowrap; }
+  .track-head span + span { padding-left: 8px; }
+  .track-head .review { color: #265d7b; }
+  .track-head .meeting { color: #704a7b; }
+  .parallel-events::before { display: none; }
+  .parallel-row + .parallel-row { margin-top: 4px; }
+  .parallel-row .event { display: block; }
+  .parallel-row .event-box { display: block; background: #f7faf9; border-inline-start: 2px solid #92aaa7; }
+  .parallel-row .event[data-track="review"] { grid-column: 2; }
+  .parallel-row .event[data-track="meeting"] { grid-column: 3; }
+  .parallel-row .event[data-track="review"] .event-box { border-inline-start-color: #265d7b; }
+  .parallel-row .event[data-track="meeting"] .event-box { border-inline-start-color: #704a7b; }
+  .parallel-row .event[data-track="shared"] { grid-column: 2 / -1; }
   .phase-nav { padding-block: 4px; }
   .phase-nav[hidden] { display: none; }
   .workspace { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); flex: 1; min-height: 0; }
@@ -111,25 +162,7 @@
   .who { padding: 0 5px; margin-bottom: 2px; font-size: .82rem; line-height: 1.45; }
   .action { display: block; font-weight: 680; line-height: 1.5; overflow-wrap: anywhere; }
   .result { display: block; font-size: .86rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
-  .story-branch {
-    position: relative; margin: 6px 0 8px 51px; border-inline-start: 2px solid #ad794b;
-    background: #faf4eb;
-  }
-  .story-branch::before {
-    content: ""; position: absolute; inset-inline-start: -10px; top: 19px; width: 8px; border-top: 1px solid #ad794b;
-  }
-  .story-branch summary {
-    padding: 7px 12px; color: #6c4225; cursor: pointer; overflow-wrap: anywhere;
-  }
-  .story-branch-title { font-weight: 680; }
-  .story-branch-outcome { display: block; color: var(--muted); margin-inline-start: 16px; font-size: .86rem; }
-  .story-branch .events::before { background: #b7906b; left: 34px; }
-  .story-branch .event { grid-template-columns: 23px 10px minmax(0, 1fr); gap: 6px; }
-  .story-branch .dot { border-color: #faf4eb; }
-  .story-branch-return {
-    margin: 5px 10px 10px 45px; padding: 3px 8px;
-    border: 1px solid #b7906b; border-radius: 4px; background: var(--paper); color: #6c4225; font-size: .86rem;
-  }
+  .parallel-row .event[aria-current] .event-box { background: var(--active-bg); }
   .detail { min-width: 0; background: var(--paper); }
   .detailbar {
     background: var(--paper); border-bottom: 1px solid var(--line); color: var(--muted);
@@ -452,7 +485,7 @@
     .masthead { align-items: flex-start; padding: 17px 20px; }
     .brand { margin-top: 0; }
     .timeline-navigation { position: sticky; top: 0; z-index: 3; }
-    .chapter, .phase, .event { scroll-margin-top: 107px; }
+    .chapter, .phase, .story-stage, .event { scroll-margin-top: calc(var(--nav-height, 108px) + 12px); }
     .workspace { display: block; }
     .left { border: 0; }
     .detail { display: none; position: fixed; inset: 0; z-index: 5; overflow-y: auto; }
@@ -460,6 +493,18 @@
     .detailbar { position: sticky; top: 0; z-index: 2; }
     #close-detail { display: inline-block; }
     body.panel-open { overflow: hidden; }
+  }
+  @media (max-width: 525px) {
+    .story-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .story-map .story-point + .story-point::before { display: none; }
+    .story-map .story-stop-final, .story-map .story-detour, .story-map .story-extension {
+      grid-column: 1 / -1; grid-row: auto; justify-self: stretch;
+    }
+    .story-map .story-detour::before, .story-map .story-detour::after, .story-map .story-extension::before { display: none; }
+    .story-context h3 { padding: 0; }
+    .story-stage h3 { padding-left: 38px; }
+    .story-stage p, .story-links { margin-left: 38px; }
+    .parallel-row .event-box { padding-inline: 7px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; }
@@ -476,8 +521,8 @@
     <button type="button" class="overview-button" id="open-overview" aria-haspopup="dialog">总纲与术语</button>
   </header>
   <div class="timeline-navigation" id="timeline-navigation">
-    <nav id="chapter-nav" class="chapter-nav" aria-label="故事章节"></nav>
-    <nav id="phase-nav" class="phase-nav" aria-label="当前章节的阶段"></nav>
+    <nav id="story-map" class="story-map" aria-label="故事地图"></nav>
+    <nav id="phase-nav" class="phase-nav" aria-label="当前故事的阶段"></nav>
   </div>
   <main class="workspace">
     <section class="left" id="left" aria-labelledby="timeline-title" aria-keyshortcuts="ArrowUp ArrowDown">
@@ -593,15 +638,13 @@ if (!globalThis.cafeTimelineData) {
   throw new Error("Cafe 案例数据未能加载");
 }
 
-const { title: caseTitle, overview: overviewContent, actors, chapters, sharedMaterials, views } = globalThis.cafeTimelineData;
+const { title: caseTitle, overview: overviewContent, actors, chapters, sharedMaterials, stories: storyData, views } = globalThis.cafeTimelineData;
 document.getElementById("case-title").textContent = caseTitle;
 document.title = "Cafe 设计文档 · " + caseTitle;
 
-const chapterPhases = chapters.flatMap((chapter, chapterIndex) => chapter.phases.map(
-  (phase, index) => ({ ...phase, chapterIndex, id: chapter.id === "delivery" ? "phase-" + (index + 1) : chapter.id + "-phase-" + (index + 1) })
-));
+const {anchors, mainAnchors, lines: storyLines} = storyData;
 const timeline = document.getElementById("timeline");
-const chapterNav = document.getElementById("chapter-nav");
+const storyMap = document.getElementById("story-map");
 const phaseNav = document.getElementById("phase-nav");
 const detail = document.getElementById("detail");
 const detailBody = document.getElementById("detail-body");
@@ -616,10 +659,9 @@ const mobile = matchMedia("(max-width: 840px)");
 const background = ["masthead", "timeline-navigation", "left"].map(id => document.getElementById(id));
 const selectionStorageKey = "cafe-timeline-selection:" + location.pathname;
 const events = [];
-const chapterLinks = [];
-const phaseLinks = [];
+const actionLinks = new Map();
+const mapLinks = [];
 let activeIndex = -1;
-let time = 0;
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -1311,134 +1353,188 @@ function summarizeChange(changes) {
 
 renderOverview(document.querySelector(".overview-body"));
 
-const chapterSections = chapters.map((chapter, chapterIndex) => {
-  const section = element("section", "chapter");
-  section.id = "chapter-" + chapter.id;
-  const title = chapter.label + " · " + chapter.title;
-  const heading = element("h3", "", title);
-  heading.id = section.id + "-title";
-  section.setAttribute("aria-labelledby", heading.id);
-  section.append(heading);
-  timeline.append(section);
-
-  const link = element("a", "", title);
-  link.href = "#" + section.id;
-  chapterNav.append(link);
-  chapterLinks.push(link);
+const sourceEvents = new Map(chapters.map(chapter => {
+  let time = 0;
+  return [chapter.id, chapter.phases.flatMap((phase, phaseIndex) => phase.events.map(entry => {
+    if (!entry.parallel) time++;
+    const phaseId = (chapter.id === "delivery" ? "phase-" : chapter.id + "-phase-") + (phaseIndex + 1);
+    return { entry, chapter, phase, phaseId, time };
+  }))];
+}));
+const points = Object.fromEntries(Object.entries(anchors).map(([name, { source, action }]) => {
+  const matches = sourceEvents.get(source).filter(event => event.entry.action === action);
+  if (matches.length !== 1) throw new Error("故事时点找不到或重名：" + name);
+  return [name, matches[0]];
+}));
+function eventsInSource({ chapter, after, before }) {
+  const found = sourceEvents.get(chapter);
+  const start = after ? found.indexOf(points[after]) + 1 : 0;
+  const end = before ? found.indexOf(points[before]) : found.length;
+  if ((after && start === 0) || end <= start) throw new Error("故事范围不匹配：" + chapter);
+  return found.slice(start, end);
+}
+function storyLink(label, hash, className = "") {
+  const link = renderLink({ title: label, href: hash });
+  if (className) link.className = className;
   link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    select(events.findIndex(node => node.chapterIndex === chapterIndex));
-    section.scrollIntoView({ block: "start" });
+    history.replaceState(null, "", hash);
+    select(actionLinks.get(hash), { scroll: true, focus: true });
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
   });
-  return section;
-});
-
-function createStoryBranch(story, entryIndex, resumeAt) {
-  const item = element("li", "");
-  const disclosure = element("details", "story-branch");
-  const summary = element("summary", "");
-  summary.append(
-    element("span", "story-branch-title", "支线 · " + story.title),
-    element("span", "story-branch-outcome", story.outcome)
-  );
-  const list = element("ol", "events");
-  const back = element("button", "story-branch-return", "回到主线");
-  back.type = "button";
-  disclosure.append(summary, list, back);
-  item.append(disclosure);
-
-  const branch = { title: story.title, item, disclosure, list, entryIndex, resumeAt };
-  back.addEventListener("click", () => {
-    select(branch.resumeIndex, { scroll: true });
-    events[branch.resumeIndex].button.focus({ preventScroll: true });
-  });
-  disclosure.addEventListener("toggle", () => {
-    if (!disclosure.open && events[activeIndex]?.storyBranch === branch) {
-      select(entryIndex, { scroll: true });
-      summary.focus({ preventScroll: true });
-    } else {
-      updateStepButtons();
-    }
-  });
-  return branch;
+  return link;
+}
+for (const [index, name] of mainAnchors.entries()) {
+  const label = anchors[name].label;
+  const link = storyLink(label, "#point-" + name, "story-point");
+  if (index === mainAnchors.length - 1) link.classList.add("story-stop-final");
+  storyMap.append(link);
+  mapLinks.push({ link, point: name });
+}
+for (const story of storyLines.filter(line => line.parent)) {
+  const link = storyLink(story.title, "#story-" + story.id,
+    story.entry === story.returnTo ? "story-extension" : "story-detour");
+  link.dataset.theme = story.theme;
+  storyMap.append(link);
+  mapLinks.push({ link, story });
 }
 
-chapterPhases.forEach((phase, phaseIndex) => {
-  if (phase.chapterIndex !== chapterPhases[phaseIndex - 1]?.chapterIndex) time = 0;
-  const section = element("section", "phase");
-  section.id = phase.id;
-  const heading = element("h4", "", phase.title);
-  heading.id = section.id + "-title";
-  section.setAttribute("aria-labelledby", heading.id);
-  const list = element("ol", "events");
-  section.append(heading, list);
-  chapterSections[phase.chapterIndex].append(section);
-
-  const phaseLink = element("a", "", phase.title);
-  phaseLink.href = "#" + section.id;
-  phaseNav.append(phaseLink);
-  phaseLinks.push(phaseLink);
-  const firstEventIndex = events.length;
-  phaseLink.addEventListener("click", event => {
-    event.preventDefault();
-    select(firstEventIndex);
-    section.scrollIntoView({ block: "start" });
-  });
-
-  const storyBranches = new Map();
-  for (const story of phase.storyBranches ?? []) {
-    const after = phase.events.findIndex(entry => entry.action === story.beginAfter);
-    const resumeAt = phase.events.findIndex(entry => entry.action === story.resumeAt);
-    if (after < 0 || resumeAt <= after + 1 || storyBranches.has(after)) {
-      throw new Error("支线的起点或回归点无效：" + story.title);
-    }
-    storyBranches.set(after, { story, resumeAt });
-  }
-  let storyBranch;
-  for (const [entryIndex, entry] of phase.events.entries()) {
-    if (storyBranch?.resumeAt === entryIndex) {
-      storyBranch.resumeIndex = events.length;
-      storyBranch = undefined;
-    }
-    const {who, action, description, topics = [], materials = [], parallel, screens: webDesigns = []} = entry;
-    const changes = entry.changes.map(changeArguments);
-    if (!parallel) time++;
-    const tick = String(time).padStart(2, "0");
-    const index = events.length;
-    const item = element("li", "");
-    const button = element("button", "event");
-    button.type = "button";
-    button.setAttribute("aria-controls", "detail");
+function actionButton(record, index, tracks) {
+  const { who, action, changes } = record.entry;
+  const { kind, label: kindLabel } = actors[who];
+  const button = element("button", "event");
+  button.type = "button";
+  button.setAttribute("aria-controls", "detail");
+  if (tracks) {
+    button.dataset.track = tracks.find(track => track.actors.includes(who))?.id ?? "shared";
+  } else {
     const dot = element("span", "dot");
     dot.setAttribute("aria-hidden", "true");
-    const {kind: actorKind, label: actorLabel} = actors[who];
-    const label = element("span", "who actor-label", who);
-    label.dataset.kind = actorKind;
-    const card = element("span", "event-box");
-    const result = summarizeChange(changes);
-    card.append(label, element("span", "action", action), element("span", "result", result));
-    button.append(element("span", "tick", tick), dot, card);
-    button.addEventListener("click", () => select(index, { open: true }));
-    const key = JSON.stringify([chapters[phase.chapterIndex].id, who, action]);
-    events.push({ key, tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, topics, webDesigns, button, storyBranch });
-    item.append(button);
-    (storyBranch?.list ?? list).append(item);
-
-    const start = storyBranches.get(entryIndex);
-    if (start) {
-      if (storyBranch) throw new Error("两段支线的时点重叠：" + start.story.title);
-      storyBranch = createStoryBranch(start.story, index, start.resumeAt);
-      list.append(storyBranch.item);
-    }
+    button.append(element("span", "tick", record.tick), dot);
   }
-});
+  const label = element("span", "who actor-label", who);
+  label.dataset.kind = kind;
+  const card = element("span", "event-box");
+  card.append(label, element("span", "action", action), element("span", "result", summarizeChange(changes.map(changeArguments))));
+  button.append(card);
+  button.addEventListener("click", () => select(index, { open: true }));
+  return { button, actorKind: kind, actorLabel: kindLabel };
+}
+
+function phaseShortcut(story, id, title, index) {
+  const hash = "#" + id;
+  actionLinks.set(hash, index);
+  const link = storyLink(title, hash);
+  link.hidden = true;
+  story.shortcuts.push({ link, index });
+  phaseNav.append(link);
+}
+
+for (const story of storyLines) {
+  const wrapper = element("section", "chapter");
+  wrapper.hidden = true;
+  wrapper.id = "story-" + story.id;
+  const context = element("header", "story-context");
+  const title = element("h3", "", story.title);
+  title.id = wrapper.id + "-title";
+  wrapper.setAttribute("aria-labelledby", title.id);
+  context.append(title);
+  if (story.parent) {
+    context.append(element("p", "", "从主线「" + anchors[story.entry].label + "」进入。 " + story.context));
+    context.append(storyLink("回到主线 · " + anchors[story.returnTo].label, "#point-" + story.returnTo));
+  }
+  wrapper.append(context);
+  timeline.append(wrapper);
+  story.wrapper = wrapper;
+  story.shortcuts = [];
+  actionLinks.set("#" + wrapper.id, events.length);
+
+  const branched = new Set(storyLines.filter(line => line.parent === story.id)
+    .flatMap(line => line.sources.filter(source => source.takeFromParent).flatMap(eventsInSource)));
+  let elapsed = 0;
+  for (const source of story.sources) {
+    const items = eventsInSource(source).filter(item => !branched.has(item));
+    const { stage } = source;
+    const tracks = stage?.tracks;
+    let area = wrapper;
+    if (stage) {
+      area = element("section", "story-stage");
+      area.id = "handoff-" + stage.id;
+      area.append(element("h3", "", stage.title), element("p", "", stage.bridge));
+      wrapper.append(area);
+      phaseShortcut(story, area.id, stage.title, events.length);
+    }
+    if (!source.takeFromParent) actionLinks.set("#chapter-" + source.chapter, events.length);
+    let currentPhase;
+    let previousTime;
+    let list;
+    let row;
+    for (const item of items) {
+      const { chapter, phase, phaseId, entry } = item;
+      const index = events.length;
+      if (phase !== currentPhase) {
+        const block = element("section", "phase");
+        const prefix = story.id === "main" && currentPhase === undefined
+          ? (chapter.id === "installation" ? chapter.label : "App 委托") + " · "
+          : "";
+        block.append(element("h4", "", prefix + phase.title));
+        if (!source.takeFromParent) block.id = phaseId;
+        if (tracks) {
+          const columns = element("div", "track-head");
+          columns.append(element("span", "", "时点"), ...tracks.map(track => element("span", track.id, track.label)));
+          block.append(columns);
+        }
+        list = element("ol", tracks ? "events parallel-events" : "events");
+        block.append(list);
+        area.append(block);
+        if (stage) actionLinks.set("#" + phaseId, index);
+        else if (!source.takeFromParent) phaseShortcut(story, phaseId, phase.title, index);
+        currentPhase = phase;
+        previousTime = undefined;
+      }
+      if (!tracks || item.time !== previousTime) {
+        row = element("li", tracks ? "parallel-row" : "");
+        if (tracks) row.append(element("span", "tick", String(elapsed + item.time).padStart(2, "0")));
+        list.append(row);
+      }
+      const { who, action, description, topics = [], materials = [], screens: webDesigns = [] } = entry;
+      const tick = String((stage ? elapsed : 0) + item.time).padStart(2, "0");
+      const key = JSON.stringify([chapter.id, who, action]);
+      const { button, actorKind, actorLabel } = actionButton({entry, tick}, index, tracks);
+      row.append(button);
+      events.push({ key, tick, story, phaseTitle: phase.title, who, actorKind, actorLabel, action, changes: entry.changes.map(changeArguments), description, materials, topics, webDesigns, button });
+      for (const [name, point] of Object.entries(points)) {
+        if (point === item) actionLinks.set("#point-" + name, index);
+      }
+      for (const child of storyLines.filter(line => line.parent === story.id && points[line.entry] === item)) {
+        const branch = element("li", "story-links");
+        const link = storyLink(child.title, "#story-" + child.id);
+        link.dataset.theme = child.theme;
+        branch.append(link, child.outcome);
+        list.append(branch);
+      }
+      previousTime = item.time;
+    }
+    if (stage) elapsed += items.at(-1).time;
+  }
+  if (story.parent) {
+    const exit = element("footer", "story-context");
+    exit.append(element("p", "", story.outcome), storyLink("回到主线 · " + anchors[story.returnTo].label, "#point-" + story.returnTo));
+    wrapper.append(exit);
+  }
+}
+for (const story of storyLines) {
+  if (!story.parent) continue;
+  for (const name of [story.entry, story.returnTo]) {
+    const index = actionLinks.get("#point-" + name);
+    if (events[index]?.story.id !== story.parent) throw new Error("支线没有连接到主线时点：" + story.title);
+  }
+}
 
 function adjacentAction(direction) {
-  for (let index = activeIndex + direction; events[index]; index += direction) {
-    const branch = events[index].storyBranch;
-    if (!branch || branch.disclosure.open) return index;
-  }
-  return -1;
+  const index = activeIndex + direction;
+  return events[index]?.story === events[activeIndex]?.story ? index : -1;
 }
 
 function updateStepButtons() {
@@ -1461,25 +1557,33 @@ function rememberSelection() {
 function select(index, options = {}) {
   const event = events[index];
   if (!event) return;
-  const lastChapter = events[activeIndex]?.chapterIndex;
-  if (activeIndex >= 0) {
-    events[activeIndex].button.removeAttribute("aria-current");
-    phaseLinks[events[activeIndex].phaseIndex].removeAttribute("aria-current");
+  const last = events[activeIndex];
+  const { story } = event;
+  last?.button.removeAttribute("aria-current");
+  if (last?.story !== story) {
+    if (last) {
+      last.story.wrapper.hidden = true;
+      for (const {link} of last.story.shortcuts) link.hidden = true;
+    }
+    story.wrapper.hidden = false;
+    for (const {link} of story.shortcuts) link.hidden = false;
+    phaseNav.hidden = story.shortcuts.length <= 1;
+    document.getElementById("left").scrollTop = 0;
   }
   activeIndex = index;
-  if (event.storyBranch) event.storyBranch.disclosure.open = true;
   event.button.setAttribute("aria-current", "step");
-  phaseLinks[event.phaseIndex].setAttribute("aria-current", "location");
-  if (lastChapter !== event.chapterIndex) {
-    if (lastChapter !== undefined) chapterLinks[lastChapter].removeAttribute("aria-current");
-    chapterLinks[event.chapterIndex].setAttribute("aria-current", "location");
-    phaseNav.hidden = chapters[event.chapterIndex].phases.length === 1;
-    phaseLinks.forEach((link, phaseIndex) => {
-      link.hidden = chapterPhases[phaseIndex].chapterIndex !== event.chapterIndex;
-    });
+  const activePoint = mainAnchors.findLast(name => actionLinks.get("#point-" + name) <= index);
+  for (const { link, point, story: linkedStory } of mapLinks) {
+    const current = linkedStory === story || (!story.parent && point === activePoint);
+    if (current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   }
-  position.textContent = chapters[event.chapterIndex].label + " / 时点 " + event.tick + " / " + chapterPhases[event.phaseIndex].title;
-  if (event.storyBranch) position.textContent += " / 支线 · " + event.storyBranch.title;
+  const activePhase = story.shortcuts.findLast(shortcut => shortcut.index <= index);
+  for (const shortcut of story.shortcuts) {
+    if (shortcut === activePhase) shortcut.link.setAttribute("aria-current", "location");
+    else shortcut.link.removeAttribute("aria-current");
+  }
+  position.textContent = story.title + " / 时点 " + event.tick + " / " + event.phaseTitle;
   updateStepButtons();
   const title = element("h2", "detail-title", event.action);
   title.id = "detail-title";
@@ -1526,6 +1630,7 @@ function select(index, options = {}) {
   if (options.scroll && !detail.classList.contains("is-open")) {
     event.button.scrollIntoView({ block: "nearest" });
   }
+  if (options.focus) event.button.focus({ preventScroll: true });
   if (options.open && mobile.matches) openDetail();
   if (options.open || options.scroll) {
     document.getElementById("announcement").textContent = "已选中 " + event.tick + " " + event.action;
@@ -1589,14 +1694,15 @@ try {
   // Use the first action when storage is unavailable or invalid.
 }
 const restoredIndex = events.findIndex(event => event.key === savedSelection?.action);
-function linkedAction() {
-  return events.findIndex(event =>
-    location.hash === "#chapter-" + chapters[event.chapterIndex].id ||
-    location.hash === "#" + chapterPhases[event.phaseIndex].id
-  );
-}
-window.addEventListener("hashchange", () => select(linkedAction(), { scroll: true }));
-const linkedIndex = linkedAction();
+const navigation = document.getElementById("timeline-navigation");
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--nav-height", navigation.offsetHeight + "px");
+}).observe(navigation);
+window.addEventListener("hashchange", () => {
+  if (detail.classList.contains("is-open")) closeDetail();
+  select(actionLinks.get(location.hash), { scroll: true });
+});
+const linkedIndex = actionLinks.get(location.hash) ?? -1;
 if (linkedIndex >= 0 && (restoredIndex < 0 || savedSelection.anchor !== location.hash)) {
   select(linkedIndex, { scroll: true });
 } else if (restoredIndex >= 0) {
