@@ -874,7 +874,6 @@ for (const group of cafeDesignKnowledge) {
 const numberedTerms = new Map([
   ["worker", "worker"],
   ["代理人会话", "代理人会话"],
-  ["执行会话", "执行会话"],
   ["任务监视器", "任务监视器"],
   ["代理人", "代理人"],
   ["用户", "用户"],

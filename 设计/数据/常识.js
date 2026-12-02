@@ -73,7 +73,7 @@ globalThis.cafeDesignKnowledge = [
     "title": "Cafe 补充说明",
     "entries": [
       {"name": "Cafe CLI", "meaning": "Cafe 的命令行入口，代理人通过它提交委托、更新任务图和读取反馈。", "topics": ["工作流行为约定"]},
-      {"name": "当前进程", "meaning": "代理人会话表里指向正在运行该会话的进程的字段。", "topics": ["一体机codex进程生命周期"]},
+      {"name": "当前进程", "meaning": "代理人会话记录中指向正在运行该会话的进程的字段。", "topics": ["一体机codex进程生命周期"]},
       {"name": "本机进程名额", "meaning": "同一台机器可同时占用的进程上限。", "topics": ["资源调度与配置选择"]},
       {"name": "账号并发名额", "meaning": "同一账号可同时进行的推理上限。", "topics": ["资源调度与配置选择"]},
       {"name": "运行观测", "meaning": "回查执行、进程和资源状态的记录。", "topics": ["运行观测与排障"]},

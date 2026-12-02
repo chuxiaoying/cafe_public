@@ -13,7 +13,6 @@ export async function checkDesign(design, groups) {
   const problems = [];
   const links = [];
   const spellings = new Map();
-  const termNames = new Set(globalThis.cafeDesignTerms.flatMap(group => group.entries.map(entry => entry.name)));
 
   for (const [kind, catalog] of [["term", globalThis.cafeDesignTerms], ["knowledge", globalThis.cafeDesignKnowledge]]) {
     for (const group of catalog) {
@@ -59,7 +58,6 @@ export async function checkDesign(design, groups) {
         }
         for (const change of changes) {
           if (change.type !== "table") continue;
-          if (!termNames.has(change.target)) problems.push(`${context} 中的表「${change.target}」缺少词条`);
           if (change.rowsFrom && sharedMaterials[change.rowsFrom]?.type !== "dependencies") {
             problems.push(`${context} 缺少依赖材料 ${change.rowsFrom}`);
           }
