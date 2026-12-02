@@ -45,7 +45,7 @@ function changeArguments(change) {
     case "file": return [type, target, change.entries];
     case "runtime": return [type, target, change.process, change.session];
     case "terminal": return [type, target, change.commands, [change.result, change.facts]];
-    case "chat": return [type, target, change.text];
+    case "chat": return [type, target, change.text, change.facts];
     case "status":
     case "message": return [type, target, change.text, change.facts];
     case "branch": return [type, target, change.branch, [change.commit, change.note]];
@@ -308,7 +308,7 @@ function recentChat(index, location) {
   for (let i = index; i >= 0 && messages.length < 3; i--) {
     const event = events[i];
     const message = event.changes.find(([form, place]) => form === "chat" && place === location);
-    if (message) messages.unshift([event.who, message[2]]);
+    if (message) messages.unshift([event.who, message[2], message[3]]);
   }
   return messages;
 }
@@ -316,13 +316,18 @@ function recentChat(index, location) {
 function diffChat(index, location) {
   const messages = recentChat(index, location);
   const list = element("ol", "chat-messages");
-  for (const [i, [who, message]] of messages.entries()) {
+  for (const [i, [who, message, facts]] of messages.entries()) {
     const current = i === messages.length - 1;
     const item = element("li", "chat-message");
     item.dataset.speaker = who.replace(/\d+$/, "");
     if (current) item.dataset.current = "";
     const speaker = (actors[who].name ?? who) + (current ? " · 本步消息" : "");
     item.append(element("div", "chat-speaker", speaker), element("p", "chat-bubble", message));
+    if (current && facts?.length) {
+      const references = renderFacts(facts);
+      references.classList.add("chat-facts");
+      item.append(references);
+    }
     list.append(item);
   }
   return list;

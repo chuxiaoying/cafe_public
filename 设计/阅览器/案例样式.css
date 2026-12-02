@@ -150,6 +150,7 @@
   }
   .chat-message[data-current] .chat-bubble { outline: 1px solid currentColor; }
   .chat-message:not([data-current]) .chat-bubble { color: var(--muted); }
+  .chat-facts { text-align: start; font-size: .8rem; }
   .dependency-graph { margin: 0; padding: 8px 0 0; }
   .dependency-caption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 11px; padding: 0 10px; }
   .dependency-legend { color: var(--muted); font-size: .77rem; }

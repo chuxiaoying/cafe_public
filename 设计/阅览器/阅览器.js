@@ -46,13 +46,22 @@ const previousTermRoutes = new Map([
   ["运行记录表", topicRoute("运行时与会话生命周期", "当前运行与任务事件")],
   ["交付候选版本", topicRoute("门禁与成果验收", "从验收到签收")],
   ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
-  ["会话待办", termRoute("会话待办表")],
+  ["会话待办", topicRoute("任务反馈与代理人决策", "事件与送达")],
+  ["会话待办表", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
   ["派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
   ["放行", topicRoute("门禁与成果验收", "验收条件与证据")],
   ["投递", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
   ["签收", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
   ["取消", topicRoute("恢复取消与收尾", "首轮规则--取消和完成")],
+]);
+
+const previousCaseRoutes = new Map([
+  [actionRoute("delivery", "任务监视器", "汇集两个关于历史编辑的回报"), actionRoute("delivery", "Cafe 服务", "唤起代理人处理阻塞")],
+  [actionRoute("delivery", "代理人", "读取阻塞和关联回报"), actionRoute("delivery", "代理人", "向用户确认历史记录可否编辑")],
+  [actionRoute("delivery", "代理人", "读取后端接口用例的失败回报"), actionRoute("delivery", "代理人", "为后端开发安排一次修复重试")],
+  [actionRoute("delivery", "代理人", "读取交付与验收记录"), actionRoute("delivery", "代理人", "向用户交付 App 与复验步骤")],
+  [actionRoute("cooperation", "任务监视器04", "向执行26发送停止信号"), actionRoute("cooperation", "任务监视器04", "请干活 Agent 26 保存草稿并退出")],
 ]);
 
 const previousTopicSections = new Map([
@@ -110,6 +119,10 @@ try {
 
 function topicRoute(id, heading) {
   return "#topic/" + encodeURIComponent(id) + (heading ? "/" + encodeURIComponent(heading) : "");
+}
+
+function actionRoute(chapter, who, action) {
+  return "#action/" + [chapter, who, action].map(encodeURIComponent).join("/");
 }
 
 function termRoute(name) {
@@ -190,7 +203,7 @@ const chapterEvents = new Map(chapters.map(chapter => {
     const { who, action, id = action } = entry;
     const event = { materials: [], ...entry, time, phase, phaseId, chapter, index: events.length,
       changes: entry.changes.map(changeArguments),
-      hash: "#action/" + [chapter.id, who, id].map(encodeURIComponent).join("/") };
+      hash: actionRoute(chapter.id, who, id) };
     events.push(event);
     return event;
   }))];
@@ -923,10 +936,15 @@ referenceNav.addEventListener("keydown", event => {
 });
 
 function resolveViewHash(hash) {
-  const [section, name, heading] = hash.slice(1).split("/").map(decoded);
+  const [section, name, heading, action] = hash.slice(1).split("/").map(decoded);
+  if (section === "action") {
+    const previousAction = actionRoute(name, heading, action);
+    return previousCaseRoutes.get(previousAction) ?? hash;
+  }
   // Move bookmarked entries with their definition when the catalog changes.
   const topicName = name === "一体机codex进程生命周期" ? "运行时与会话生命周期" : name;
-  const previousReference = section === "term" || (section === "knowledge" && !knowledgeByName.has(name));
+  const previousReference = section === "term" || section === "term-table" ||
+    (section === "knowledge" && !knowledgeByName.has(name));
   if (section === "topic") {
     return previousTopicSections.get(topicName + "/" + heading) ??
       (topicName !== name ? topicRoute(topicName, heading) : hash);

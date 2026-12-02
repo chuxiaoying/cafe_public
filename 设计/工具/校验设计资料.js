@@ -4,6 +4,38 @@ import "../数据/案例.js";
 import "../数据/术语.js";
 import "../数据/常识.js";
 
+function checkEventDelivery(entry, tables, path, problems) {
+  const find = (table, name) => tables.get(table)?.get(JSON.stringify([name]));
+  for (const { type, target, facts } of entry.changes) {
+    if (type !== "message" || !target.endsWith(" / Agent 容器输入")) continue;
+    const [session] = target.split(" / ");
+    const fields = new Map(facts);
+    const total = fields.get("总任务");
+    const events = fields.get("任务事件")?.split("、") ?? [];
+    const context = `${path} / ${entry.action}`;
+    const task = find("任务表", total);
+    if (!find("代理人会话表", session) || task?.get("类型") !== "总任务" || task.get("代理人会话") !== session) {
+      problems.push(`${context} 将 ${total ?? "未注明的总任务"} 的事件送到无归属的会话 ${session}`);
+    }
+    if (!events.length) problems.push(`${context} 送达消息缺少原任务事件`);
+    if (events.length !== new Set(events).size) problems.push(`${context} 在同一轮重复列出任务事件`);
+    for (const event of events) {
+      const record = find("任务事件表", event);
+      if (!record) {
+        problems.push(`${context} 使用了尚未登记的任务事件 ${event}`);
+        continue;
+      }
+      let node = record.get("任务编号");
+      const visited = new Set();
+      while (node && node !== total && !visited.has(node)) {
+        visited.add(node);
+        node = find("任务表", node)?.get("上级任务");
+      }
+      if (!total || node !== total) problems.push(`${context} 的 ${event} 不属于 ${total ?? "所述总任务"}`);
+    }
+  }
+}
+
 function checkCaseRows(chapters, stories, sharedMaterials, problems) {
   const actions = new Map(chapters.map(chapter => [
     chapter.id, chapter.phases.flatMap(phase => phase.events),
@@ -73,6 +105,7 @@ function checkCaseRows(chapters, stories, sharedMaterials, problems) {
           table.set(key, fields);
         }
       }
+      checkEventDelivery(entry, tables, path, problems);
     }
   }
 }
