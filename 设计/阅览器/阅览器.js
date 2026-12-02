@@ -17,6 +17,8 @@ const filterInput = document.getElementById("filter-input");
 const filterLabel = document.getElementById("filter-label");
 const previous = document.getElementById("previous");
 const next = document.getElementById("next");
+const focusBack = document.getElementById("focus-back");
+const focusForward = document.getElementById("focus-forward");
 const close = document.getElementById("close-detail");
 const webDesignDialog = document.getElementById("web-design-dialog");
 const webDesignTitle = document.getElementById("web-design-title");
@@ -108,7 +110,7 @@ try {
         typeof entry.query === "string")) {
     for (const [index, entry] of savedHistory.entries.entries()) {
       const hash = resolveViewHash(entry.hash);
-      if (focusEntries.at(-1)?.hash !== hash) focusEntries.push({ hash, query: entry.query });
+      if (focusEntries.at(-1)?.hash !== hash) focusEntries.push({ hash, query: entry.query, content: entry.content === true });
       if (index === savedHistory.index) {
         focusIndex = focusEntries.length - 1;
         focusEntries[focusIndex].query = entry.query;
@@ -160,12 +162,16 @@ function saveFocusHistory() {
   stored("sessionStorage", "setItem", focusHistoryKey, JSON.stringify({ entries: focusEntries, index: focusIndex }));
 }
 
-function recordFocus(hash) {
-  if (focusEntries[focusIndex]?.hash === hash) return;
+function recordFocus(hash, content = false) {
   const query = queries[modeFor(hash)] ?? "";
-  focusEntries.splice(focusIndex + 1, focusEntries.length, { hash, query });
-  focusIndex = focusEntries.length - 1;
+  if (focusEntries[focusIndex]?.hash === hash) {
+    Object.assign(focusEntries[focusIndex], { query, content });
+  } else {
+    focusEntries.splice(focusIndex + 1, focusEntries.length, { hash, query, content });
+    focusIndex = focusEntries.length - 1;
+  }
   saveFocusHistory();
+  syncControls();
 }
 
 function moveFocusHistory(direction) {
@@ -568,6 +574,8 @@ function setDetailOpen(open) {
 }
 
 function syncControls() {
+  focusBack.disabled = focusIndex <= 0;
+  focusForward.disabled = focusIndex >= focusEntries.length - 1;
   previous.hidden = activeView !== "case";
   next.hidden = activeView !== "case";
   previous.disabled = !adjacent(-1);
@@ -576,6 +584,8 @@ function syncControls() {
 
 previous.addEventListener("click", () => selectCase(adjacent(-1)));
 next.addEventListener("click", () => selectCase(adjacent(1)));
+focusBack.addEventListener("click", () => moveFocusHistory(-1));
+focusForward.addEventListener("click", () => moveFocusHistory(1));
 close.addEventListener("click", () => {
   setDetailOpen(false);
   if (activeView === "case") selectedCase?.item.focus({preventScroll: true});
@@ -743,6 +753,7 @@ function revealReference(element, mode) {
 function buildKnowledge() {
   const article = element("article", "topic-article knowledge-article");
   const title = element("h1", "", "常识表");
+  title.dataset.focusRoute = "#knowledge";
   title.id = "detail-title";
   title.tabIndex = -1;
   const outline = element("nav", "topic-outline");
@@ -754,11 +765,13 @@ function buildKnowledge() {
     const section = element("section", "knowledge-group");
     const heading = element("h2", "", group.title);
     heading.id = decoded(groupHash.slice(1));
+    heading.dataset.focusRoute = groupHash;
     section.append(heading);
     for (const entry of group.entries) {
       const block = element("section", "knowledge-entry");
       const term = element("h3", "", entry.name);
       term.id = decoded(knowledgeRoute(entry.name).slice(1));
+      term.dataset.focusRoute = knowledgeRoute(entry.name);
       block.append(term);
       if (entry.aliases?.length) block.append(element("p", "term-aliases", entry.aliases.join(" · ")));
       const meaning = element("p", "term-definition", entry.meaning);
@@ -785,7 +798,8 @@ function showKnowledge(hash, keepNavFocus = false, scrollMode = "start") {
   position.textContent = "常识";
   detailBody.className = "detail-body reference-content";
   if (!detailBody.querySelector(".knowledge-article")) detailBody.replaceChildren(buildKnowledge());
-  const target = activeReference && document.getElementById(decoded(hash.slice(1)));
+  const target = hash === "#knowledge" ? detailBody.querySelector("h1")
+    : activeReference && document.getElementById(decoded(hash.slice(1)));
   const card = target?.closest(".knowledge-entry");
   for (const marked of detailBody.querySelectorAll("[data-glossary-target]")) marked.removeAttribute("data-glossary-target");
   if (target) {
@@ -800,36 +814,50 @@ function showKnowledge(hash, keepNavFocus = false, scrollMode = "start") {
   }
 }
 
-function showTopic(hash) {
+function showTopic(hash, keepNavFocus = false, scrollMode = "start") {
   const [, rawId, rawSection] = hash.split("/");
   const id = decoded(rawId ?? "");
   activeReference = topicById.get(id);
   position.textContent = "专题";
   detailBody.className = "detail-body reference-content";
-  detailBody.replaceChildren();
   if (activeReference) {
     const topic = activeReference;
-    const tools = element("div", "article-tools");
-    tools.append(element("p", "", topic.description), linkTo("查看 Markdown", "./" + topic.source));
-    const article = element("article", "topic-article");
-    article.innerHTML = topic.html;
-    const title = article.querySelector("h1");
-    title.id = "detail-title";
-    title.tabIndex = -1;
-    detailBody.append(tools);
-    if (topic.headings.length > 1) {
-      const headings = element("nav", "topic-outline");
-      headings.setAttribute("aria-label", "专题内跳转");
-      for (const { anchor, title: text, depth } of topic.headings) {
-        if (depth === 2) headings.append(linkTo(text, topicRoute(topic.id, anchor)));
+    if (detailBody.querySelector(".topic-article")?.dataset.topic !== id) {
+      detailBody.replaceChildren();
+      const tools = element("div", "article-tools");
+      tools.append(element("p", "", topic.description), linkTo("查看 Markdown", "./" + topic.source));
+      const article = element("article", "topic-article");
+      article.innerHTML = topic.html;
+      article.dataset.topic = id;
+      const title = article.querySelector("h1");
+      title.id = "detail-title";
+      title.dataset.focusRoute = topicRoute(id);
+      for (const heading of article.querySelectorAll("h2[id], h3[id], h4[id], h5[id], h6[id]")) {
+        heading.dataset.focusRoute = topicRoute(id, heading.id);
       }
-      detailBody.append(headings);
+      detailBody.append(tools);
+      if (topic.headings.length > 1) {
+        const headings = element("nav", "topic-outline");
+        headings.setAttribute("aria-label", "专题内跳转");
+        for (const { anchor, title: text, depth } of topic.headings) {
+          if (depth === 2) headings.append(linkTo(text, topicRoute(topic.id, anchor)));
+        }
+        detailBody.append(headings);
+      }
+      detailBody.append(article);
+      annotateTerms(detailBody);
     }
-    detailBody.append(article);
-    annotateTerms(detailBody);
-    detail.scrollTop = 0;
-    if (rawSection) document.getElementById(decoded(rawSection))?.scrollIntoView({block: "start"});
+    const headings = [...detailBody.querySelectorAll("[data-focus-route]")];
+    const target = headings.find(heading => heading.id === decoded(rawSection ?? "")) ?? headings[0];
+    for (const heading of headings) heading.toggleAttribute("data-topic-target", heading === target);
+    if (!keepNavFocus) {
+      target.tabIndex = -1;
+      target.focus({preventScroll: true});
+    }
+    if (rawSection) revealReference(target, scrollMode);
+    else detail.scrollTop = 0;
   } else {
+    detailBody.replaceChildren();
     detailBody.append(detailTitle("专题目录"));
     for (const group of cafeDesignTopics) {
       const section = element("section", "catalog-section");
@@ -852,7 +880,7 @@ let referenceActivation = null;
 let pendingReferenceFocus = null;
 
 function previewReference(link) {
-  if (!link || (activeView !== "terms" && activeView !== "knowledge")) return;
+  if (!link) return;
   const href = link.getAttribute("href");
   if (!href) return;
   if (location.hash !== href) {
@@ -863,7 +891,8 @@ function previewReference(link) {
     else item.removeAttribute("aria-current");
   }
   if (activeView === "terms") showGlossary(href, true, "nearest");
-  else showKnowledge(href, true, "nearest");
+  else if (activeView === "knowledge") showKnowledge(href, true, "nearest");
+  else showTopic(href, true, "nearest");
   recordFocus(href);
 }
 
@@ -872,17 +901,18 @@ function stepReference(link) {
   previewReference(link);
 }
 
-function showReference(mode, hash, restoreFocus = false) {
+function showReference(mode, hash, restoreFocus = false, contentFocus = false) {
   const focusedLink = document.activeElement?.closest?.("#reference-nav a[href]");
   const fromNav = !mobile.matches && (focusedLink?.getAttribute("href") ?? referenceActivation) === hash;
   referenceActivation = null;
-  pendingReferenceFocus = fromNav ? hash : null;
-  if (mode === "terms") showGlossary(hash, fromNav || restoreFocus);
-  else if (mode === "knowledge") showKnowledge(hash, fromNav || restoreFocus);
-  else showTopic(hash);
+  pendingReferenceFocus = fromNav && !contentFocus ? hash : null;
+  const keepNavFocus = !contentFocus && (fromNav || restoreFocus);
+  if (mode === "terms") showGlossary(hash, keepNavFocus);
+  else if (mode === "knowledge") showKnowledge(hash, keepNavFocus);
+  else showTopic(hash, keepNavFocus);
   writeReferenceNav(mode);
   pendingReferenceFocus = null;
-  if (restoreFocus) {
+  if (restoreFocus && !contentFocus) {
     let current = referenceNav.querySelector("[aria-current]");
     if (!current && activeReference && queries[mode]) {
       queries[mode] = "";
@@ -897,6 +927,11 @@ function showReference(mode, hash, restoreFocus = false) {
 
 filterInput.addEventListener("input", () => {
   queries[activeView] = filterInput.value;
+  const entry = focusEntries[focusIndex];
+  if (entry && modeFor(entry.hash) === activeView) {
+    entry.query = filterInput.value;
+    saveFocusHistory();
+  }
   writeReferenceNav(activeView);
 });
 
@@ -926,6 +961,13 @@ referenceNav.addEventListener("keydown", event => {
     case "ArrowDown": stepReference(links[index + 1]); break;
     case "Home": stepReference(links[0]); break;
     case "End": stepReference(links.at(-1)); break;
+    case "ArrowRight":
+    case "Enter":
+      if (activeView === "terms") return;
+      stepReference(link);
+      renderReferenceMode(location.hash, false, true);
+      recordFocus(location.hash, true);
+      break;
     case "Escape":
       event.preventDefault();
       filterInput.focus();
@@ -971,8 +1013,8 @@ function showView(requestedHash, { initial = false, fromHistory = false, focusCa
   hint.hidden = false;
   hint.textContent = isCase ? "↑↓ 切换节点 · ←→ 展开或收起 · ⌘↑↓ 滚动正文"
     : activeView === "terms" ? "↑↓ 浏览词条 · Esc 回到搜索"
-    : activeView === "knowledge" ? "↑↓ 浏览常识 · Esc 回到搜索"
-    : "↑↓ 遍历专题 · Enter 打开 · Esc 回到搜索";
+    : activeView === "knowledge" ? "↑↓ 浏览常识 · → 进入正文 · Esc 回到搜索"
+    : "↑↓ 浏览专题 · → 进入正文 · Esc 回到搜索";
   hint.textContent += " · ⌘←/→ 焦点历史";
   navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录"
     : activeView === "knowledge" ? "常识索引" : "术语索引";
@@ -994,17 +1036,48 @@ function showView(requestedHash, { initial = false, fromHistory = false, focusCa
     const storedFocus = focusEntries[focusIndex];
     if (storedFocus && (fromHistory || (initial && storedFocus.hash === hash))) queries[activeView] = storedFocus.query;
     filterInput.value = queries[activeView];
-    renderReferenceMode(hash, restoreFocus);
+    const contentFocus = storedFocus?.hash === hash ? storedFocus.content : hash.split("/").length === 3 && activeView === "topics";
+    renderReferenceMode(hash, restoreFocus, restoreFocus && contentFocus);
   }
-  if (!fromHistory) recordFocus(isCase ? selectedCase.hash : hash);
+  if (!fromHistory) recordFocus(isCase ? selectedCase.hash : hash,
+    Boolean(document.activeElement?.closest?.("[data-focus-route]")));
   syncControls();
   if (!isCase && initial && !activeReference) navigatorBody.scrollTop = 0;
 }
 
-function renderReferenceMode(hash, restoreFocus) {
+function renderReferenceMode(hash, restoreFocus, contentFocus = false) {
   setDetailOpen(activeView === "terms" || activeView === "knowledge" || hash.startsWith("#topic/"));
-  showReference(activeView, hash, restoreFocus);
+  showReference(activeView, hash, restoreFocus, contentFocus);
 }
+
+detailBody.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const headings = [...detailBody.querySelectorAll("[data-focus-route]")];
+  const index = headings.indexOf(event.target);
+  if (index < 0) return;
+  if (event.key === "ArrowLeft" || event.key === "Escape" && !mobile.matches) {
+    event.preventDefault();
+    setDetailOpen(false);
+    const selected = referenceNav.querySelector("[aria-current]");
+    if (selected) focusReference(selected);
+    else filterInput.focus();
+    recordFocus(location.hash);
+    return;
+  }
+  const target = {
+    ArrowUp: headings[index - 1], ArrowDown: headings[index + 1],
+    Home: headings[0], End: headings.at(-1),
+  };
+  if (!(event.key in target)) return;
+  event.preventDefault();
+  const hash = target[event.key]?.dataset.focusRoute;
+  if (!hash) return;
+  history.replaceState(null, "", hash);
+  if (activeView === "topics") showTopic(hash, false, "nearest");
+  else showKnowledge(hash, false, "nearest");
+  writeReferenceNav(activeView);
+  recordFocus(hash, true);
+});
 
 window.addEventListener("hashchange", () => showView(location.hash));
 document.addEventListener("click", event => {
