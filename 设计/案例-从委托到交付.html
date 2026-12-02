@@ -111,6 +111,25 @@
   .who { padding: 0 5px; margin-bottom: 2px; font-size: .82rem; line-height: 1.45; }
   .action { display: block; font-weight: 680; line-height: 1.5; overflow-wrap: anywhere; }
   .result { display: block; font-size: .86rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .story-branch {
+    position: relative; margin: 6px 0 8px 51px; border-inline-start: 2px solid #ad794b;
+    background: #faf4eb;
+  }
+  .story-branch::before {
+    content: ""; position: absolute; inset-inline-start: -10px; top: 19px; width: 8px; border-top: 1px solid #ad794b;
+  }
+  .story-branch summary {
+    padding: 7px 12px; color: #6c4225; cursor: pointer; overflow-wrap: anywhere;
+  }
+  .story-branch-title { font-weight: 680; }
+  .story-branch-outcome { display: block; color: var(--muted); margin-inline-start: 16px; font-size: .86rem; }
+  .story-branch .events::before { background: #b7906b; left: 34px; }
+  .story-branch .event { grid-template-columns: 23px 10px minmax(0, 1fr); gap: 6px; }
+  .story-branch .dot { border-color: #faf4eb; }
+  .story-branch-return {
+    margin: 5px 10px 10px 45px; padding: 3px 8px;
+    border: 1px solid #b7906b; border-radius: 4px; background: var(--paper); color: #6c4225; font-size: .86rem;
+  }
   .detail { min-width: 0; background: var(--paper); }
   .detailbar {
     background: var(--paper); border-bottom: 1px solid var(--line); color: var(--muted);
@@ -1314,6 +1333,36 @@ const chapterSections = chapters.map((chapter, chapterIndex) => {
   return section;
 });
 
+function createStoryBranch(story, entryIndex, resumeAt) {
+  const item = element("li", "");
+  const disclosure = element("details", "story-branch");
+  const summary = element("summary", "");
+  summary.append(
+    element("span", "story-branch-title", "支线 · " + story.title),
+    element("span", "story-branch-outcome", story.outcome)
+  );
+  const list = element("ol", "events");
+  const back = element("button", "story-branch-return", "回到主线");
+  back.type = "button";
+  disclosure.append(summary, list, back);
+  item.append(disclosure);
+
+  const branch = { title: story.title, item, disclosure, list, entryIndex, resumeAt };
+  back.addEventListener("click", () => {
+    select(branch.resumeIndex, { scroll: true });
+    events[branch.resumeIndex].button.focus({ preventScroll: true });
+  });
+  disclosure.addEventListener("toggle", () => {
+    if (!disclosure.open && events[activeIndex]?.storyBranch === branch) {
+      select(entryIndex, { scroll: true });
+      summary.focus({ preventScroll: true });
+    } else {
+      updateStepButtons();
+    }
+  });
+  return branch;
+}
+
 chapterPhases.forEach((phase, phaseIndex) => {
   if (phase.chapterIndex !== chapterPhases[phaseIndex - 1]?.chapterIndex) time = 0;
   const section = element("section", "phase");
@@ -1336,7 +1385,21 @@ chapterPhases.forEach((phase, phaseIndex) => {
     section.scrollIntoView({ block: "start" });
   });
 
-  for (const entry of phase.events) {
+  const storyBranches = new Map();
+  for (const story of phase.storyBranches ?? []) {
+    const after = phase.events.findIndex(entry => entry.action === story.beginAfter);
+    const resumeAt = phase.events.findIndex(entry => entry.action === story.resumeAt);
+    if (after < 0 || resumeAt <= after + 1 || storyBranches.has(after)) {
+      throw new Error("支线的起点或回归点无效：" + story.title);
+    }
+    storyBranches.set(after, { story, resumeAt });
+  }
+  let storyBranch;
+  for (const [entryIndex, entry] of phase.events.entries()) {
+    if (storyBranch?.resumeAt === entryIndex) {
+      storyBranch.resumeIndex = events.length;
+      storyBranch = undefined;
+    }
     const {who, action, description, topics = [], materials = [], parallel, screens: webDesigns = []} = entry;
     const changes = entry.changes.map(changeArguments);
     if (!parallel) time++;
@@ -1357,11 +1420,31 @@ chapterPhases.forEach((phase, phaseIndex) => {
     button.append(element("span", "tick", tick), dot, card);
     button.addEventListener("click", () => select(index, { open: true }));
     const key = JSON.stringify([chapters[phase.chapterIndex].id, who, action]);
-    events.push({ key, tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, topics, webDesigns, button });
+    events.push({ key, tick, chapterIndex: phase.chapterIndex, phaseIndex, who, actorKind, actorLabel, action, changes, description, materials, topics, webDesigns, button, storyBranch });
     item.append(button);
-    list.append(item);
+    (storyBranch?.list ?? list).append(item);
+
+    const start = storyBranches.get(entryIndex);
+    if (start) {
+      if (storyBranch) throw new Error("两段支线的时点重叠：" + start.story.title);
+      storyBranch = createStoryBranch(start.story, index, start.resumeAt);
+      list.append(storyBranch.item);
+    }
   }
 });
+
+function adjacentAction(direction) {
+  for (let index = activeIndex + direction; events[index]; index += direction) {
+    const branch = events[index].storyBranch;
+    if (!branch || branch.disclosure.open) return index;
+  }
+  return -1;
+}
+
+function updateStepButtons() {
+  previous.disabled = adjacentAction(-1) < 0;
+  next.disabled = adjacentAction(1) < 0;
+}
 
 function rememberSelection() {
   try {
@@ -1384,6 +1467,7 @@ function select(index, options = {}) {
     phaseLinks[events[activeIndex].phaseIndex].removeAttribute("aria-current");
   }
   activeIndex = index;
+  if (event.storyBranch) event.storyBranch.disclosure.open = true;
   event.button.setAttribute("aria-current", "step");
   phaseLinks[event.phaseIndex].setAttribute("aria-current", "location");
   if (lastChapter !== event.chapterIndex) {
@@ -1395,8 +1479,8 @@ function select(index, options = {}) {
     });
   }
   position.textContent = chapters[event.chapterIndex].label + " / 时点 " + event.tick + " / " + chapterPhases[event.phaseIndex].title;
-  previous.disabled = index === 0;
-  next.disabled = index === events.length - 1;
+  if (event.storyBranch) position.textContent += " / 支线 · " + event.storyBranch.title;
+  updateStepButtons();
   const title = element("h2", "detail-title", event.action);
   title.id = "detail-title";
   title.tabIndex = -1;
@@ -1468,8 +1552,8 @@ function closeDetail() {
   rememberSelection();
 }
 
-previous.addEventListener("click", () => select(activeIndex - 1, { scroll: true }));
-next.addEventListener("click", () => select(activeIndex + 1, { scroll: true }));
+previous.addEventListener("click", () => select(adjacentAction(-1), { scroll: true }));
+next.addEventListener("click", () => select(adjacentAction(1), { scroll: true }));
 close.addEventListener("click", closeDetail);
 const overview = document.getElementById("design-overview");
 document.getElementById("open-overview").addEventListener("click", () => overview.showModal());
@@ -1485,7 +1569,7 @@ document.addEventListener("keydown", event => {
   const target = event.target;
   if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select"))) return;
 
-  const adjacent = activeIndex + (event.key === "ArrowDown" ? 1 : -1);
+  const adjacent = adjacentAction(event.key === "ArrowDown" ? 1 : -1);
   event.preventDefault();
   if (!events[adjacent]) return;
 

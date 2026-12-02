@@ -2191,6 +2191,14 @@ globalThis.cafeTimelineData = {
         },
         {
           "title": "集成、重启与交付",
+          "storyBranches": [
+            {
+              "title": "重启后找回候选",
+              "beginAfter": "推送交付候选提交",
+              "resumeAt": "核验候选确实合入全部交付输入",
+              "outcome": "Cafe 重启后从远端核对到原候选 e52a907，并为它登记集成验收。"
+            }
+          ],
           "events": [
             {
               "who": "任务监视器",
