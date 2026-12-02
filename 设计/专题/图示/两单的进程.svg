@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="258" viewBox="0 0 560 258" role="img" aria-labelledby="title desc" style="color-scheme:light dark">
+  <title id="title">手册复核和会议整理同时运行时，四个进程各服务谁</title>
+  <desc id="desc">代理人进程05和06各承载一位用户的会话。干活 Agent 25 复核手册，干活 Agent 26 整理会议。取消会议整理时，仅需停止对应工作。</desc>
+  <rect width="560" height="258" rx="10" fill="Canvas"/>
+  <g stroke="GrayText" stroke-width="1.4" fill="none">
+    <path d="M33 43v168h11 M33 105h11 M306 43v168h11 M306 105h11"/>
+  </g>
+  <g stroke="CanvasText" stroke-width="1.5" fill="Canvas">
+    <rect x="45" y="68" width="220" height="73" rx="6"/><rect x="45" y="170" width="220" height="77" rx="6"/>
+    <rect x="318" y="68" width="222" height="73" rx="6"/><rect x="318" y="170" width="222" height="77" rx="6"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="CanvasText">
+    <g font-weight="650" font-size="22"><text x="22" y="34">用户 · user01</text><text x="296" y="34">同事 · user02</text></g>
+    <g font-weight="600" font-size="18"><text x="59" y="97">代理人 Agent 进程05</text><text x="332" y="97">代理人 Agent 进程06</text>
+      <text x="59" y="201">干活 Agent 25</text><text x="332" y="201">干活 Agent 26</text></g>
+    <g font-size="17"><text x="59" y="124">代理人会话01</text><text x="332" y="124">代理人会话02</text>
+      <text x="59" y="229">运行25 · 复核手册</text><text x="332" y="229">运行26 · 整理会议资料</text></g>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="319" viewBox="0 0 560 319" role="img" aria-labelledby="title desc" style="color-scheme:light dark">
+  <title id="title">手册排版，第 1 版任务图</title>
+  <desc id="desc">入组页和交接页的正文分别通过验收后，同页样式即可开始。汇编要等清单中两页的样式都通过。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="CanvasText" stroke-width="1.6"/></marker>
+  </defs>
+  <rect width="560" height="319" rx="10" fill="Canvas"/>
+  <rect x="18" y="114" width="524" height="79" rx="8" fill="none" stroke="GrayText" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g fill="none" stroke="CanvasText" stroke-width="1.8" marker-end="url(#arrow)">
+    <path d="M140 52v73"/><path d="M420 52v73"/>
+    <path d="M280 193v62"/>
+  </g>
+  <g fill="Canvas" stroke="CanvasText" stroke-width="1.5">
+    <rect x="45" y="11" width="190" height="41" rx="5"/><rect x="325" y="11" width="190" height="41" rx="5"/>
+    <rect x="45" y="130" width="190" height="42" rx="5"/><rect x="325" y="130" width="190" height="42" rx="5"/>
+    <rect x="185" y="261" width="190" height="40" rx="5" stroke-width="2.5"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="CanvasText" text-anchor="middle" font-size="20" font-weight="600">
+    <text x="140" y="39">入组页正文</text><text x="420" y="39">交接页正文</text>
+    <text x="140" y="158">入组页样式</text><text x="420" y="158">交接页样式</text>
+    <text x="280" y="288">汇编手册</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="CanvasText" font-size="16">
+    <text x="280" y="89" text-anchor="middle">物理接线 · 同页正文通过</text>
+    <text x="295" y="233">逻辑接线 · 两页样式都通过</text>
+  </g>
+</svg>

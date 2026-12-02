@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="342" viewBox="0 0 620 342" role="img" aria-labelledby="title desc" style="color-scheme:light dark">
+  <title id="title">两条任务事件如何变成一个用户决定</title>
+  <desc id="desc">历史详情页和服务设计分别报告缺项。Cafe 服务把事件05和事件06送入所属会话。代理人 Agent 根据任务图共用决定的约定问用户一次，收到只供查看的答复后更新两项要求。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="CanvasText" stroke-width="1.6"/></marker></defs>
+  <rect width="620" height="342" rx="10" fill="Canvas"/>
+  <g stroke="GrayText" stroke-width="1.3" stroke-dasharray="4 5"><path d="M80 63v257 M227 63v257 M387 63v257 M547 63v257"/></g>
+  <g fill="Canvas" stroke="CanvasText" stroke-width="1.4">
+    <rect x="8" y="11" width="144" height="51" rx="5"/><rect x="165" y="11" width="124" height="51" rx="5"/>
+    <rect x="315" y="11" width="144" height="51" rx="5"/><rect x="489" y="11" width="116" height="51" rx="5"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="CanvasText" text-anchor="middle" font-size="18" font-weight="600">
+    <text x="80" y="44">任务板</text>
+    <text x="227" y="44">Cafe 服务</text><text x="387" y="44">代理人 Agent</text><text x="547" y="44">用户</text>
+  </g>
+  <g fill="none" stroke="CanvasText" stroke-width="1.8" marker-end="url(#arrow)">
+    <path d="M80 109h144"/><path d="M227 161h157"/><path d="M387 213h157"/>
+    <path d="M547 265H390"/><path d="M387 317H83"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="CanvasText" text-anchor="middle" font-size="16">
+    <text x="154" y="98">读取两条缺项回报</text><text x="307" y="150">送入事件05、事件06</text>
+    <text x="467" y="202">问一次能否编辑</text><text x="467" y="254">只供查看</text>
+    <text x="235" y="305">更新两项要求，登记事件07</text>
+  </g>
+</svg>
