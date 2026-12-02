@@ -416,7 +416,23 @@ function searchable(value) {
   return value.normalize("NFKC").toLocaleLowerCase().trim();
 }
 
+function referenceLinks() {
+  return [...referenceNav.querySelectorAll("a[href]")];
+}
+
+function isGroupReference(link) {
+  return link.getAttribute("href").startsWith("#term-group/");
+}
+
+function focusReference(link) {
+  if (!link) return;
+  for (const item of referenceLinks()) item.tabIndex = item === link ? 0 : -1;
+  link.focus({preventScroll: true});
+  link.scrollIntoView({block: "nearest"});
+}
+
 function writeReferenceNav(mode) {
+  const focusedRoute = document.activeElement?.closest?.("#reference-nav a[href]")?.getAttribute("href") ?? null;
   referenceNav.replaceChildren();
   const query = searchable(queries[mode]);
   const groups = mode === "topics" ? cafeDesignTopics : cafeDesignTerms;
@@ -448,6 +464,17 @@ function writeReferenceNav(mode) {
     referenceNav.append(section);
   }
   if (!referenceNav.children.length) referenceNav.append(element("p", "empty", "没有匹配项"));
+  const links = referenceLinks();
+  if (links.length) {
+    const entries = links.filter(link => !isGroupReference(link));
+    const current = links.find(link => link.hasAttribute("aria-current")) ?? entries[0] ?? links[0];
+    for (const link of links) link.tabIndex = link === current ? 0 : -1;
+    const restore = focusedRoute && links.find(link => link.getAttribute("href") === focusedRoute);
+    if (restore && !navigator.inert) {
+      restore.tabIndex = 0;
+      restore.focus({preventScroll: true});
+    }
+  }
   if (mode === "topics") annotateTerms(referenceNav);
 }
 
@@ -489,7 +516,7 @@ function buildGlossary() {
   return article;
 }
 
-function showGlossary(hash) {
+function showGlossary(hash, keepNavFocus = false) {
   const key = decoded(hash.split("/")[1] ?? "");
   activeReference = hash.startsWith("#term-group/")
     ? cafeDesignTerms.find(group => group.title === key) : termsByName.get(key);
@@ -501,7 +528,7 @@ function showGlossary(hash) {
   if (target) {
     target.dataset.glossaryTarget = "";
     target.tabIndex = -1;
-    target.focus({preventScroll: true});
+    if (!keepNavFocus) target.focus({preventScroll: true});
     target.scrollIntoView({block: "start"});
   } else {
     detail.scrollTop = 0;
@@ -557,7 +584,9 @@ function showTopic(hash) {
 }
 
 function showReference(mode, hash) {
-  if (mode === "terms") showGlossary(hash);
+  const focusedLink = document.activeElement?.closest?.("#reference-nav a[href]");
+  const fromNav = !mobile.matches && focusedLink?.getAttribute("href") === hash;
+  if (mode === "terms") showGlossary(hash, fromNav);
   else showTopic(hash);
   writeReferenceNav(mode);
 }
@@ -565,6 +594,36 @@ function showReference(mode, hash) {
 filterInput.addEventListener("input", () => {
   queries[activeView] = filterInput.value;
   writeReferenceNav(activeView);
+});
+
+filterInput.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  const links = referenceLinks();
+  if (!links.length) return;
+  const entries = links.filter(link => !isGroupReference(link));
+  event.preventDefault();
+  focusReference(event.key === "ArrowDown" ? (entries[0] ?? links[0]) : (entries.at(-1) ?? links.at(-1)));
+});
+
+referenceNav.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const link = event.target.closest?.("#reference-nav a[href]");
+  const links = referenceLinks();
+  const index = links.indexOf(link);
+  if (index < 0) return;
+  switch (event.key) {
+    case "ArrowUp": focusReference(links[index - 1]); break;
+    case "ArrowDown": focusReference(links[index + 1]); break;
+    case "Home": focusReference(links[0]); break;
+    case "End": focusReference(links.at(-1)); break;
+    case "Escape":
+      event.preventDefault();
+      filterInput.focus();
+      return;
+    default: return;
+  }
+  event.preventDefault();
 });
 
 function showView(hash, { initial = false } = {}) {
@@ -575,7 +634,10 @@ function showView(hash, { initial = false } = {}) {
   tree.hidden = !isCase;
   referenceNav.hidden = isCase;
   filter.hidden = isCase;
-  document.getElementById("tree-hint").hidden = !isCase;
+  const hint = document.getElementById("tree-hint");
+  hint.hidden = false;
+  hint.textContent = isCase ? "↑↓ 遍历可见节点 · → 展开 · ← 收起"
+    : "↑↓ 遍历" + (activeView === "terms" ? "词条" : "专题") + " · Enter 打开 · Esc 回到搜索";
   navigatorTitle.textContent = isCase ? "案例树" : activeView === "topics" ? "专题目录" : "术语索引";
   for (const link of modeLinks) {
     if (link.dataset.view === activeView) link.setAttribute("aria-current", "page");

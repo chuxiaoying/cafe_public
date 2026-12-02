@@ -140,8 +140,9 @@ button:disabled { opacity: .45; cursor: default; }
 .reference-group { padding: 0 0 8px; }
 .reference-group h3 { margin: 7px 7px 2px; color: var(--muted); font-size: .76rem; font-weight: 680; }
 .reference-group ul { list-style: none; margin: 0; padding: 0; }
-.reference-group a { display: block; padding: 4px 7px; border-radius: 3px; text-decoration: none; color: var(--ink); font-size: .87rem; }
+.reference-group a { display: block; padding: 4px 7px; border-radius: 3px; text-decoration: none; color: var(--ink); font-size: .87rem; scroll-margin-block: 6px; }
 .reference-group a:hover { background: var(--hover); }
+.reference-group a:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
 .reference-group a[aria-current] { background: var(--active-bg); color: var(--active); box-shadow: inset 2px 0 var(--focus); }
 .reference-group h3 > a { padding: 3px 0; color: inherit; font-size: inherit; }
 .reference-group h3 > a[aria-current] { padding-inline-start: 6px; }
