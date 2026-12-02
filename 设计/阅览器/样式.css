@@ -282,6 +282,13 @@ button:disabled { opacity: .4; cursor: default; }
 .lifecycle-expectation th, .lifecycle-expectation td { padding: 7px 8px; }
 .lifecycle-expectation :is(th, td):first-child { white-space: normal; }
 .lifecycle-expectation th { background: var(--surface); }
+.lifecycle-row-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.4;
+}
 .lifecycle-reality .terminal-transcript { border-radius: 0; }
 .lifecycle-reality pre {
   margin: 0;
