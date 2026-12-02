@@ -8,3 +8,5 @@ var/
 .cafe-work/
 dist/
 实现/.cafe-work/
+
+.DS_Store
