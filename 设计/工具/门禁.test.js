@@ -60,6 +60,38 @@ test("当前设计目录通过零警告门禁", () => {
   assert.match(result.stdout, /通过（0 warning）/);
 });
 
+test("实例出生点不能晚于首次引用，后续登记不改变它", async t => {
+  const directory = await fixture(t);
+  await editData(directory, example, data => {
+    const installation = data.chapters.find(chapter => chapter.id === "installation");
+    const [first] = installation.phases[0].events;
+    first.description = "先看配置01，稍后才配置。";
+  });
+  fails(run(directory, "--check"), /首次出现「配置01」，其出生点却在之后的.*登记 Codex 账号和默认推理配置/);
+
+  await editData(directory, example, data => {
+    const [first] = data.chapters.find(chapter => chapter.id === "installation").phases[0].events;
+    first.description = "配置011是另一个编号。";
+  });
+  const wrong = "#chapter-installation";
+  const birth = "#action/installation/用户/确认两人的登录名";
+  await edit(directory, topic, text => text + `\n[user01](../index.html${wrong})\n`);
+  fails(run(directory, "--check"), /「user01」的链接应指向其出生点.*确认两人的登录名/);
+  await edit(directory, topic, text => text.replace(wrong, birth));
+  const generation = run(directory);
+  assert.equal(generation.status, 0, generation.stderr);
+  assert.equal(run(directory, "--check").status, 0);
+});
+
+test("手工声明需要在原动作展示实例", async t => {
+  const directory = await fixture(t);
+  await editData(directory, example, data => {
+    const [first] = data.chapters[0].phases[0].events;
+    first.declares = ["未展示的实例01"];
+  });
+  fails(run(directory, "--check"), /声明了「未展示的实例01」，但动作正文和效果中未出现该实例/);
+});
+
 test("错误词条目标、省略表字和已移除的入口都会失败", async t => {
   const directory = await fixture(t);
   await edit(directory, topic, text => text + "\n" +

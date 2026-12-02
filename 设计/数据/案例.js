@@ -380,6 +380,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "用户",
               "action": "确认接入三个 Codex 账号",
+              "declares": ["codex2", "codex3", "codex4"],
               "id": "确认接入三个执行账号",
               "changes": [
                 {
@@ -512,6 +513,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "用户",
               "action": "确认两人的登录名",
+              "declares": ["user01", "user02"],
               "changes": [{"type": "chat", "target": "安装对话", "text": "我用 user01，我同事用 user02。"}]
             },
             {
@@ -645,6 +647,7 @@ globalThis.cafeTimelineData = {
               "who": "代理人",
               "id": "编排本次任务图",
               "action": "制定本次任务图",
+              "declares": ["建模", "动线", "页面设计", "服务设计", "数据库设计", "接口设计", "页面用例", "接口用例", "后端开发", "前端开发", "集成"],
               "description": "代理人 Agent 引用团队 SOP，结合本次 PRD 和空仓库制定任务图，确定哪些工作需要按页创建物理节点、各节点可以开始的条件，以及用于交付的分支。任务图与本单使用的 PRD 第 1 版一起放入委托材料。",
               "changes": [{"type": "file", "target": "代理人 Agent 工作区", "entries": [["+", "委托材料/任务计划.md"], ["+", "委托材料/在线问诊 App PRD.md"]]}],
               "materials": [
@@ -3395,6 +3398,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "代理人",
               "action": "提交带两种接线的手册任务图",
+              "declares": ["手册内容", "手册样式", "汇编手册"],
               "description": "同页正文与样式配对，汇编等两页样式。",
               "changes": [{"type": "message", "target": "Cafe 服务 / 收到委托", "text": "收到手册排版第 1 版计划", "facts": [["交付约定", "代理人 Agent 验收后发到原会话"]]}],
               "materials": [{"title": "本单任务图", "ref": "手册任务图"}],

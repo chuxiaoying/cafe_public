@@ -4,6 +4,7 @@ if (!globalThis.cafeTimelineData || !globalThis.cafeDesignTopics || !globalThis.
 }
 
 const { overview: overviewContent, actors, chapters, sharedMaterials, stories, views } = cafeTimelineData;
+const { storySources, instanceIndex, instancePatterns, atNameBoundary } = cafeCaseInstances;
 const tree = document.getElementById("case-tree");
 const detail = document.getElementById("detail");
 const detailBody = document.getElementById("detail-body");
@@ -208,7 +209,7 @@ const chapterEvents = new Map(chapters.map(chapter => {
     if (!entry.parallel) time++;
     const phaseId = (chapter.id === "delivery" ? "phase-" : chapter.id + "-phase-") + (phaseIndex + 1);
     const { who, action, id = action } = entry;
-    const event = { materials: [], ...entry, time, phase, phaseId, chapter, index: events.length,
+    const event = { materials: [], ...entry, entry, time, phase, phaseId, chapter, index: events.length,
       changes: entry.changes.map(changeArguments),
       hash: actionRoute(chapter.id, who, id) };
     events.push(event);
@@ -228,48 +229,20 @@ const glossaryGroups = cafeDesignTerms.map(group => group.showCaseTables
   ? { ...group, entries: [...group.entries, ...caseOnlyTables] }
   : group);
 
-const caseInstances = new Map();
-function addInstance(name, declaration) {
-  const key = name.toLowerCase();
-  if (!caseInstances.has(key)) caseInstances.set(key, declaration);
-  else if (caseInstances.get(key)?.hash !== declaration.hash) caseInstances.set(key, null);
-}
-
-for (const event of events) {
-  for (const name of event.declares ?? []) addInstance(name, event);
-  for (const [form, target, fields, records] of event.changes) {
-    if (form === "runtime") {
-      for (const [sign, name, facts] of [fields, records]) {
-        if (sign !== "+") continue;
-        addInstance(name, event);
-        const run = facts.find(([key]) => key === "运行编号")?.[1];
-        if (run) addInstance(run, event);
-      }
-    }
-    // 依赖行的两端引用已登记的任务。
-    if (form !== "table" || target === "任务依赖表") continue;
-    for (const [sign, name] of records) {
-      if (sign === "+" && typeof name === "string") addInstance(name, event);
-    }
-  }
-}
-for (const [id, { name = id, instance = name }] of Object.entries(actors)) {
-  const declaration = caseInstances.get(instance.toLowerCase());
-  if (declaration) {
-    addInstance(id, declaration);
-    addInstance(name, declaration);
-  }
-}
-
 function instanceLink(name, label = name) {
   const declaration = caseInstances.get(name.toLowerCase());
   if (!declaration) return element("span", "", label);
-  const link = element("a", "instance-link", label);
+  const link = element("a", "", label);
+  markInstanceLink(link, name, declaration);
+  if (name !== label) link.setAttribute("aria-label", name + " · 查看声明");
+  return link;
+}
+
+function markInstanceLink(link, name, declaration) {
+  link.classList.add("instance-link");
   link.href = declaration.hash;
   link.dataset.instance = name;
   link.title = "查看声明 · " + declaration.action;
-  if (name !== label) link.setAttribute("aria-label", name + " · 查看声明");
-  return link;
 }
 
 const points = Object.fromEntries(Object.entries(stories.anchors).map(([id, { source, action }]) => {
@@ -291,10 +264,8 @@ function buildStory(story, parent) {
   const node = makeNode(parent, parent ? "branch" : "story", story.title, hash, { story });
   if (!parent) putCaseRoute("#story-" + story.id, node);
   const branches = stories.lines.filter(line => line.parent === story.id);
-  const detached = new Set(branches.flatMap(branch => branch.sources.filter(source => source.takeFromParent).flatMap(sourceEvents)));
   let elapsed = 0;
-  for (const source of story.sources) {
-    const entries = sourceEvents(source).filter(event => !detached.has(event));
+  for (const [source, entries] of storySources(story, stories.lines, sourceEvents)) {
     const stage = source.stage;
     const outer = stage ? makeNode(node, "stage", stage.title, "#handoff-" + stage.id, { note: stage.bridge }) : node;
     let phaseNode;
@@ -326,6 +297,14 @@ function buildStory(story, parent) {
 }
 
 const rootStory = buildStory(stories.lines.find(line => !line.parent), null);
+function* timelineEvents(node) {
+  if (node.event) yield node.event;
+  for (const child of node.children) yield* timelineEvents(child);
+}
+const orderedEvents = Array.from(timelineEvents(rootStory));
+const { births } = instanceIndex(orderedEvents.map(event => event.entry), actors);
+const eventsByEntry = new Map(orderedEvents.map(event => [event.entry, event]));
+const caseInstances = new Map(Array.from(births, ([name, entry]) => [name, eventsByEntry.get(entry)]));
 const nodes = new Map();
 const kindNames = { story: "主线", branch: "支线", stage: "阶段", phase: "阶段", parallel: "并行", action: "动作" };
 
@@ -1041,12 +1020,8 @@ const escapePattern = word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const byLength = (left, right) => right.length - left.length;
 const variants = [...new Set([...termLookup.keys(), ...caseTableLookup.keys()])]
   .sort(byLength).map(escapePattern);
-const instanceNames = [...caseInstances].filter(([, declaration]) => declaration).map(([name]) => name).sort(byLength);
-const inlineInstances = instanceNames.filter(name => /[\d/]/.test(name)).map(escapePattern);
-const quotedInstances = instanceNames.map(escapePattern);
 const termsPattern = new RegExp([
-  "(?<=[「『“])(?:" + quotedInstances.join("|") + ")(?=[」』”])",
-  ...inlineInstances,
+  ...instancePatterns(caseInstances),
   ...[...numberedTerms.keys()].map(prefix => prefix + " ?[0-9]+"),
   ...variants,
 ].join("|"), "gi");
@@ -1059,13 +1034,21 @@ let activeTerm;
 
 function annotateTerms(root, omittedName) {
   if (!root) return;
-  for (const link of root.querySelectorAll('a[href^="#term/"], a[href^="#term-table/"]')) {
+  for (const link of root.querySelectorAll('a[href^="#"]:not(.instance-link)')) {
     const hash = link.hash;
-    const key = decoded(hash.slice(hash.indexOf("/") + 1));
-    const entry = hash.startsWith("#term/") ? termsByName.get(key) : caseTables.get(key);
-    if (entry) {
-      link.classList.add("term-link");
-      link.dataset.term = entry.name;
+    if (hash.startsWith("#term/") || hash.startsWith("#term-table/")) {
+      const key = decoded(hash.slice(hash.indexOf("/") + 1));
+      const entry = hash.startsWith("#term/") ? termsByName.get(key) : caseTables.get(key);
+      if (entry) {
+        link.classList.add("term-link");
+        link.dataset.term = entry.name;
+      }
+    } else {
+      const name = link.textContent.trim();
+      const declaration = caseInstances.get(name.toLowerCase());
+      if (declaration && caseRoutes.get(resolveViewHash(hash))?.event === declaration) {
+        markInstanceLink(link, name, declaration);
+      }
     }
   }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -1088,8 +1071,7 @@ function annotateTerms(root, omittedName) {
       const word = match[0].toLowerCase();
       const begin = match.index;
       const end = begin + match[0].length;
-      if (/^[a-z\d]/i.test(match[0]) && /[a-z\d_]/i.test(value[begin - 1] || "")) continue;
-      if (/[a-z\d]$/i.test(match[0]) && /[a-z\d_]/i.test(value[end] || "")) continue;
+      if (!atNameBoundary(value, match[0], begin)) continue;
       if (caseInstances.get(word)) {
         if (!insideControl) {
           fragment.append(value.slice(start, begin), instanceLink(match[0]));

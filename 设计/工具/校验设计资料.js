@@ -2,6 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { Marked } from "marked";
 import { checkDataShapes } from "./校验数据结构.js";
 import { checkTermUse } from "./校验术语使用.js";
+import { checkInstanceBirths } from "./校验实例出生点.js";
 
 function checkStoryReferences(chapters, stories, actors, problems) {
   const chapterActions = new Map(chapters.map(chapter => [
@@ -189,9 +190,10 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
   const caseTableNames = new Set();
   const tableTerms = new Set();
   const termTableExamples = new Map();
-  const declarations = new Set();
   const usedMaterials = new Set();
+  const explicitDeclarations = new Set();
   checkStoryReferences(chapters, stories, actors, problems);
+  const instances = problems.length ? null : checkInstanceBirths(caseData, problems);
   for (const view of Object.keys(views)) {
     if (!templates.has(view)) problems.push(`网页稿「${view}」缺少阅览器中的对应模板`);
   }
@@ -252,9 +254,10 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
         const route = ["action", chapter.id, who, id].join("/");
         if (routes.has(route)) problems.push(`${context} 的动作链接重复「${route}」`);
         routes.add(route);
-        for (const declaration of action.declares ?? []) {
-          if (declarations.has(declaration)) problems.push(`${context} 重复声明实例「${declaration}」`);
-          declarations.add(declaration);
+        for (const name of action.declares ?? []) {
+          const key = name.toLowerCase();
+          if (!instances && explicitDeclarations.has(key)) problems.push(`${context} 重复声明实例「${name}」`);
+          explicitDeclarations.add(key);
         }
         if (!Object.hasOwn(actors, who)) problems.push(`${context} 使用了未登记的主体 ${who}`);
         for (const { href, title } of related) links.push([href, context, title]);
@@ -333,6 +336,10 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
       problems.push(`${context} 中指向词条「${termName}」的链接应写作「${termName}」，实际写作「${label}」`);
     } else {
       if (countsForCoverage && route.startsWith("term/")) missingTermLinks.delete(termName);
+      const birth = instances?.births.get(label?.trim().toLowerCase());
+      if (birth && route && !termName && birth !== instances.targets.get(route)) {
+        problems.push(`[实例] ${context} 中「${label}」的链接应指向其出生点 ${instances.actionDetails.get(birth).location}`);
+      }
       try { await access(page); } catch { problems.push(`${context} 找不到 ${href}`); }
     }
   }
