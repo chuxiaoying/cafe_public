@@ -272,14 +272,6 @@
   .template-frame { padding: 7px; border: 1px solid var(--line); border-radius: 4px; background: #f5f8f9; }
   .template-frame h4 { margin: 0 0 6px; text-align: center; font-size: .85rem; }
   .template-leaves li { padding: 3px 5px; border: 1px solid #b4d9bf; border-radius: 3px; overflow-wrap: anywhere; }
-  .wiring-example { margin: 0; }
-  .wiring-example figcaption { padding: 0 13px 8px; color: var(--muted); font-size: .82rem; }
-  .wiring-chain {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center; gap: 5px; margin: 0 9px 7px; font-size: .81rem; text-align: center;
-  }
-  .wiring-chain strong { padding: 4px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); }
-  .wiring-chain span { color: var(--active); font-size: .75rem; }
   .attempt-handoff { margin: 0; padding: 8px 10px 11px; }
   .attempt-handoff figcaption { font-weight: 650; }
   .attempt-route {
@@ -458,7 +450,7 @@
 <div class="app">
   <header class="masthead" id="masthead">
     <div>
-      <p class="brand">Cafe 设计文档</p>
+      <p class="brand">Cafe 设计文档 · 目标案例</p>
       <h1>从委托到交付</h1>
     </div>
     <button type="button" class="overview-button" id="open-overview" aria-haspopup="dialog">总纲与术语</button>
@@ -526,7 +518,8 @@
     <p>两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。</p>
     <h3>案例</h3>
     <p>序章从安装到团队登录。第二章从 PRD 和空仓库走到交付，包含失败重试、重启和签收。第三章展示配额用尽后的等待与接续。第四章展示两单并行、其中一单取消。第五章展示按实例放行、按整组汇合，以及运行中修改要求后怎样选用成果。各章单独编号，同一时点的多个动作可以并行。终端命令、任务编号和提交 SHA 都是目标系统的案例示例。</p>
-    <p><a href="./专题索引.md">设计专题索引</a> · <a href="./时间线设计与校验规则.md">时间线设计与校验规则</a></p>
+    <p>序章的三账号、团队 HTTPS 与独立会话属于目标案例。v0.1 的健康检查只确认控制面有响应。<a href="../实现/README.md">查看 v0.1 运行时</a></p>
+    <p><a href="./专题索引.md">设计专题索引</a> · <a href="./工作流行为约定.md">工作流行为约定</a> · <a href="./时间线设计与校验规则.md">时间线校验规则</a></p>
   </div>
 </dialog>
 <dialog class="design-overview web-design-dialog" id="web-design-dialog" aria-labelledby="web-design-title">
@@ -650,33 +643,15 @@
   <table class="material-table">
     <caption>页面动线的附带产物。每行的页面标识用于对应单页面设计任务。</caption>
     <thead><tr><th scope="col">页面标识</th><th scope="col">页面</th></tr></thead>
-    <tbody>
-      <tr><td><code>consult-start</code></td><td>问诊发起页</td></tr>
-      <tr><td><code>consult-session</code></td><td>问诊会话页</td></tr>
-      <tr><td><code>history-list</code></td><td>历史列表页</td></tr>
-      <tr><td><code>history-detail</code></td><td>历史详情页</td></tr>
-    </tbody>
+    <tbody></tbody>
   </table>
-</template>
-<template id="wiring-example">
-  <figure class="wiring-example">
-    <figcaption>把本例的单页面设计拆成内容和样式两个逻辑节点。假设两者已按同一份清单展开，其他前置条件也已满足。</figcaption>
-    <div class="wiring-chain"><strong>页面内容设计</strong><span>物理接线 →</span><strong>页面样式设计</strong><span>逻辑接线 →</span><strong>接口设计</strong></div>
-    <table class="material-table">
-      <thead><tr><th scope="col">接线方式</th><th scope="col">怎么放行</th></tr></thead>
-      <tbody>
-        <tr><td>物理接线</td><td>历史详情页的内容通过后，同页样式可以开工。问诊发起页仍等自己的内容。</td></tr>
-        <tr><td>逻辑接线</td><td>等该清单上的全部页面样式通过，再放行接口设计。</td></tr>
-      </tbody>
-    </table>
-  </figure>
 </template>
 <template id="installation-guide">
   <p>安装 Agent 从用户发来的 Cafe Git 仓库读取使用区，以仓库里的安装流程为依据。<a href="../使用/初始化执行机.md">查看初始化执行机手册</a></p>
 </template>
 <template id="first-codex-start-detail">
   <p class="detail-description">用户发来首条消息后，Cafe 启动代理人进程01，接入开户时已建立的会话，先加载序章安装的代理人 Skill，再把首条消息与委托材料交给代理人。</p>
-  <p class="detail-description">相关专题　<a href="./一体机codex进程生命周期.md" target="_blank" rel="noopener">一体机codex进程生命周期</a>（初稿）</p>
+  <p class="detail-description">相关专题　<a href="./一体机codex进程生命周期.md" target="_blank" rel="noopener">一体机 Codex 进程生命周期</a></p>
 </template>
 <template id="modeling-resource-selection-detail">
   <p class="detail-description">本次任务图的首选是序章登记的配置01。它对应已授权且自检通过的 codex2，本轮也有可用名额，监视器选中它启动 worker01。</p>
@@ -687,13 +662,27 @@
   <p class="detail-description">相关专题　<a href="./Git权限与交付.md" target="_blank" rel="noopener">Git 权限与交付</a></p>
 </template>
 <script>
-const pageListMaterial = ["页面清单", document.getElementById("page-list-material").content];
+const consultationPages = [
+  { "页面标识": "consult-start", "页面": "问诊发起页" },
+  { "页面标识": "consult-session", "页面": "问诊会话页" },
+  { "页面标识": "history-list", "页面": "历史列表页" },
+  { "页面标识": "history-detail", "页面": "历史详情页" }
+];
+const pageListPreview = document.getElementById("page-list-material").content;
+for (const { 页面标识, 页面 } of consultationPages) {
+  const row = element("tr");
+  const identifier = element("td");
+  identifier.append(element("code", "", 页面标识));
+  row.append(identifier, element("td", "", 页面));
+  pageListPreview.querySelector("tbody").append(row);
+}
+const pageListMaterial = ["页面清单预览", pageListPreview];
+const pageListFile = ["页面设计/页面清单.json", JSON.stringify(consultationPages, null, 2)];
 const sopMaterial = ["团队研发 SOP（十步流程）", document.getElementById("development-sop-material").content];
 const proxySkillVersion = "Cafe 代理人 Skill · 第 1 版";
 const proxySkillPath = "opt/cafe/skills/cafe-proxy/SKILL.md";
 const proxySopPath = "opt/cafe/skills/cafe-proxy/references/应用研发流程.md";
 const proxySkillExcerpt = "# Cafe 代理人 · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据本次目标和参考资料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再编排本单任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。";
-const wiringMaterial = ["接线示例 · 页面内容、样式与接口", document.getElementById("wiring-example").content];
 const installationGuide = ["安装依据", document.getElementById("installation-guide").content];
 const cafeAccounts = [
   ["user01", "用户", "代理人会话01"],
@@ -725,32 +714,20 @@ const frontendBranches = [
 const workBranches = [["后端", "work/consult-backend", "8c7d4e1"], ...frontendBranches];
 const [, retainedBranch, retainedOriginal] = frontendBranches[0];
 const retainedHead = "f40cd19";
+const backendCommit = "8c7d4e14270297de025f5923d9dad3b1cf4e0e32";
+const deliveryCommit = "e52a907f93b4521309745d91b1308f591237cd92";
 const integrationInputs = workBranches.map(([label, branch, commit]) => label + " " + commit).join("、");
 const prdPath = "委托材料/在线问诊 App PRD.md";
 const prdVersion = "在线问诊 PRD·第 1 版";
 const repoRef = "在线问诊 App 空仓库";
-const initialTaskGraphMaterial = ["本次委托的任务图 v1", dependencyGraph(
+const initialTaskGraphMaterial = ["本次委托的任务图摘要", dependencyGraph(
   initialTaskDependencies.map(edge => ["", ...edge]), [], "commission-v1", "在线问诊 App · 初始任务依赖"
 )];
-const workflowExcerpt = JSON.stringify({
-  "计划版本": 1,
-  "流程依据": "应用研发手册.md 第 1 版",
-  "操作指南": "团队资料库 / 研发流程/应用研发手册.md · 第 1 版，各节点领取相关段落",
-  "需求引用": prdVersion + " · " + prdPath,
-  "仓库引用": repoRef,
-  "单页面设计": { "输入": "已通过验收的页面清单", "展开规则": "每个页面标识生成一个可派工的执行叶子" },
-  "前端开发": { "输入": "通过接口用例的后端提交与已验收的页面用例", "展开规则": "沿用页面清单，每页一个开发任务" },
-  "任务依赖": initialTaskDependencies.map(([to, from, wiring, condition]) => ({
-    "下游任务": to, "上游任务": from, "接线方式": wiring, "放行条件": condition
-  })),
-  "执行配置优先次序": ["配置01", "配置02", "配置03"],
-  "工作分支": workBranches.map(([, branch]) => branch),
-  "交付分支": "delivery/consult-app",
-  "收尾授权": "用户签收后，清理本单已集成且仍指向登记提交的工作分支",
-  "收尾任务": ["集成"],
-  "集成验收": "候选内的输入清单与已验收版本一致，逐笔确认输入提交在候选历史中",
-  "总任务验收": "对集成候选版本做整体验收"
-}, null, 2);
+const workflowExcerpt = [
+  "采用已确认的《应用研发手册》第 1 版，按节点读取相关指南。",
+  "单页面设计和前端开发按已验收的页面清单展开。",
+  "集成候选经整体验收后投递。用户签收同一版本后，按授权收尾。"
+].join("\n");
 
 function submitArtifact(worker, action, task, version, path, excerpt, {
   requirementVersion = 1, parallel = false, config = "配置01", directory = "本次任务的成果目录"
@@ -791,8 +768,6 @@ function reviewReady(eventId, tasks, commission = "CAFE-001") {
 }
 
 const originalMessageWrite = "初版未落地发送标识的唯一约束，每次收到请求都写入一个新的消息记录";
-const defaultCodexHome = "/var/lib/cafe/codex-accounts/codex2";
-const defaultCodexEnvironment = "CODEX_HOME=" + defaultCodexHome;
 
 function workerCodex(worker, sign, processState, sessionState, facts, config) {
   const number = worker.slice("worker".length);
@@ -847,13 +822,10 @@ const installation = { title: "安装与交接", events: [
     ["terminal", "本机 / 控制面", [
       ["安装脚本启动控制面后，用本机地址检查服务是否已响应。", "curl -fsS http://127.0.0.1:8787/healthz", '{"ok": true, "service": "cafe"}']
     ], ["已启动", [["监听地址", "127.0.0.1:8787"], ["健康检查", "通过"]]]]
-  ], "安装脚本启动控制面，本机健康检查通过。"],
+  ], "本机健康检查确认控制面能响应。执行账号的任务回传在后续试跑验证。"],
   ["用户", "完成三个 Codex 执行账号的授权", [
-    ["terminal", "目标主机 / 执行账号", [
-      ["以 codex2 为例，在这个账号自己的目录启动设备授权，用户在浏览器完成确认。", defaultCodexEnvironment + " codex login --device-auth", "…\nSuccessfully logged in"],
-      ["授权结束后，用同一个目录检查登录状态。", defaultCodexEnvironment + " codex login status", "Logged in using ChatGPT"]
-    ], ["三个账号均已登录", [["账号", "codex2、codex3、codex4"]]]]
-  ], "安装 Agent 为各账号分别启动授权。用户在浏览器核对当前账号，用当前终端提供的设备代码确认。每个执行账号有独立的本机登录目录。", [], false, [
+    ["status", "目标主机 / 执行账号", "三个账号授权成功", [["账号", "codex2、codex3、codex4"]]]
+  ], "用户分别确认三个账号的授权。", [], false, [
     ["Codex 设备授权 · 交互示意", "mock-codex-device-approval"]]],
   ["安装 Agent", "登记执行账号和默认配置", [
     ["table", "执行账号表", ["账号标签", "登录状态", "接入自检", "用途"], [
@@ -865,14 +837,8 @@ const installation = { title: "安装与交接", events: [
       ["+", "配置01", "codex2", "gpt-5.6-terra", "low", 1],
       ["+", "配置02", "codex3", "gpt-5.6-terra", "low", 2],
       ["+", "配置03", "codex4", "gpt-5.6-terra", "low", 3]
-    ]],
-    ["terminal", "目标主机 / 默认执行账号", [
-      ["在环境文件里填入默认账号的登录目录。", "sudoedit /etc/cafe/cafe.env", ""],
-      ["读回目录配置，确认执行服务将使用 codex2。", "sudo grep '^CAFE_CODEX_HOME=' /etc/cafe/cafe.env", "CAFE_CODEX_HOME=" + defaultCodexHome]
-    ], ["默认登录目录已写入", [["默认账号", "codex2"]]]],
-    ["file", "目标主机", [["~", "etc/cafe/cafe.env"]]]
-  ], "安装 Agent 将三个账号分别关联到各自的本机登录目录，并登记用户确认的配置使用顺序。", [
-    ["etc/cafe/cafe.env", "CAFE_CODEX_BIN=/root/.local/bin/codex\n# 默认账号 codex2 的本机登录目录\nCAFE_CODEX_HOME=" + defaultCodexHome + "\nCAFE_WORK_ROOT=/var/lib/cafe/work"]]],
+    ]]
+  ], "安装 Agent 登记三个账号和用户确认的使用顺序。"],
   ["安装 Agent", "启用执行服务", [
     ["terminal", "本机 / 执行服务", [
       ["载入已写好的账号与工作区配置，启动执行服务。", "sudo systemctl start cafe-worker.service", ""],
@@ -884,16 +850,8 @@ const installation = { title: "安装与交接", events: [
       ["~", "codex2", ["待试跑", "通过"]],
       ["~", "codex3", ["待试跑", "通过"]],
       ["~", "codex4", ["待试跑", "通过"]]
-    ]],
-    ["terminal", "本机 / 安装自检", [
-      ["以 codex2 为例，使用配置01的模型和推理档位做一次只读试跑。", defaultCodexEnvironment + " codex exec --ephemeral --sandbox read-only --skip-git-repo-check -m gpt-5.6-terra -c model_reasoning_effort=low '只输出 READY。'", "…\nREADY"]
-    ], ["自检通过", [["已验证", "控制面、三个账号的只读试跑和结果回传"]]]],
-    ...["codex2", "codex3", "codex4"].map((account, index) => [
-      "codex", "本机 / 接入自检",
-      ["+", "自检进程0" + (index + 1), [["状态", "试跑后已退出"], ["执行账号", account], ["模型", "gpt-5.6-terra"], ["推理档位", "low"]]],
-      ["+", "自检会话0" + (index + 1), [["任务", "只读试跑"], ["结果", "通过"]]]
-    ])
-  ], "控制面健康检查通过后，Cafe 用三个账号各跑一次相同的只读任务，都收到了结果。"],
+    ]]
+  ], "Cafe 用三个账号各试跑一次只读任务，确认每份结果都回到了任务板。"],
   ["安装 Agent", "开放团队访问入口", [
     ["status", "团队访问 / Cafe 网页", "内网 HTTPS 入口可访问", [["首页", "https://cafe-demo.team.example"], ["后端", "本机 127.0.0.1:8787"]]]
   ], "安装 Agent 使用用户提供的团队内网域名和证书配置访问入口，把网页请求转给本机 Cafe 服务。安装 Agent 从团队网络检查首页能够打开。"],
@@ -929,7 +887,7 @@ const phases = [
       ["message", "代理人会话01 / 收到消息", "首条消息已登记", [["账号", "user01"], ["材料", "PRD、空仓库链接"]]],
       ["file", "会话01附件", [["+", "在线问诊 App PRD.md"]]]
     ], "用户在自己的代理人会话发送 PRD 和空仓库链接，授权在这个仓库的工作分支和交付分支上产出体验版。Cafe 把消息和附件登记到该会话。", [
-      ["在线问诊 App PRD.md", "案例涉及发起问诊、医患交流、结束问诊和查阅历史记录。已结束记录可否编辑，在设计中再由用户确认。"]], false, [
+      ["在线问诊 App PRD.md", "案例涉及发起问诊、医患交流、结束问诊和查阅历史记录。需求项「历史记录写入」待确认已结束记录能否编辑。"]], false, [
       ["Cafe 对话页 · 发送需求", "mock-cafe-chat", ["在线问诊 App PRD", "空仓库链接"]]]],
     ["Cafe 服务", "启动 Codex 处理首条消息", [
       ["codex", "本机 / 代理人",
@@ -947,13 +905,11 @@ const phases = [
     ["代理人", "把共识存入团队资料库", [["file", "团队资料库", [["+", "研发流程/应用研发手册.md"]]]], "代理人把双方确认的流程、操作指南与验收规则一起存入资料库。", [
       ["研发流程/应用研发手册.md", "# 应用研发手册 · 第 1 版\n\n按团队约定的十步研发流程执行。每一步规定输入、交付物、操作指南和验收方式。\n\n例如，后端开发拿到已验收的设计和接口用例，交付可运行的代码和可复查的测试结果。"],
       sopMaterial]],
-    ["代理人", "编排本次任务图", [["file", "代理人工作区", [["+", "委托材料/任务图.json"], ["+", prdPath]]]], "代理人引用团队 SOP，结合本次 PRD 和空仓库编排任务图，确定按页面展开的任务、各节点的放行条件和交付分支。任务图与本单使用的 PRD 第 1 版一起放入委托材料。", [
+    ["代理人", "编排本次任务图", [["file", "代理人工作区", [["+", "委托材料/任务计划.md"], ["+", prdPath]]]], "代理人引用团队 SOP，结合本次 PRD 和空仓库编排任务图，确定按页面展开的任务、各节点的放行条件和交付分支。任务图与本单使用的 PRD 第 1 版一起放入委托材料。", [
       initialTaskGraphMaterial,
-      ["委托材料/任务图.json", workflowExcerpt]]],
+      ["委托材料/任务计划.md", workflowExcerpt]]],
     ["Cafe CLI", "向本机 Cafe 服务提交委托", [
-      ["terminal", "代理人 / 本机命令行", [
-        ["工作流接口示意。CLI 读取任务图及同目录下的需求附件。", "cafe submit 委托材料/任务图.json", ""]
-      ], ["创建请求已发至本机", []]]
+      ["message", "Cafe 服务 / 收到委托", "收到任务图与材料", [["来源", "代理人会话01"]]]
     ], "代理人在代理人会话01中通过 Cafe CLI 提交任务图、PRD 引用和目标仓库地址。本机服务根据开户时保存的会话归属识别委托人。"]
   ] },
   { title: "受理与首轮执行", events: [
@@ -1024,7 +980,7 @@ const phases = [
       ...completedExecution("执行03")
     ], "worker03 根据 PRD 整理操作路径和页面标识，将两份文件提交验收。", [
       ["页面设计/页面动线.md", "# 页面动线 · 第 1 版\n\n用户：问诊发起页 → 问诊会话页；结束后从历史列表进入历史详情。\n医生：从本次问诊的链接进入同一个问诊会话页，在该页接诊和结束。"],
-      ["页面设计/页面清单.json", pageListMaterial[1]]]],
+      pageListFile, pageListMaterial]],
     ["任务监视器", "启动页面动线门禁验收 worker04", [
       ["table", "验收任务表", ["验收编号", "所属任务", "状态"], [["~", "验收02", "动线", ["就绪", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "任务编号", "验收编号", "执行者", "执行配置", "状态"], [["+", "执行04", "动线", "验收02", "worker04", "配置01", "运行中"]]],
@@ -1055,8 +1011,7 @@ const phases = [
       ]],
       ["table", "任务表", ["任务编号", "类型", "状态"], [["~", "页面设计", "展开模板", ["待展开", "已展开"]]]]
     ], "监视器按任务图第 3 步的展开规则，用 worker04 验收通过的清单生成四个页面设计任务。它们沿用页面设计模板的上下游。接口设计沿逻辑接线等四页设计交齐。", [
-      pageListMaterial,
-      wiringMaterial]],
+      pageListMaterial]],
     ["任务监视器", "启动历史详情页设计 worker05", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "页面设计/历史详情", ["就绪", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"], [["+", "执行05", "页面设计/历史详情", "worker05", "配置01", 1, "运行中"]]],
@@ -1084,13 +1039,13 @@ const phases = [
     ], "", [], true],
     ["worker05", "回报历史记录编辑规则缺失", [
       ["table", "任务表", ["任务编号", "状态"], [["~", "页面设计/历史详情", ["运行中", "受阻"]]]],
-      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "记录"], [["+", "事件05", "页面设计/历史详情", "执行05", "回报缺项", "PRD 只说明如何查看历史记录，编辑规则待确认"]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "需求项", "记录"], [["+", "事件05", "页面设计/历史详情", "执行05", "回报缺项", "历史记录写入", "PRD 只说明如何查看历史记录，编辑规则待确认"]]]
     ], "PRD 规定了历史记录可以查看。worker05 发现编辑规则缺失，回报后等候任务图变更。Cafe 登记阻塞，同时保留仍在等待输入的执行05。"],
-    ["worker06", "提交领域服务的阻塞回报", [["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "记录"], [["+", "事件06", "服务设计", "执行06", "回报缺项", "已结束问诊的写入规则待确认，其余服务设计继续"]]]], "", [], true],
+    ["worker06", "提交领域服务的阻塞回报", [["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "需求项", "记录"], [["+", "事件06", "服务设计", "执行06", "回报缺项", "历史记录写入", "已结束问诊的写入规则待确认，其余服务设计继续"]]]], "", [], true],
     ["任务监视器", "汇集两个关于历史编辑的回报", [
       ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件07", "CAFE-001", "待确认", "已结束问诊能否编辑｜关联历史详情页与服务写入规则｜依据：事件05、事件06"]]],
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["+", "事件07", "代理人会话01", "待领取"]]]
-    ], "监视器根据 worker05 和 worker06 的回报登记待决事项。问诊发起页、会话页和历史列表页继续设计。"],
+    ], "监视器按两份回报共同引用的需求项「历史记录写入」登记待决事项。问诊发起页、会话页和历史列表页继续设计。"],
     submitArtifact("worker07", "提交问诊发起页设计", "页面设计/问诊发起", "问诊发起页设计·第 1 版",
       "设计/页面/问诊发起.md", "填写并提交后，可进入问诊会话页，也可复制这次问诊的接诊链接。"),
     submitArtifact("worker08", "提交问诊会话页设计", "页面设计/问诊会话", "问诊会话页设计·第 1 版",
@@ -1129,15 +1084,15 @@ const phases = [
         ["+", "事件09", "执行06", "待读取"]
       ]]
     ], "监视器根据任务图 v2 登记两条变更通知，供执行05和执行06分别读取。"],
-    ["worker05", "接收历史详情页的只读变更", [
+    ["worker05", "在安全点采用历史详情页的新要求", [
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件08", "执行05", ["待读取", "已读取"]]]],
       ["table", "任务表", ["任务编号", "状态"], [["~", "页面设计/历史详情", ["待接续", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "要求版本"], [["~", "执行05", [1, 2]]]]
-    ], "worker05 按执行05 读取事件08，确认正在使用任务图 v2 的验收条件。"],
-    ["worker06", "接收领域服务的只读变更", [
+    ], "worker05 读到通知后继续到安全点，此时确认按第 2 版要求提交。"],
+    ["worker06", "在安全点采用领域服务的新要求", [
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件09", "执行06", ["待读取", "已读取"]]]],
       ["table", "执行记录表", ["执行编号", "要求版本"], [["~", "执行06", [1, 2]]]]
-    ], "worker06 按执行06 读取事件09，将拒绝写入的条件纳入设计。", [], true],
+    ], "worker06 读到通知，在安全点确认采用第 2 版要求。", [], true],
     submitArtifact("worker05", "提交只读的历史详情页设计", "页面设计/历史详情", "历史详情页设计·第 1 版（只读）",
       "设计/页面/历史详情.md", "展示已结束记录及关联消息，操作区只有返回入口。", { requirementVersion: 2 }),
     submitArtifact("worker06", "提交领域服务设计", "服务设计", "领域服务设计·第 1 版（拒绝修改已结束记录）",
@@ -1229,8 +1184,7 @@ const phases = [
     ], "worker15 在修复工作区复测并归档结果。", [
       ["修复资料/执行15-接口复测.md", "发送重试用例\n预期：相同问诊、发送者和发送标识只保存 1 条消息。\n实际：并发提交两次，返回同一消息，查询得到 1 条。"]]],
     ["worker15", "登记待推送的修复版本", [
-      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "来源事件"], [["+", "事件17", "后端开发", "执行15", "登记待推送版本", "work/consult-backend", "8c7d4e1", "事件16"]]],
-      ["terminal", "修复工作区 / 本地提交", [["读出当前提交编号，用于登记待推送版本。", "git rev-parse --short HEAD", "8c7d4e1"]], ["已取得待推送提交", [["提交", "8c7d4e1"]]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "来源事件"], [["+", "事件17", "后端开发", "执行15", "登记待推送版本", "work/consult-backend", backendCommit, "事件16"]]]
     ], "事件16登记的本地复测已通过。worker15 将后端、测试和共用应用骨架做成空仓库的首个工作提交。骨架提供四个页面各自的入口，页面 worker 分别写入对应模块。worker15 把待推送版本登记到事件17。"],
     ["worker15", "推送修复提交", [
       ["branch", "代码托管库 / 工作分支", "work/consult-backend", ["8c7d4e1", "包含重复写入修复"]],
@@ -1242,8 +1196,8 @@ const phases = [
       stopWorkerCodex("worker15", "已中断"),
       ["table", "任务表", ["任务编号", "状态"], [["~", "后端开发", ["运行中", "待接手"]]]],
       ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件18", "后端开发", "接续核对完成", "远端 work/consult-backend 与执行15 登记的 8c7d4e1 一致"]]],
-      ["terminal", "代码托管库 / 工作分支核对", [["查询远端实际指向的提交，与事件17登记的提交核对。", "git ls-remote origin refs/heads/work/consult-backend", "8c7d4e1…\trefs/heads/work/consult-backend"]], ["远端修复提交与登记一致", [["提交", "8c7d4e1"]]]]
-    ], "worker15 的原进程已停止。监视器核对远端工作分支，确认它指向事件17登记的 8c7d4e1，修复任务可以交接。"],
+      ["terminal", "代码托管库 / 工作分支核对", [["查询远端实际指向的提交，与事件17登记的提交核对。", "git ls-remote origin refs/heads/work/consult-backend", backendCommit + "\trefs/heads/work/consult-backend"]], ["远端修复提交与登记一致", [["提交", "8c7d4e1"]]]]
+    ], "worker15 的原进程已停止。监视器核对远端工作分支，确认其完整提交与事件17登记一致（界面简称 8c7d4e1），修复任务可以交接。"],
     ["Cafe 服务", "发现默认账号暂时达到使用限制", [
       ["status", "账号健康 / codex2", "暂缓分配新执行", [["探测结果", "达到使用限制"], ["下一次探测", "到达重试时间后"]]],
       ["status", "本机 / 候补配置", "仍有可用执行名额", [["配置02", "codex3 可用"], ["配置03", "codex4 可用"]]]
@@ -1260,7 +1214,7 @@ const phases = [
       ]],
       ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "记录"], [["+", "事件19", "后端开发", "执行16", "接口复测通过", "后端提交 8c7d4e1 的接口用例通过"]]],
       ...completedExecution("执行16", "配置02")
-    ], "接手者取回远端提交，重跑接口测试，并向 Cafe 回报被验提交及结果。"],
+    ], "worker16 按计划重跑接口测试。Cafe 核对同一提交的证据，将验收与执行结果分别记下。"],
     ["Cafe 服务", "确认默认账号恢复接单", [
       ["status", "账号健康 / codex2", "可分配新执行", [["探测结果", "重试时间已到，短任务通过"], ["配置", "配置01"]]]
     ], "到达重试时间后，Cafe 再用 codex2 跑一条短任务，从结果确认配置01可以接新执行。执行16保留实际使用的配置02。"],
@@ -1327,9 +1281,8 @@ const phases = [
     ], "监视器按当前页面清单确认四页全部通过，并核对每条通过记录所验的提交，然后启动 worker21。", [
       ["本次集成输入", integrationInputs]]],
     ["worker21", "登记交付候选版本", [
-      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "集成输入"], [["+", "事件20", "集成", "执行21", "登记交付候选", "delivery/consult-app", "e52a907", integrationInputs]]],
-      ["file", "集成工作区", [["+", ".cafe/集成输入.md"]]],
-      ["terminal", "集成工作区 / 本地提交", [["读取集成完成后的当前提交，随输入清单一起登记。", "git rev-parse --short HEAD", "e52a907"]], ["已取得交付候选提交", [["提交", "e52a907"]]]]
+      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "集成输入"], [["+", "事件20", "集成", "执行21", "登记交付候选", "delivery/consult-app", deliveryCommit, integrationInputs]]],
+      ["file", "集成工作区", [["+", ".cafe/集成输入.md"]]]
     ], "worker21 从后端 8c7d4e1 出发，按登记的提交合入四个页面分支，将输入清单一同提交。推送前登记候选 SHA、交付分支和输入清单。", [
       [".cafe/集成输入.md", integrationInputs]]],
     ["worker21", "推送交付候选提交", [
@@ -1358,8 +1311,8 @@ const phases = [
         ["+", "集成验收", "集成", "e52a907", "就绪"]
       ]],
       ["table", "任务事件表", ["事件编号", "任务编号", "事件", "记录"], [["+", "事件21", "集成", "远端已核对", "交付分支匹配执行21 登记的候选 e52a907"]]],
-      ["terminal", "代码托管库 / 交付分支核对", [["查询远端交付分支当前指向的提交，核对执行21登记的候选。", "git ls-remote origin refs/heads/delivery/consult-app", "e52a907…\trefs/heads/delivery/consult-app"]], ["远端候选与登记一致", [["提交", "e52a907"]]]]
-    ], "监视器确认交付分支指向事件20登记的 e52a907，为这笔候选提交登记集成验收。"],
+      ["terminal", "代码托管库 / 交付分支核对", [["查询远端交付分支当前指向的提交，核对执行21登记的候选。", "git ls-remote origin refs/heads/delivery/consult-app", deliveryCommit + "\trefs/heads/delivery/consult-app"]], ["远端候选与登记一致", [["提交", "e52a907"]]]]
+    ], "监视器确认远端完整提交与事件20一致（界面简称 e52a907），为这笔候选提交登记集成验收。"],
     ["任务监视器", "核验候选确实合入全部交付输入", [
       ["terminal", "集成验收 / 候选历史", [
         ["取回候选提交和其中的输入清单。", "git fetch origin refs/heads/delivery/consult-app && git show e52a907:.cafe/集成输入.md", integrationInputs],
@@ -1375,7 +1328,7 @@ const phases = [
       ["table", "验收任务表", ["验收编号", "所属任务", "状态"], [["~", "验收03", "CAFE-001", ["就绪", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "任务编号", "验收编号", "执行者", "执行配置", "要求版本", "状态"], [["+", "执行22", "CAFE-001", "验收03", "worker22", "配置01", 2, "运行中"]]],
       startWorkerCodex("worker22", [["任务", "整体验收"], ["输入", "候选 e52a907、PRD 与验收要求"]])
-    ], "监视器把核对后的候选 e52a907、PRD 和更新后的验收要求交给 worker22。"],
+    ], "worker22 收到恢复后核对过的同一候选与计划第 2 版要求。"],
     ["worker22", "复验候选 App", [
       ["table", "验收任务表", ["验收编号", "所属任务", "状态"], [["~", "验收03", "CAFE-001", ["运行中", "通过"]]]],
       ["table", "任务事件表", ["事件编号", "任务编号", "验收编号", "事件", "记录"], [["+", "事件22", "CAFE-001", "验收03", "候选验收通过", "e52a907，附交付/体验版-e52a907.zip 与交付/复验步骤.md"]]],
@@ -1405,7 +1358,7 @@ const phases = [
     ], "代理人通过 CLI 读取并领取事件23，核对交付版本和验收结论，准备交付。"],
     ["代理人", "向用户交付 App 与复验步骤", [
       ["chat", "委托对话", "体验版 e52a907 做好了。可运行的 App、验收结果和复验步骤一起发给你。"],
-      ["message", "代理人会话01 / 交付附件", "用户可以查看并下载", [["体验版", "交付/体验版-e52a907.zip"], ["复验步骤", "交付/复验步骤.md"], ["验收记录", "验收03"]]],
+      ["message", "代理人会话01 / 交付附件", "版本 e52a907 已投递，待用户签收", [["体验版", "交付/体验版-e52a907.zip"], ["复验步骤", "交付/复验步骤.md"], ["验收记录", "验收03"]]],
       ["table", "任务表", ["任务编号", "状态"], [["~", "CAFE-001", ["可交付", "待签收"]]]],
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件23", "代理人会话01", ["处理中", "已处理"]]]]
     ], "代理人把任务成果目录中的体验版、复验说明和验收记录发进原会话，等用户签收。", [], false, [
@@ -1532,7 +1485,7 @@ const resourceCase = [
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程04"]]]],
       ["message", "代理人会话01 / 唤醒提示", "待处理事项", [["事件", "事件28"]]]
-    ], "Cafe 用配置02通过探测后，先把一份可用名额给原代理人会话。进程04通过 Cafe 保存的会话记录与待办继续。"],
+    ], "配置02通过账号探测和会话恢复验证。Cafe 先让原会话使用可用名额。"],
     ["代理人", "读取等待记录并回应用户", [
       ["chat", "值班交接对话", "刚才执行账号的额度用完了，提纲已经保存。备用账号已恢复，可以接着整理。"],
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件28", "代理人会话01", ["待领取", "已处理"]]]]
@@ -1541,7 +1494,7 @@ const resourceCase = [
       ["table", "任务表", ["任务编号", "状态"], [["~", "整理值班说明", ["等待资源", "运行中"]]]],
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行24", "整理值班说明", "worker24", "配置02", "运行中"]]],
       startWorkerCodex("worker24", [["任务", "整理值班说明"], ["接续材料", "接续/值班交接提纲.md"]], "配置02")
-    ], "配置02已有名额，监视器按原计划启动下一次执行并交付上次保存的提纲。"],
+    ], "原代理人轮次结束并归还该账号的名额。监视器确认本机也有空位，用配置02交接提纲。"],
     ["Cafe 服务", "确认 codex2 的使用额度已经恢复", [
       ["status", "账号健康 / codex2", "可分配新执行", [["配置", "配置01"], ["验证结果", "额度恢复后短任务通过"], ["执行24", "继续使用配置02"]]]
     ], "codex2 恢复分配资格。执行24沿用本次配置直到结束。"],
@@ -1706,15 +1659,6 @@ const printEdges = [
   [guidePrint, guideStyle, "物理接线", "同一页面标识的当前样式通过验收"],
   [guideAssembly, guidePrint, "逻辑接线", "本版要求的打印稿均已验收"]
 ];
-const guidePlan = {
-  "计划版本": 1,
-  "输入": guideInput,
-  "展开模板": [guideContent, guideStyle],
-  "接线": guideEdges.map(([to, from, mode, condition]) => ({ "上游": from, "下游": to, "方式": mode, "条件": condition })),
-  "允许执行配置": ["配置01", "配置02"],
-  "排序": "同等模型能力下比较预计完成时间",
-  "交付": "代理人复核两页汇编后发送到原会话"
-};
 const guideWiring = ["本单任务图", dependencyGraph(
   guideEdges.map(row => ["", ...row]), [], "handbook-v1", "两条接线及其放行条件"
 )];
@@ -1742,11 +1686,8 @@ const graphCase = [
       ...proxySessionChange("user01", "代理人会话01", "代理人进程07", "配置01", true)
     ], "此前会话已经保存，Cafe 用可用的配置01接续用户的交互。"],
     ["代理人", "提交带两种接线的手册任务图", [
-      ["file", "代理人工作区", [["+", "手册排版/任务图.json"]]]
-    ], "代理人给两组叶子约定按同一份页面清单展开。正文和样式只按同页配对，汇编等所有需要的样式。用户授权这类短文档任务在两份相同模型和档位的配置间按估计耗时选择。", [
-      guideWiring,
-      ["手册排版/任务图.json", JSON.stringify(guidePlan, null, 2)]
-    ]],
+      ["message", "Cafe 服务 / 收到委托", "收到手册排版第 1 版计划", [["交付约定", "代理人验收后投递原会话"]]]
+    ], "同页正文与样式配对，汇编等两页样式。", [guideWiring]],
     ["Cafe 服务", "受理并登记手册排版任务", [
       ["file", "CAFE-005 的输入目录", [["+", guideInput]]],
       ["table", "任务表", ["任务编号", "类型", "状态", "计划版本", "所属账号", "需求引用"], [
@@ -1810,18 +1751,8 @@ const graphCase = [
         ["+", "事件39", guideStyle + "/入组页", "执行29", "要求更新，旧执行收尾后重跑"]
       ]],
       ["table", "任务表", ["任务编号", "上级任务", "类型", "状态"], [["+", guidePrint, guideRoot, "展开模板", "待展开"]]],
-      ["table", "任务依赖表", ["下游任务", "上游任务", "接线方式", "放行条件"], printEdges.map(row => ["+", ...row])],
-      ["file", "代理人工作区", [["~", "手册排版/任务图.json"]]]
-    ], "代理人提交 v2。入组页样式改用第 2 版要求。新增打印稿模板只选清单中的入组页。汇编需要等这份打印稿及两页样式通过。", [
-      ["手册排版/任务图.json", JSON.stringify({
-        ...guidePlan,
-        "计划版本": 2,
-        "要求版本": { "入组页样式": 2, "汇编手册": 2 },
-        "展开模板": [...guidePlan["展开模板"], guidePrint],
-        "打印稿模板": { "引用": guideInput, "选择的页面标识": ["onboarding"] },
-        "接线": [...guidePlan["接线"], ...printEdges.map(([to, from, mode, condition]) => ({ "上游": from, "下游": to, "方式": mode, "条件": condition }))],
-        "交付": "代理人复核两页汇编与入组页打印稿后发送到原会话"
-      }, null, 2)]]],
+      ["table", "任务依赖表", ["下游任务", "上游任务", "接线方式", "放行条件"], printEdges.map(row => ["+", ...row])]
+    ], "第 2 版只为入组页增加打印稿，汇编也要等它通过。"],
     ["任务监视器", "按 v2 的打印范围只展开入组页", [
       ["table", "任务表", ["任务编号", "上级任务", "类型", "实例标识", "状态", "要求版本"], [
         ["+", guidePrint + "/入组页", guidePrint, "执行叶子", "onboarding", "等上游", 2]
@@ -1877,7 +1808,7 @@ const graphCase = [
     ["代理人", "复核并交付两页汇编", [
       ...reviewedOutputs([guideAssembly], "事件44"),
       ["chat", "排版对话", "两页的汇编发你了，入组页按黑白打印的要求处理了。"],
-      ["message", "代理人会话01 / 交付附件", "可以查看和下载", [["已验收汇编", "交付/团队手册汇编.md"], ["打印稿", "打印/入组页打印稿.html"]]],
+      ["message", "代理人会话01 / 交付附件", "按约定投递两份已验附件", [["已验收汇编", "交付/团队手册汇编.md"], ["打印稿", "打印/入组页打印稿.html"]]],
       ["table", "任务表", ["任务编号", "状态", "成果引用"], [
         ["~", guideRoot, ["进行中", "待收尾"], ["—", "团队手册汇编·第 1 版 · 交付/团队手册汇编.md"]]
       ]]
@@ -1908,6 +1839,8 @@ const actionTopics = {
   "为两人开通账号和专属会话": "多用户与任务隔离",
   "提议先确认研发流程": "代理人Skill设计",
   "编排本次任务图": "委托与任务上下文",
+  "登记总任务": "工作流行为约定",
+  "在安全点采用历史详情页的新要求": "门禁与成果验收",
   "执行领域建模门禁验收": "门禁与成果验收",
   "按页面清单展开单页面设计": "任务图与增量调度",
   "唤起代理人处理阻塞": "任务反馈与代理人决策",
@@ -1918,10 +1851,12 @@ const actionTopics = {
   "确认候补账号 codex3 恢复": "一体机codex进程生命周期",
   "登记两单各自的输入与监视器": "多用户与任务隔离",
   "向执行26发送停止信号": "恢复取消与收尾",
+  "提交带两种接线的手册任务图": "任务图与增量调度",
   "按预计完成时间派出两个正文 worker": "资源调度与配置选择",
   "单独放行入组页样式": "任务图与增量调度",
   "更新入组页要求并把打印稿接入任务图": "任务图与增量调度",
-  "提交旧版样式后退出": "门禁与成果验收"
+  "提交旧版样式后退出": "门禁与成果验收",
+  "复核并交付两页汇编": "恢复取消与收尾"
 };
 const actorKinds = {
   "用户": ["human", "人类"],
@@ -1969,7 +1904,6 @@ function element(tag, className, value) {
 }
 
 const effectLabels = { table: "数据表", file: "文件", codex: "Codex", terminal: "终端命令", status: "状态", message: "消息", branch: "仓库状态" };
-const taskboardTables = new Set(["任务表", "任务依赖表", "验收任务表", "执行记录表", "任务事件表", "任务事件处理表"]);
 const tableChanges = {
   "+": ["diff-add", "新增"],
   "-": ["diff-remove", "移除"],
@@ -2461,11 +2395,6 @@ function renderChanges(changes, index) {
   heading.id = "effect-heading";
   effect.setAttribute("aria-labelledby", heading.id);
   title.append(heading);
-  if (changes.some(([form, location]) => form === "table" && taskboardTables.has(location))) {
-    const model = element("a", "", "数据模型草案");
-    model.href = "../实现/README.md#任务板数据模型草案";
-    title.append(model);
-  }
   effect.append(title, templateExpansion(changes, index));
   for (const [form, location, before, after] of changes) {
     const hunk = element("figure", "diff-hunk");
