@@ -1,0 +1,4113 @@
+globalThis.cafeTimelineData = {
+  "title": "从委托到交付",
+  "summary": "Cafe 目标行为的案例。复杂规则见各动作引用的专题。",
+  "overview": [
+    {
+      "text": "Cafe 是供团队使用的常驻自治执行机。安装 Agent 确认谁需要账号和各自的登录名。Cafe 开户时就为每个账号建立独立的代理人会话。每人从自己的启用链接进入 Cafe 设置密码，再从首页选择账号登录。首次登录和以后登录都进入同一个会话。Cafe 在收到用户消息或需要代理人处理的事件时按需启动 Codex。代理人在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可承接多个用户的多个总任务。各总任务彼此独立，共享获准使用的执行资源。"
+    },
+    {"heading": "架构与分工"},
+    {
+      "terms": [
+        {
+          "term": "代理人编排工作",
+          "meaning": "Cafe 为会话加载代理人 Skill。代理人据此复用适用的团队 SOP，遇到需要确认的流程再和用户商定。代理人结合本次需求与仓库编排可变更的任务图（workflow），对图、子任务上下文和指导执行的 skill 负责。任务图声明依赖、输入输出、适用的 skill 和验收门禁。父任务组织工作，叶子任务承担执行，集成是执行节点。验收任务属于被验收的节点，总任务的验收针对交付候选版本。"
+        },
+        {
+          "term": "监视器推进任务图",
+          "meaning": "任务板（taskboard）记录任务图、讨论、决定和验收结果。每个总任务有一个工程监视器，按依赖和门禁判断就绪，再按资源策略选择账号、模型和推理档位来启动 Codex worker。任务板关联执行尝试与 worker 编号，worker 据此回报进展、成果或阻塞。监视器核对验收结论和成果版本，再放行下游。同一叶子可以有多次执行尝试。正常轮询和重启恢复都以任务板上的当前计划及未完成事项为依据。"
+        },
+        {
+          "term": "工程依据可读取的记录采取动作",
+          "meaning": "代理人和 worker 把依赖、约束、产物版本、验收结论及决策写成工程可读取的材料。资源状态和进程退出记录也可以作为依据。材料缺失时记录待补项。需要理解需求、评价成果或做取舍时，由代理人、验收 worker 或用户判断，并把结论写回任务。"
+        },
+        {
+          "term": "代理人根据反馈决定如何继续",
+          "meaning": "代理人通过 CLI 增量读取任务事件，取得受理、阻塞、验收和交付等任务信息。Cafe 服务可以唤醒会话，提醒它有新事件可读。需要回应的事项另记接收方的处理进度，重启后还能找到待处理和等用户答复的事项。代理人自行处理或与用户商定后更新任务图，监视器据此接续。代码成果推送到外部代码托管库（codebase）。"
+        },
+        {
+          "term": "当前状态、任务事件与运行观测",
+          "meaning": "执行记录以一次执行尝试为单位，保存谁在执行、使用的配置和当前状态。任务事件只追加，记录代理人或 worker 需要读取的业务进展与接续证据，相关回报可以引用执行编号。账号启用经过、进程诊断和普通资源采样由通用可观测机制记录。"
+        }
+      ]
+    },
+    {"heading": "任务图术语"},
+    {
+      "terms": [
+        {"term": "逻辑节点", "meaning": "工作流中定义的节点，记录输入、输出、验收要求和依赖。可直接执行的逻辑节点可以派工。"},
+        {"term": "物理节点", "meaning": "逻辑节点展开后生成的执行任务。按页展开时，以所属逻辑节点和页面标识定位。一次 worker 启动用执行记录表示。"},
+        {"term": "物理接线", "meaning": "监视器按声明的实例标识配对。一个上游实例达到要求时，对应的下游实例满足这条依赖。"},
+        {"term": "逻辑接线", "meaning": "监视器按上游逻辑节点放行。上游按清单展开时，等本次清单展开完成且所需物理节点全部达到要求。"}
+      ]
+    },
+    {"text": "两种接线都声明在逻辑节点之间。下游就绪还需满足自身的其他依赖。"},
+    {"heading": "案例"},
+    {
+      "text": "序章从安装到团队登录。第二章从 PRD 和空仓库走到交付，包含失败重试、重启和签收。第三章展示配额用尽后的等待与接续。第四章展示两单并行、其中一单取消。第五章展示按实例放行、按整组汇合，以及运行中修改要求后怎样选用成果。各章单独编号，同一时点的多个动作可以并行。终端命令、任务编号和提交 SHA 都是目标系统的案例示例。"
+    },
+    {
+      "text": "序章的三账号、团队 HTTPS 与独立会话属于目标案例。v0.1 的健康检查只确认控制面有响应。",
+      "links": [{"title": "查看 v0.1 运行时", "href": "../实现/README.md"}]
+    },
+    {
+      "links": [
+        {"title": "设计专题索引", "href": "./专题索引.md"},
+        {"title": "工作流行为约定", "href": "./工作流行为约定.md"},
+        {"title": "时间线校验规则", "href": "./时间线设计与校验规则.md"}
+      ]
+    }
+  ],
+  "actors": {
+    "用户": {"kind": "human", "label": "人类"},
+    "安装 Agent": {"kind": "agent", "label": "Agent"},
+    "Cafe 服务": {"kind": "engineering", "label": "工程"},
+    "代理人": {"kind": "agent", "label": "Agent"},
+    "Cafe CLI": {"kind": "engineering", "label": "工程"},
+    "任务监视器": {"kind": "engineering", "label": "工程"},
+    "worker01": {"kind": "agent", "label": "Agent"},
+    "worker02": {"kind": "agent", "label": "Agent"},
+    "worker03": {"kind": "agent", "label": "Agent"},
+    "worker04": {"kind": "agent", "label": "Agent"},
+    "worker05": {"kind": "agent", "label": "Agent"},
+    "worker06": {"kind": "agent", "label": "Agent"},
+    "worker07": {"kind": "agent", "label": "Agent"},
+    "worker08": {"kind": "agent", "label": "Agent"},
+    "worker09": {"kind": "agent", "label": "Agent"},
+    "worker10": {"kind": "agent", "label": "Agent"},
+    "worker11": {"kind": "agent", "label": "Agent"},
+    "worker12": {"kind": "agent", "label": "Agent"},
+    "worker13": {"kind": "agent", "label": "Agent"},
+    "worker14": {"kind": "agent", "label": "Agent"},
+    "worker15": {"kind": "agent", "label": "Agent"},
+    "worker16": {"kind": "agent", "label": "Agent"},
+    "worker17": {"kind": "agent", "label": "Agent"},
+    "worker18": {"kind": "agent", "label": "Agent"},
+    "worker19": {"kind": "agent", "label": "Agent"},
+    "worker20": {"kind": "agent", "label": "Agent"},
+    "worker21": {"kind": "agent", "label": "Agent"},
+    "Cafe 一体机": {"kind": "engineering", "label": "工程"},
+    "worker22": {"kind": "agent", "label": "Agent"},
+    "仓库维护者": {"kind": "human", "label": "人类"},
+    "worker23": {"kind": "agent", "label": "Agent"},
+    "worker24": {"kind": "agent", "label": "Agent"},
+    "用户02": {"kind": "human", "label": "人类"},
+    "用户01": {"kind": "human", "label": "人类"},
+    "代理人01": {"kind": "agent", "label": "Agent"},
+    "代理人02": {"kind": "agent", "label": "Agent"},
+    "任务监视器03": {"kind": "engineering", "label": "工程"},
+    "任务监视器04": {"kind": "engineering", "label": "工程"},
+    "worker26": {"kind": "agent", "label": "Agent"},
+    "worker25": {"kind": "agent", "label": "Agent"},
+    "worker27": {"kind": "agent", "label": "Agent"},
+    "worker29": {"kind": "agent", "label": "Agent"},
+    "worker28": {"kind": "agent", "label": "Agent"},
+    "worker30": {"kind": "agent", "label": "Agent"},
+    "worker32": {"kind": "agent", "label": "Agent"},
+    "worker31": {"kind": "agent", "label": "Agent"},
+    "worker33": {"kind": "agent", "label": "Agent"}
+  },
+  "sharedMaterials": {
+    "研发流程": {
+      "type": "workflow",
+      "caption": "十步研发流程。第 3、4 步可以并行，汇合处等相关步骤的成果通过验收。",
+      "outline": "第 2 步后，第 3 步与第 4 步并行。第 6 步等待第 3 步以及第 4、5 步的成果。第 6 步后，第 7 步和第 8 步并行。第 9 步依赖第 8 步的接口用例。第 10 步同时等待第 7 步的页面用例和第 9 步通过接口测试的后端提交。",
+      "stages": [
+        [[{"number": "01", "title": "领域建模"}]],
+        [[{"number": "02", "title": "页面动线"}]],
+        [[{"number": "03", "title": "单页面设计"}], [{"number": "04", "title": "领域服务设计"}, {"number": "05", "title": "数据库设计"}]],
+        [[{"number": "06", "title": "单页面所需的后端接口设计"}]],
+        [
+          [{"number": "07", "title": "单页面测试用例设计"}],
+          [{"number": "08", "title": "每个后端接口的测试用例设计"}, {"number": "09", "title": "开发后端代码并通过测试用例"}]
+        ],
+        [[{"number": "10", "title": "开发前端各页面代码并通过测试用例"}]]
+      ]
+    },
+    "问诊页面清单": {
+      "type": "records",
+      "caption": "页面动线的附带产物。每行的页面标识用于对应单页面设计任务。",
+      "columns": ["页面标识", "页面"],
+      "records": [
+        {"页面标识": "consult-start", "页面": "问诊发起页"},
+        {"页面标识": "consult-session", "页面": "问诊会话页"},
+        {"页面标识": "history-list", "页面": "历史列表页"},
+        {"页面标识": "history-detail", "页面": "历史详情页"}
+      ]
+    },
+    "问诊任务图": {
+      "type": "dependencies",
+      "caption": "在线问诊 App · 初始任务依赖",
+      "edges": [
+        {"from": "建模", "to": "动线", "mode": "逻辑接线", "condition": "领域模型通过所属节点的验收"},
+        {"from": "动线", "to": "页面设计", "mode": "逻辑接线", "condition": "动线和同一版本的页面清单通过验收"},
+        {"from": "动线", "to": "服务设计", "mode": "逻辑接线", "condition": "动线通过所属节点的验收"},
+        {"from": "服务设计", "to": "数据库设计", "mode": "逻辑接线", "condition": "服务设计已验收"},
+        {"from": "数据库设计", "to": "接口设计", "mode": "逻辑接线", "condition": "数据库设计已验收"},
+        {"from": "页面设计", "to": "接口设计", "mode": "逻辑接线", "condition": "本版清单已展开，所有页面设计成果均已验收"},
+        {"from": "接口设计", "to": "页面用例", "mode": "逻辑接线", "condition": "接口约定已验收"},
+        {"from": "页面设计", "to": "页面用例", "mode": "逻辑接线", "condition": "页面设计清单已展开，各页设计已验收"},
+        {"from": "接口设计", "to": "接口用例", "mode": "逻辑接线", "condition": "接口约定已验收"},
+        {"from": "服务设计", "to": "接口用例", "mode": "逻辑接线", "condition": "所引用的服务规则已验收"},
+        {"from": "接口用例", "to": "后端开发", "mode": "逻辑接线", "condition": "接口用例已验收"},
+        {"from": "页面用例", "to": "前端开发", "mode": "逻辑接线", "condition": "各页用例已验收"},
+        {"from": "后端开发", "to": "前端开发", "mode": "逻辑接线", "condition": "同一提交的接口用例通过"},
+        {"from": "前端开发", "to": "集成", "mode": "逻辑接线", "condition": "本版清单已展开，各页提交与用例通过记录齐全"},
+        {"from": "后端开发", "to": "集成", "mode": "逻辑接线", "condition": "同一提交的接口用例通过"}
+      ]
+    },
+    "手册任务图": {
+      "type": "dependencies",
+      "caption": "两条接线及其放行条件",
+      "edges": [
+        {"from": "手册内容", "to": "手册样式", "mode": "物理接线", "condition": "同一页面标识的正文通过验收"},
+        {"from": "手册样式", "to": "汇编手册", "mode": "逻辑接线", "condition": "清单中每个页面的样式均按当前要求通过验收"}
+      ]
+    },
+    "安装手册引用": {
+      "type": "reference",
+      "text": "安装 Agent 从用户发来的 Cafe Git 仓库读取使用区，以仓库里的安装流程为依据。",
+      "links": [{"title": "查看初始化执行机手册", "href": "../使用/初始化执行机.md"}]
+    }
+  },
+  "views": {
+    "mock-cafe-activate": {
+      "title": "设置登录密码",
+      "accountLabel": "启用账号",
+      "account": "user01",
+      "field": "新密码",
+      "fieldExample": "••••••••",
+      "action": "设置密码并启用"
+    },
+    "mock-cafe-login": {
+      "title": "登录 Cafe",
+      "accountLabel": "当前账号",
+      "account": "user01",
+      "field": "密码",
+      "fieldExample": "••••••••",
+      "action": "登录",
+      "picker": "选择账号",
+      "accounts": ["user01", "user02"]
+    },
+    "mock-codex-device-approval": {
+      "title": "确认 Codex 设备登录",
+      "note": "核对当前登录的是本次要接入的 Codex 账号。",
+      "sidebar": "Codex 授权流程示意",
+      "field": "设备代码",
+      "fieldExample": "从当前终端会话取得",
+      "action": "确认授权"
+    },
+    "mock-cafe-chat": {
+      "account": "user01",
+      "title": "在线问诊 App",
+      "emptyTitle": "我的代理人",
+      "prompt": "给助手发消息",
+      "action": "发送",
+      "conversation": "委托对话"
+    },
+    "mock-consult-history": {
+      "app": "在线问诊",
+      "back": "‹ 问诊历史",
+      "title": "历史详情",
+      "status": "已结束",
+      "section": "咨询记录",
+      "messages": [{"who": "我", "text": "之前的消息还可以在这里看到吗？"}, {"who": "医生", "text": "可以。问诊结束后，这段记录会保留。"}]
+    }
+  },
+  "chapters": [
+    {
+      "id": "installation",
+      "label": "序章",
+      "title": "准备 Cafe 一体机",
+      "phases": [
+        {
+          "title": "安装与交接",
+          "events": [
+            {
+              "who": "用户",
+              "action": "把 Cafe 仓库和目标主机交给安装 Agent",
+              "description": "用户提供了云主机 cafe-demo 的获准连接方式。",
+              "changes": [{"type": "chat", "target": "安装对话", "text": "仓库发你了，帮我把 Cafe 装到这台云主机上吧。"}],
+              "materials": [{"title": "Cafe Git 仓库", "text": "git@github.com:chuxiaoying/cafe_public.git"}]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "读安装手册并核对主机",
+              "description": "安装 Agent 按手册盘点主机，列出本次安装需要用户确认的事项。",
+              "changes": [
+                {
+                  "type": "terminal",
+                  "target": "目标主机 / 主机盘点",
+                  "commands": [["确认目标主机的操作系统。", "uname -s", "Linux"], ["查看根分区还有多少可用空间。", "df -h --output=avail /", "Avail\n  71G"]],
+                  "result": "已完成盘点",
+                  "facts": [["检查项", "系统、磁盘、服务与端口"]]
+                }
+              ],
+              "materials": [{"title": "安装依据", "ref": "安装手册引用"}]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "确认主机用途和执行账号",
+              "changes": [{"type": "chat", "target": "安装对话", "text": "这台机器上还有要留的东西吗？哪几个 Codex 账号可以用来跑任务？平时先用哪个？"}]
+            },
+            {
+              "who": "用户",
+              "action": "确认接入三个执行账号",
+              "changes": [
+                {
+                  "type": "chat",
+                  "target": "安装对话",
+                  "text": "这台就给 Cafe 用。codex2、codex3、codex4 都可以接，平时先用 codex2，用不了就按这个顺序往后找。网页给团队内网用，域名和证书我给你。"
+                }
+              ]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "安装 Cafe 执行机",
+              "description": "安装 Agent 安装 Cafe 代码、服务单元和本机任务存储，同时装入案例发布包提供的代理人 Skill 与参考流程。",
+              "changes": [
+                {
+                  "type": "terminal",
+                  "target": "目标主机 / 执行机安装",
+                  "commands": [
+                    [
+                      "从仓库根目录运行安装脚本，准备服务单元、环境文件和数据库。",
+                      "sudo ./实现/打包/安装执行机.sh",
+                      "已生成 /etc/cafe/cafe.env，请先填写并确认 Codex 账号，再启动 worker。\ninitialized /var/lib/cafe/cafe.db"
+                    ]
+                  ],
+                  "result": "安装文件与本机数据库已就绪",
+                  "facts": [["本机数据库", "/var/lib/cafe/cafe.db"]]
+                },
+                {
+                  "type": "file",
+                  "target": "目标主机",
+                  "entries": [
+                    ["+", "etc/systemd/system/cafe.service"],
+                    ["+", "etc/systemd/system/cafe-worker.service"],
+                    ["+", "etc/cafe/cafe.env"],
+                    ["+", "opt/cafe/skills/cafe-proxy/SKILL.md"],
+                    ["+", "opt/cafe/skills/cafe-proxy/references/应用研发流程.md"]
+                  ]
+                }
+              ],
+              "materials": [
+                {
+                  "title": "opt/cafe/skills/cafe-proxy/SKILL.md",
+                  "text": "# Cafe 代理人 · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据本次目标和参考资料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再编排本单任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。"
+                },
+                {"title": "opt/cafe/skills/cafe-proxy/references/应用研发流程.md", "ref": "研发流程"}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "启动本机控制面",
+              "description": "本机健康检查确认控制面能响应。执行账号的任务回传在后续试跑验证。",
+              "changes": [
+                {
+                  "type": "terminal",
+                  "target": "本机 / 控制面",
+                  "commands": [["安装脚本启动控制面后，用本机地址检查服务是否已响应。", "curl -fsS http://127.0.0.1:8787/healthz", "{\"ok\": true, \"service\": \"cafe\"}"]],
+                  "result": "已启动",
+                  "facts": [["监听地址", "127.0.0.1:8787"], ["健康检查", "通过"]]
+                }
+              ]
+            },
+            {
+              "who": "用户",
+              "action": "完成三个 Codex 执行账号的授权",
+              "description": "用户分别确认三个账号的授权。",
+              "changes": [{"type": "status", "target": "目标主机 / 执行账号", "text": "三个账号授权成功", "facts": [["账号", "codex2、codex3、codex4"]]}],
+              "screens": [{"title": "Codex 设备授权 · 交互示意", "view": "mock-codex-device-approval"}]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "登记执行账号和默认配置",
+              "description": "安装 Agent 登记三个账号和用户确认的使用顺序。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "执行账号表",
+                  "columns": ["账号标签", "登录状态", "接入自检", "用途"],
+                  "rows": [["+", "codex2", "已登录", "待试跑", "默认账号"], ["+", "codex3", "已登录", "待试跑", "候选账号"], ["+", "codex4", "已登录", "待试跑", "候选账号"]]
+                },
+                {
+                  "type": "table",
+                  "target": "执行配置表",
+                  "columns": ["配置编号", "执行账号", "模型", "推理档位", "优先次序"],
+                  "rows": [
+                    ["+", "配置01", "codex2", "gpt-5.6-terra", "low", 1],
+                    ["+", "配置02", "codex3", "gpt-5.6-terra", "low", 2],
+                    ["+", "配置03", "codex4", "gpt-5.6-terra", "low", 3]
+                  ]
+                }
+              ]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "启用执行服务",
+              "description": "安装 Agent 启动执行服务，服务加载时点 08 登记的默认配置01。",
+              "changes": [
+                {
+                  "type": "terminal",
+                  "target": "本机 / 执行服务",
+                  "commands": [
+                    ["载入已写好的账号与工作区配置，启动执行服务。", "sudo systemctl start cafe-worker.service", ""],
+                    ["检查执行服务当前是否处于活动状态。", "systemctl is-active cafe-worker.service", "active"]
+                  ],
+                  "result": "执行服务已运行",
+                  "facts": [["默认配置", "配置01"], ["默认账号", "codex2"]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "验证三个执行账号可以跑任务",
+              "description": "Cafe 用三个账号各试跑一次只读任务，确认每份结果都回到了任务板。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "执行账号表",
+                  "columns": ["账号标签", "接入自检"],
+                  "rows": [["~", "codex2", ["待试跑", "通过"]], ["~", "codex3", ["待试跑", "通过"]], ["~", "codex4", ["待试跑", "通过"]]]
+                }
+              ]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "开放团队访问入口",
+              "description": "安装 Agent 使用用户提供的团队内网域名和证书配置访问入口，把网页请求转给本机 Cafe 服务。安装 Agent 从团队网络检查首页能够打开。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "团队访问 / Cafe 网页",
+                  "text": "内网 HTTPS 入口可访问",
+                  "facts": [["首页", "https://cafe-demo.team.example"], ["后端", "本机 127.0.0.1:8787"]]
+                }
+              ]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "询问需要开通的 Cafe 账号",
+              "changes": [{"type": "chat", "target": "安装对话", "text": "这台 Cafe 先给谁用？你们想用什么登录名？"}]
+            },
+            {
+              "who": "用户",
+              "action": "确认两人的登录名",
+              "changes": [{"type": "chat", "target": "安装对话", "text": "我用 user01，我同事用 user02。"}]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "为两人开通账号和专属会话",
+              "description": "安装 Agent 按用户确认的名单申请开户。Cafe 同时建立账号和各自的代理人会话，为每个账号签发限时、只能用一次的启用链接。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "用户账号表",
+                  "columns": ["登录名", "使用者", "密码校验信息", "当前启用链接", "状态"],
+                  "rows": [["+", "user01", "用户", "未设置", "已签发", "待启用"], ["+", "user02", "同事", "未设置", "已签发", "待启用"]]
+                },
+                {
+                  "type": "table",
+                  "target": "代理人会话表",
+                  "columns": ["会话编号", "所属账号", "承载进程"],
+                  "rows": [["+", "代理人会话01", "user01", "—"], ["+", "代理人会话02", "user02", "—"]]
+                }
+              ],
+              "topics": [{"title": "多用户与任务隔离", "href": "./多用户与任务隔离.md"}]
+            },
+            {
+              "who": "安装 Agent",
+              "action": "把启用链接和首页地址交给用户",
+              "description": "安装 Agent 私下交接团队 HTTPS 首页和两条启用链接。用户把同事的启用链接单独转给本人。",
+              "changes": [{"type": "chat", "target": "安装对话", "text": "两个账号都开好了。你打开自己的链接设个密码，同事那条单独发给他。以后你们从这个首页登录就行。"}]
+            },
+            {
+              "who": "用户",
+              "action": "设置密码并启用自己的账号",
+              "description": "用户打开自己的启用链接，在 Cafe 页面填好密码，点击「设置密码并启用」。Cafe 确认链接有效后启用 user01，同时清除该链接。同事可以用自己的链接另行启用 user02。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "用户账号表",
+                  "columns": ["登录名", "密码校验信息", "当前启用链接", "状态"],
+                  "rows": [["~", "user01", ["未设置", "已保存"], ["已签发", "—"], ["待启用", "已启用"]]]
+                },
+                {"type": "status", "target": "启用页面 / 用户账号", "text": "账号已启用，可以登录", "facts": [["账号", "user01"]]}
+              ],
+              "screens": [{"title": "Cafe 启用页 · 设置密码", "view": "mock-cafe-activate"}]
+            },
+            {
+              "who": "用户",
+              "action": "登录并进入自己的代理人会话",
+              "description": "用户打开 Cafe 首页，选择 user01，输入刚设置的密码并点击「登录」。Cafe 核验通过后打开开户时为 user01 建好的会话。以后登录也回到同一会话。",
+              "changes": [
+                {"type": "status", "target": "登录入口 / 用户身份", "text": "登录通过，已进入自己的会话", "facts": [["账号", "user01"], ["会话", "代理人会话01"]]}
+              ],
+              "screens": [
+                {"title": "Cafe 首页 · 账号登录", "view": "mock-cafe-login", "pendingAccounts": ["user02"]},
+                {"title": "Cafe 对话页 · 进入自己的会话", "view": "mock-cafe-chat"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "label": "第二章",
+      "title": "从委托到交付",
+      "phases": [
+        {
+          "title": "提交之前",
+          "events": [
+            {
+              "who": "用户",
+              "action": "交出需求和空仓库",
+              "description": "用户在自己的代理人会话发送 PRD 和空仓库链接，授权在这个仓库的工作分支和交付分支上产出体验版。Cafe 把消息和附件登记到该会话。",
+              "changes": [
+                {"type": "chat", "target": "委托对话", "text": "先开工，做到哪一步我们再看。在线问诊 App 的 PRD 和空仓库地址都发你了。"},
+                {"type": "message", "target": "代理人会话01 / 收到消息", "text": "首条消息已登记", "facts": [["账号", "user01"], ["材料", "PRD、空仓库链接"]]},
+                {"type": "file", "target": "会话01附件", "entries": [["+", "在线问诊 App PRD.md"]]}
+              ],
+              "materials": [{"title": "在线问诊 App PRD.md", "text": "案例涉及发起问诊、医患交流、结束问诊和查阅历史记录。需求项「历史记录写入」待确认已结束记录能否编辑。"}],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 发送需求",
+                  "view": "mock-cafe-chat",
+                  "conversation": "委托对话",
+                  "attachments": ["在线问诊 App PRD", "空仓库链接"]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "启动 Codex 处理首条消息",
+              "description": "用户发来首条消息后，Cafe 启动代理人进程01，接入开户时已建立的会话，先加载序章安装的代理人 Skill，再把首条消息与委托材料交给代理人。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程01", [["状态", "运行中"], ["用途", "托管代理人"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程01"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程01"]]]}
+              ],
+              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "./一体机codex进程生命周期.md"}]
+            },
+            {
+              "who": "代理人",
+              "action": "提议先确认研发流程",
+              "description": "代理人按启动时加载的 Skill 查团队资料库。这是从零开发到交付的委托，目前没有已确认的适用 SOP。它参考随包提供的应用研发流程，结合 PRD 起草十步方案，请用户确认。",
+              "changes": [{"type": "chat", "target": "委托对话", "text": "这单要从空仓库做到能试用。开工前，我们先定一下每一步要用什么、交什么、怎么验。我根据你的需求拟了十步，你看看。"}],
+              "materials": [{"title": "十步研发 SOP 草案", "ref": "研发流程"}],
+              "topics": [{"title": "代理人 Skill 设计", "href": "./代理人Skill设计.md"}]
+            },
+            {
+              "who": "用户",
+              "action": "确认研发流程和验收要求",
+              "description": "用户确认可复用的研发流程，并约定本单签收后的工作分支清理范围。",
+              "changes": [{"type": "chat", "target": "委托对话", "text": "流程就按这版，存到团队资料库。体验版我确认后，这单已经合进去的工作分支可以清掉。"}],
+              "screens": [{"title": "Cafe 对话页 · 确认计划", "view": "mock-cafe-chat", "conversation": "委托对话"}]
+            },
+            {
+              "who": "代理人",
+              "action": "把共识存入团队资料库",
+              "description": "代理人把双方确认的流程、操作指南与验收规则一起存入资料库。",
+              "changes": [{"type": "file", "target": "团队资料库", "entries": [["+", "研发流程/应用研发手册.md"]]}],
+              "materials": [
+                {
+                  "title": "研发流程/应用研发手册.md",
+                  "text": "# 应用研发手册 · 第 1 版\n\n按团队约定的十步研发流程执行。每一步规定输入、交付物、操作指南和验收方式。\n\n例如，后端开发拿到已验收的设计和接口用例，交付可运行的代码和可复查的测试结果。"
+                },
+                {"title": "团队研发 SOP（十步流程）", "ref": "研发流程"}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "编排本次任务图",
+              "description": "代理人引用团队 SOP，结合本次 PRD 和空仓库编排任务图，确定按页面展开的任务、各节点的放行条件和交付分支。任务图与本单使用的 PRD 第 1 版一起放入委托材料。",
+              "changes": [{"type": "file", "target": "代理人工作区", "entries": [["+", "委托材料/任务计划.md"], ["+", "委托材料/在线问诊 App PRD.md"]]}],
+              "materials": [
+                {"title": "本次委托的任务图摘要", "ref": "问诊任务图"},
+                {
+                  "title": "委托材料/任务计划.md",
+                  "text": "采用已确认的《应用研发手册》第 1 版，按节点读取相关指南。\n单页面设计和前端开发按已验收的页面清单展开。\n集成候选经整体验收后投递。用户签收同一版本后，按授权收尾。"
+                }
+              ],
+              "topics": [{"title": "委托与任务上下文", "href": "./委托与任务上下文.md"}]
+            },
+            {
+              "who": "Cafe CLI",
+              "action": "向本机 Cafe 服务提交委托",
+              "description": "代理人在代理人会话01中通过 Cafe CLI 提交任务图、PRD 引用和目标仓库地址。本机服务根据开户时保存的会话归属识别委托人。",
+              "changes": [{"type": "message", "target": "Cafe 服务 / 收到委托", "text": "收到任务图与材料", "facts": [["来源", "代理人会话01"]]}]
+            }
+          ]
+        },
+        {
+          "title": "受理与首轮执行",
+          "events": [
+            {
+              "who": "Cafe 服务",
+              "action": "登记总任务",
+              "description": "Cafe 服务按请求的会话确定委托人。先保存本单使用的 PRD 版本，再在同一次受理中登记总任务、会话绑定、初始任务图和受理事件。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "类型", "状态", "计划版本", "所属账号", "代理人会话", "需求引用", "仓库引用"],
+                  "rows": [["+", "CAFE-001", "总任务", "进行中", 1, "user01", "代理人会话01", "在线问诊 PRD·第 1 版 · 委托材料/在线问诊 App PRD.md", "在线问诊 App 空仓库"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "计划版本"],
+                  "rows": [["+", "事件01", "CAFE-001", "受理创建请求", 1]]
+                },
+                {"type": "file", "target": "本次任务的输入目录", "entries": [["+", "委托材料/在线问诊 App PRD.md"]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态"],
+                  "rows": [
+                    ["+", "建模", "CAFE-001", "执行叶子", "待检查"],
+                    ["+", "动线", "CAFE-001", "执行叶子", "等上游"],
+                    ["+", "页面设计", "CAFE-001", "展开模板", "等上游"],
+                    ["+", "数据库设计", "CAFE-001", "执行叶子", "等上游"],
+                    ["+", "接口设计", "CAFE-001", "执行叶子", "等上游"],
+                    ["+", "页面用例", "CAFE-001", "执行叶子", "等上游"],
+                    ["+", "接口用例", "CAFE-001", "执行叶子", "等上游"],
+                    ["+", "后端开发", "CAFE-001", "执行叶子", "等上游"],
+                    ["+", "前端开发", "CAFE-001", "展开模板", "等上游"],
+                    ["+", "集成", "CAFE-001", "执行叶子", "等上游"]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态", "要求", "验收条件", "要求版本"],
+                  "rows": [["+", "服务设计", "CAFE-001", "执行叶子", "等上游", "提供历史查询", "可查询已结束记录", 1]]
+                },
+                {"type": "table", "target": "任务依赖表", "columns": ["下游任务", "上游任务", "接线方式", "放行条件"], "rowsFrom": "问诊任务图"}
+              ],
+              "topics": [{"title": "工作流行为约定", "href": "./工作流行为约定.md"}]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "启动该总任务的监视器",
+              "changes": [{"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-001"], ["任务图", "v1"]]}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "判断首项工作是否就绪",
+              "description": "首次轮询中，监视器确认建模所需的 PRD 和建模指南已到位。页面动线设计还在等领域模型通过验收。",
+              "changes": [{"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "建模", ["待检查", "就绪"]]]}],
+              "materials": [{"title": "本次委托的任务图摘要", "ref": "问诊任务图"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "为领域建模选定执行资源",
+              "description": "本次任务图的首选是序章登记的配置01。它对应已授权且自检通过的 codex2，本轮也有可用名额，监视器选中它启动 worker01。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "本轮派工 / 领域建模",
+                  "text": "已选执行配置",
+                  "facts": [["执行配置", "配置01"], ["执行账号", "codex2"], ["本轮执行名额", "可用"]]
+                }
+              ],
+              "topics": [{"title": "资源调度与配置选择", "href": "./资源调度与配置选择.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动领域建模 worker01",
+              "description": "同一轮中，监视器使用刚选定的配置01启动 worker01，并把实际使用的配置写入执行01。worker01 拿到建模所需的 PRD、指南和交付要求，按执行01回报。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "建模", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行01", "建模", "worker01", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker01", [["状态", "运行中"], ["执行编号", "执行01"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话01", [["状态", "运行中"], ["所属执行", "执行01"], ["任务", "领域建模"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker01",
+              "action": "开始领域建模",
+              "changes": [{"type": "file", "target": "建模工作区", "entries": [["+", "设计/领域模型.md"]]}],
+              "materials": [{"title": "设计/领域模型.md", "text": "# 领域模型 · 草稿\n\n问诊：贯穿发起、进行和结束。\n消息：属于一次问诊。\n历史记录：用于查阅已结束的问诊。"}]
+            },
+            {
+              "who": "worker01",
+              "action": "提交领域模型",
+              "description": "worker01 把领域模型第 1 版保存到本单成果目录并回报来源版本，Cafe 为归档的版本登记验收任务。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "建模", ["运行中", "待验收"], ["—", "领域模型·第 1 版 · 设计/领域模型.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "验收01", "建模", "领域模型·第 1 版 · 设计/领域模型.md", "就绪"]]
+                },
+                {"type": "file", "target": "建模工作区", "entries": [["~", "设计/领域模型.md"]]},
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/领域模型.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行01", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker01", [["状态", ["运行中", "已退出"]], ["执行编号", "执行01"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话01", [["状态", ["运行中", "已完成"]], ["所属执行", "执行01"]]]
+                }
+              ],
+              "materials": [{"title": "设计/领域模型.md", "text": "# 领域模型 · 第 1 版\n问诊从发起进入等待接诊，医生接下后进入交流，结束后保留可查阅的历史。\n消息关联问诊，重试同一次发送时使用同一个发送标识。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动领域建模门禁验收 worker02",
+              "description": "领域模型第 1 版提交后，监视器把成果、PRD 和验收要求交给 worker02。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "所属任务", "状态"], "rows": [["~", "验收01", "建模", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "验收编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行02", "建模", "验收01", "worker02", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker02", [["状态", "运行中"], ["执行编号", "执行02"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话02", [["状态", "运行中"], ["所属执行", "执行02"], ["任务", "领域建模门禁验收"], ["输入", "《领域模型》v1、PRD 和验收要求"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker02",
+              "action": "执行领域建模门禁验收",
+              "description": "worker02 对照 PRD 检查领域模型第 1 版，确认模型覆盖发起、交流、结束和历史记录，在验收01登记结论。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "所属任务", "状态"], "rows": [["~", "验收01", "建模", ["运行中", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "验收编号", "事件", "记录"],
+                  "rows": [["+", "事件03", "建模", "验收01", "门禁通过", "领域模型·第 1 版覆盖 PRD 中的问诊流程"]]
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行02", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker02", [["状态", ["运行中", "已退出"]], ["执行编号", "执行02"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话02", [["状态", ["运行中", "已完成"]], ["所属执行", "执行02"]]]
+                }
+              ],
+              "topics": [{"title": "门禁与成果验收", "href": "./门禁与成果验收.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "按建模验收记录放行页面动线",
+              "description": "监视器确认验收01通过的是 worker01 提交的领域模型第 1 版，按任务图放行页面动线。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态"],
+                  "rows": [["~", "动线", ["等上游", "就绪"]], ["~", "建模", ["待验收", "通过"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动页面动线设计 worker03",
+              "description": "页面动线就绪后，监视器启动 worker03，带上已验收的领域模型第 1 版、相关需求和操作指南。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "动线", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行03", "动线", "worker03", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker03", [["状态", "运行中"], ["执行编号", "执行03"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话03", [["状态", "运行中"], ["所属执行", "执行03"], ["任务", "页面动线设计"], ["输入", "《领域模型》v1、PRD 与操作指南"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker03",
+              "action": "提交页面动线和页面清单",
+              "description": "worker03 根据 PRD 整理操作路径和页面标识，将两份文件提交验收。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "动线", ["运行中", "待验收"], ["—", "页面动线与页面清单·第 1 版 · 页面设计/页面动线.md、页面设计/页面清单.json"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "验收02", "动线", "页面动线与页面清单·第 1 版 · 页面设计/页面动线.md、页面设计/页面清单.json", "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "页面设计/页面动线.md"], ["+", "页面设计/页面清单.json"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行03", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker03", [["状态", ["运行中", "已退出"]], ["执行编号", "执行03"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话03", [["状态", ["运行中", "已完成"]], ["所属执行", "执行03"]]]
+                }
+              ],
+              "materials": [
+                {
+                  "title": "页面设计/页面动线.md",
+                  "text": "# 页面动线 · 第 1 版\n\n用户：问诊发起页 → 问诊会话页；结束后从历史列表进入历史详情。\n医生：从本次问诊的链接进入同一个问诊会话页，在该页接诊和结束。"
+                },
+                {"title": "页面设计/页面清单.json", "ref": "问诊页面清单", "view": "json"},
+                {"title": "页面清单预览", "ref": "问诊页面清单"}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动页面动线门禁验收 worker04",
+              "description": "监视器把 worker03 提交的第 1 版动线、页面清单和任务图中的验收要求交给 worker04。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "所属任务", "状态"], "rows": [["~", "验收02", "动线", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "验收编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行04", "动线", "验收02", "worker04", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker04", [["状态", "运行中"], ["执行编号", "执行04"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话04", [["状态", "运行中"], ["所属执行", "执行04"], ["任务", "页面动线门禁验收"], ["输入", "《页面动线》v1、《页面清单》v1"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker04",
+              "action": "验收页面动线和页面清单",
+              "description": "worker04 对照 PRD 判断路径是否完整、清单是否覆盖路径涉及的页面，记录验收结论和所验版本。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "所属任务", "状态"], "rows": [["~", "验收02", "动线", ["运行中", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "验收编号", "事件", "记录"],
+                  "rows": [["+", "事件04", "动线", "验收02", "门禁通过", "页面动线和清单·第 1 版，清单覆盖动线中的页面"]]
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行04", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker04", [["状态", ["运行中", "已退出"]], ["执行编号", "执行04"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话04", [["状态", ["运行中", "已完成"]], ["所属执行", "执行04"]]]
+                }
+              ],
+              "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "放行两个设计分支",
+              "description": "监视器确认验收02通过的是当前页面动线和页面清单，放行两条分支。页面设计接下来按清单展开，领域服务设计已经可以直接派工。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "类型", "状态"],
+                  "rows": [["~", "动线", "执行叶子", ["待验收", "通过"]], ["~", "页面设计", "展开模板", ["等上游", "待展开"]], ["~", "服务设计", "执行叶子", ["等上游", "就绪"]]]
+                }
+              ],
+              "materials": [{"title": "本次委托的任务图摘要", "ref": "问诊任务图"}]
+            }
+          ]
+        },
+        {
+          "title": "并行设计与改图",
+          "events": [
+            {
+              "who": "任务监视器",
+              "action": "按页面清单展开单页面设计",
+              "description": "监视器按任务图第 3 步的展开规则，用 worker04 验收通过的清单生成四个页面设计任务。它们沿用页面设计模板的上下游。接口设计沿逻辑接线等四页设计交齐。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态"],
+                  "rows": [
+                    ["+", "页面设计/问诊发起", "页面设计", "执行叶子", "consult-start", "就绪"],
+                    ["+", "页面设计/问诊会话", "页面设计", "执行叶子", "consult-session", "就绪"],
+                    ["+", "页面设计/历史列表", "页面设计", "执行叶子", "history-list", "就绪"]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态", "要求", "验收条件", "要求版本"],
+                  "rows": [["+", "页面设计/历史详情", "页面设计", "执行叶子", "history-detail", "就绪", "可查看历史", "可打开详情", 1]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "页面设计", "展开模板", ["待展开", "已展开"]]]}
+              ],
+              "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}],
+              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动历史详情页设计 worker05",
+              "description": "四项页面设计和领域服务设计在同一时点启动。每个页面 worker 拿到本页动线、相关 PRD 和设计指南。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/历史详情", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行05", "页面设计/历史详情", "worker05", "配置01", 1, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker05", [["状态", "运行中"], ["执行编号", "执行05"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话05", [["状态", "运行中"], ["所属执行", "执行05"], ["任务", "历史详情页设计"], ["页面标识", "history-detail"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动领域服务设计 worker06",
+              "parallel": true,
+              "description": "worker06 根据已验收的上游设计和服务设计指南开工。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "服务设计", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行06", "服务设计", "worker06", "配置01", 1, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker06", [["状态", "运行中"], ["执行编号", "执行06"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话06", [["状态", "运行中"], ["所属执行", "执行06"], ["任务", "领域服务设计"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动问诊发起页设计 worker07",
+              "parallel": true,
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/问诊发起", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行07", "页面设计/问诊发起", "worker07", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker07", [["状态", "运行中"], ["执行编号", "执行07"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话07", [["状态", "运行中"], ["所属执行", "执行07"], ["任务", "问诊发起页设计"], ["页面标识", "consult-start"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动问诊会话页设计 worker08",
+              "parallel": true,
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/问诊会话", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行08", "页面设计/问诊会话", "worker08", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker08", [["状态", "运行中"], ["执行编号", "执行08"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话08", [["状态", "运行中"], ["所属执行", "执行08"], ["任务", "问诊会话页设计"], ["页面标识", "consult-session"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动历史列表页设计 worker09",
+              "parallel": true,
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/历史列表", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行09", "页面设计/历史列表", "worker09", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker09", [["状态", "运行中"], ["执行编号", "执行09"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话09", [["状态", "运行中"], ["所属执行", "执行09"], ["任务", "历史列表页设计"], ["页面标识", "history-list"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker05",
+              "action": "回报历史记录编辑规则缺失",
+              "description": "PRD 规定了历史记录可以查看。worker05 发现编辑规则缺失，回报后等候任务图变更。Cafe 登记阻塞，同时保留仍在等待输入的执行05。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/历史详情", ["运行中", "受阻"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "需求项", "记录"],
+                  "rows": [["+", "事件05", "页面设计/历史详情", "执行05", "回报缺项", "历史记录写入", "PRD 只说明如何查看历史记录，编辑规则待确认"]]
+                }
+              ]
+            },
+            {
+              "who": "worker06",
+              "action": "提交领域服务的阻塞回报",
+              "parallel": true,
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "需求项", "记录"],
+                  "rows": [["+", "事件06", "服务设计", "执行06", "回报缺项", "历史记录写入", "已结束问诊的写入规则待确认，其余服务设计继续"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "汇集两个关于历史编辑的回报",
+              "description": "监视器按两份回报共同引用的需求项「历史记录写入」登记待决事项。问诊发起页、会话页和历史列表页继续设计。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "记录"],
+                  "rows": [["+", "事件07", "CAFE-001", "待确认", "已结束问诊能否编辑｜关联历史详情页与服务写入规则｜依据：事件05、事件06"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件07", "代理人会话01", "待领取"]]}
+              ]
+            },
+            {
+              "who": "worker07",
+              "action": "提交问诊发起页设计",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "页面设计/问诊发起", ["运行中", "待验收"], ["—", "问诊发起页设计·第 1 版 · 设计/页面/问诊发起.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "页面设计/问诊发起验收", "页面设计/问诊发起", "问诊发起页设计·第 1 版 · 设计/页面/问诊发起.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/问诊发起.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行07", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker07", [["状态", ["运行中", "已退出"]], ["执行编号", "执行07"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话07", [["状态", ["运行中", "已完成"]], ["所属执行", "执行07"]]]
+                }
+              ],
+              "materials": [{"title": "设计/页面/问诊发起.md", "text": "填写并提交后，可进入问诊会话页，也可复制这次问诊的接诊链接。"}]
+            },
+            {
+              "who": "worker08",
+              "action": "提交问诊会话页设计",
+              "parallel": true,
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "页面设计/问诊会话", ["运行中", "待验收"], ["—", "问诊会话页设计·第 1 版 · 设计/页面/问诊会话.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "页面设计/问诊会话验收", "页面设计/问诊会话", "问诊会话页设计·第 1 版 · 设计/页面/问诊会话.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/问诊会话.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行08", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker08", [["状态", ["运行中", "已退出"]], ["执行编号", "执行08"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话08", [["状态", ["运行中", "已完成"]], ["所属执行", "执行08"]]]
+                }
+              ],
+              "materials": [{"title": "设计/页面/问诊会话.md", "text": "双方打开同一个问诊会话。医生看到接诊与结束操作，两方均可交流，发送失败时可重试。"}]
+            },
+            {
+              "who": "worker09",
+              "action": "提交历史列表页设计",
+              "parallel": true,
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "页面设计/历史列表", ["运行中", "待验收"], ["—", "历史列表页设计·第 1 版 · 设计/页面/历史列表.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "页面设计/历史列表验收", "页面设计/历史列表", "历史列表页设计·第 1 版 · 设计/页面/历史列表.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/历史列表.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行09", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker09", [["状态", ["运行中", "已退出"]], ["执行编号", "执行09"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话09", [["状态", ["运行中", "已完成"]], ["所属执行", "执行09"]]]
+                }
+              ],
+              "materials": [{"title": "设计/页面/历史列表.md", "text": "列出当前用户的已结束记录，可以打开每项详情。"}]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "唤起代理人处理阻塞",
+              "description": "任务板登记事件07后，Cafe 唤醒代理人会话01，提醒代理人通过 CLI 读取。",
+              "changes": [{"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的待确认事项", "facts": [["总任务", "CAFE-001"], ["事件", "事件07"]]}],
+              "topics": [{"title": "任务反馈与代理人决策", "href": "./任务反馈与代理人决策.md"}]
+            },
+            {
+              "who": "代理人",
+              "action": "读取阻塞和关联回报",
+              "description": "代理人通过 CLI 领取事件07，读到两条回报。这个决定会影响历史详情页的编辑操作和服务端的写入规则，需要问用户。",
+              "changes": [
+                {"type": "message", "target": "代理人 / 会话输入", "text": "已结束的问诊能否编辑？", "facts": [["总任务", "CAFE-001"], ["事件", "事件07"]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件07", "代理人会话01", ["待领取", "处理中"]]]
+                }
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "向用户确认历史记录可否编辑",
+              "description": "代理人根据收到的事件07和两个关联回报，向用户确认产品规则。",
+              "changes": [
+                {"type": "chat", "target": "委托对话", "text": "我建议已结束的问诊只供查看。你希望这一版还能改吗？"},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件07", "代理人会话01", ["处理中", "待用户答复"]]]
+                }
+              ]
+            },
+            {
+              "who": "用户",
+              "action": "确认已结束的问诊只供查看",
+              "description": "用户在 Cafe 对话里读到助手的问题，直接发送这版的规则。",
+              "changes": [{"type": "chat", "target": "委托对话", "text": "这版只供查看，已结束的问诊不能再改。"}],
+              "screens": [{"title": "Cafe 对话页 · 回复待确认事项", "view": "mock-cafe-chat", "conversation": "委托对话"}]
+            },
+            {
+              "who": "代理人",
+              "action": "提交任务图变更",
+              "description": "代理人把用户的只读决定写入任务图 v2，更新历史详情页和服务设计的要求及验收条件，沿用已生成的四项页面任务。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "计划版本"], "rows": [["~", "CAFE-001", [1, 2]]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "要求", "验收条件", "要求版本"],
+                  "rows": [
+                    ["~", "页面设计/历史详情", ["可查看历史", "已结束记录只读"], ["可打开详情", "可打开详情且无编辑操作"], [1, 2]],
+                    ["~", "服务设计", ["提供历史查询", "提供历史查询并拒绝修改已结束记录"], ["可查询已结束记录", "可查询且写入请求被拒绝"], [1, 2]]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件07", "代理人会话01", ["待用户答复", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "把只读决定转给 worker05 和 worker06",
+              "description": "监视器根据任务图 v2 登记两条变更通知，供执行05和执行06分别读取。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/历史详情", ["受阻", "待接续"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "记录"],
+                  "rows": [
+                    ["+", "事件08", "页面设计/历史详情", "执行05", "任务变更通知", "按任务图 v2 继续历史详情页设计，取消编辑操作"],
+                    ["+", "事件09", "服务设计", "执行06", "任务变更通知", "按任务图 v2 继续领域服务设计，拒绝修改已结束记录"]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["+", "事件08", "执行05", "待读取"], ["+", "事件09", "执行06", "待读取"]]
+                }
+              ]
+            },
+            {
+              "who": "worker05",
+              "action": "在安全点采用历史详情页的新要求",
+              "description": "worker05 读到通知后继续到安全点，此时确认按第 2 版要求提交。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件08", "执行05", ["待读取", "已读取"]]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面设计/历史详情", ["待接续", "运行中"]]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "要求版本"], "rows": [["~", "执行05", [1, 2]]]}
+              ],
+              "topics": [{"title": "门禁与成果验收", "href": "./门禁与成果验收.md"}]
+            },
+            {
+              "who": "worker06",
+              "action": "在安全点采用领域服务的新要求",
+              "parallel": true,
+              "description": "worker06 读到通知，在安全点确认采用第 2 版要求。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件09", "执行06", ["待读取", "已读取"]]]
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "要求版本"], "rows": [["~", "执行06", [1, 2]]]}
+              ]
+            },
+            {
+              "who": "worker05",
+              "action": "提交只读的历史详情页设计",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "页面设计/历史详情", ["运行中", "待验收"], ["—", "历史详情页设计·第 1 版（只读） · 设计/页面/历史详情.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "页面设计/历史详情验收", "页面设计/历史详情", "历史详情页设计·第 1 版（只读） · 设计/页面/历史详情.md", 2, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/历史详情.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行05", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker05", [["状态", ["运行中", "已退出"]], ["执行编号", "执行05"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话05", [["状态", ["运行中", "已完成"]], ["所属执行", "执行05"]]]
+                }
+              ],
+              "materials": [{"title": "设计/页面/历史详情.md", "text": "展示已结束记录及关联消息，操作区只有返回入口。"}]
+            },
+            {
+              "who": "worker06",
+              "action": "提交领域服务设计",
+              "parallel": true,
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "服务设计", ["运行中", "待验收"], ["—", "领域服务设计·第 1 版（拒绝修改已结束记录） · 设计/领域服务.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "服务设计验收", "服务设计", "领域服务设计·第 1 版（拒绝修改已结束记录） · 设计/领域服务.md", 2, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/领域服务.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行06", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker06", [["状态", ["运行中", "已退出"]], ["执行编号", "执行06"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话06", [["状态", ["运行中", "已完成"]], ["所属执行", "执行06"]]]
+                }
+              ],
+              "materials": [{"title": "设计/领域服务.md", "text": "先读取问诊状态。已结束的记录可查询，写入请求返回拒绝结果。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "通知代理人验收四页设计和领域服务设计",
+              "description": "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件10", "CAFE-001", "待代理人验收", "页面设计/问诊发起验收、页面设计/问诊会话验收、页面设计/历史列表验收、页面设计/历史详情验收、服务设计验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件10", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件10"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收四页设计和领域服务设计",
+              "description": "代理人通过 CLI 读取并领取事件10。按页面动线和当前要求逐项验收。历史详情与服务采用更新后的只读要求，另外三页沿用未变更的要求。结果登记到这批待验记录。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "状态"],
+                  "rows": [
+                    ["~", "页面设计/问诊发起验收", ["就绪", "通过"]],
+                    ["~", "页面设计/问诊会话验收", ["就绪", "通过"]],
+                    ["~", "页面设计/历史列表验收", ["就绪", "通过"]],
+                    ["~", "页面设计/历史详情验收", ["就绪", "通过"]],
+                    ["~", "服务设计验收", ["就绪", "通过"]]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态"],
+                  "rows": [
+                    ["~", "页面设计/问诊发起", ["待验收", "通过"]],
+                    ["~", "页面设计/问诊会话", ["待验收", "通过"]],
+                    ["~", "页面设计/历史列表", ["待验收", "通过"]],
+                    ["~", "页面设计/历史详情", ["待验收", "通过"]],
+                    ["~", "服务设计", ["待验收", "通过"]]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件10", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ],
+              "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动数据库设计 worker10",
+              "description": "领域服务设计第 1 版验收通过后，监视器将该版成果交给 worker10。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "数据库设计", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行10", "数据库设计", "worker10", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker10", [["状态", "运行中"], ["执行编号", "执行10"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话10", [["状态", "运行中"], ["所属执行", "执行10"], ["任务", "数据库设计"], ["输入", "《领域服务设计》v1"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker10",
+              "action": "提交数据库设计",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "数据库设计", ["运行中", "待验收"], ["—", "数据库设计·第 1 版 · 设计/数据库.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "数据库设计验收", "数据库设计", "数据库设计·第 1 版 · 设计/数据库.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/数据库.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行10", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker10", [["状态", ["运行中", "已退出"]], ["执行编号", "执行10"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话10", [["状态", ["运行中", "已完成"]], ["所属执行", "执行10"]]]
+                }
+              ],
+              "materials": [{"title": "设计/数据库.md", "text": "问诊记录保存状态，消息关联问诊。发送标识在同一次问诊和同一发送者内唯一，冲突时在事务内读回原消息。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "通知代理人验收数据库设计",
+              "description": "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件11", "CAFE-001", "待代理人验收", "数据库设计验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件11", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件11"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收数据库设计",
+              "description": "代理人通过 CLI 读取并领取事件11。对照已验收的服务设计，确认数据结构能保存问诊状态，并能唯一识别一次发送。结果登记到这批待验记录。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "数据库设计验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "数据库设计", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件11", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动后端接口设计 worker11",
+              "description": "四页设计、领域服务设计和数据库设计都验收通过后，监视器启动 worker11。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "接口设计", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行11", "接口设计", "worker11", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker11", [["状态", "运行中"], ["执行编号", "执行11"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话11", [["状态", "运行中"], ["所属执行", "执行11"], ["任务", "接口设计"], ["输入", "四页设计、领域服务设计与数据库设计"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker11",
+              "action": "提交各页面的后端接口约定",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "接口设计", ["运行中", "待验收"], ["—", "后端接口约定·第 1 版 · 设计/接口约定.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "接口设计验收", "接口设计", "后端接口约定·第 1 版 · 设计/接口约定.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/接口约定.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行11", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker11", [["状态", ["运行中", "已退出"]], ["执行编号", "执行11"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话11", [["状态", ["运行中", "已完成"]], ["所属执行", "执行11"]]]
+                }
+              ],
+              "materials": [{"title": "设计/接口约定.md", "text": "接口覆盖发起、接诊、发送、结束、历史列表及详情。接诊和结束限医生身份。消息发送接受问诊编号和发送标识，重复发送返回同一条消息，已结束记录拒绝写入。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "通知代理人验收后端接口约定",
+              "description": "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件12", "CAFE-001", "待代理人验收", "接口设计验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件12", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件12"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收后端接口约定",
+              "description": "代理人通过 CLI 读取并领取事件12。把接口的输入、响应和拒绝写入条件对照四页设计及服务规则。结果登记到这批待验记录。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "接口设计验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "接口设计", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件12", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动页面用例设计 worker12",
+              "description": "监视器将已验收的页面设计和接口约定交给 worker12，用于第 7 步的页面用例设计。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "页面用例", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行12", "页面用例", "worker12", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker12", [["状态", "运行中"], ["执行编号", "执行12"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话12", [["状态", "运行中"], ["所属执行", "执行12"], ["任务", "页面用例设计"], ["输入", "四页设计与接口约定"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动接口用例设计 worker13",
+              "parallel": true,
+              "description": "监视器将已验收的接口约定和领域服务规则交给 worker13，用于第 8 步的接口用例设计。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "接口用例", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行13", "接口用例", "worker13", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker13", [["状态", "运行中"], ["执行编号", "执行13"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话13", [["状态", "运行中"], ["所属执行", "执行13"], ["任务", "接口用例设计"], ["输入", "接口约定与领域服务规则"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker12",
+              "action": "提交页面用例",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "页面用例", ["运行中", "待验收"], ["—", "页面用例·第 1 版（含只读页面） · 测试设计/页面用例.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "页面用例验收", "页面用例", "页面用例·第 1 版（含只读页面） · 测试设计/页面用例.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "测试设计/页面用例.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行12", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker12", [["状态", ["运行中", "已退出"]], ["执行编号", "执行12"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话12", [["状态", ["运行中", "已完成"]], ["所属执行", "执行12"]]]
+                }
+              ],
+              "materials": [{"title": "测试设计/页面用例.md", "text": "会话页：用两个角色打开同一问诊，预期只有医生看得到接诊和结束操作。\n历史详情：打开已结束记录，预期能看到历史消息，页面无编辑入口。"}]
+            },
+            {
+              "who": "worker13",
+              "action": "提交接口用例",
+              "parallel": true,
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "接口用例", ["运行中", "待验收"], ["—", "接口用例·第 1 版（含发送重试和拒绝写入） · 测试设计/接口用例.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "接口用例验收", "接口用例", "接口用例·第 1 版（含发送重试和拒绝写入） · 测试设计/接口用例.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "测试设计/接口用例.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行13", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker13", [["状态", ["运行中", "已退出"]], ["执行编号", "执行13"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话13", [["状态", ["运行中", "已完成"]], ["所属执行", "执行13"]]]
+                }
+              ],
+              "materials": [{"title": "测试设计/接口用例.md", "text": "用同一发送标识发送两次，预期只保存一条消息。给已结束记录发送新消息，预期请求被拒绝。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "通知代理人验收页面用例和接口用例",
+              "description": "对应的验收任务都已就绪，监视器登记验收清单并请求 Cafe 唤醒代理人会话01。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件13", "CAFE-001", "待代理人验收", "页面用例验收、接口用例验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件13", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件13"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收页面用例和接口用例",
+              "description": "代理人通过 CLI 读取并领取事件13。核对每份用例的输入和预期结果，确认页面只读、服务拒绝写入与发送重试都有可复验的断言。结果登记到这批待验记录。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "状态"],
+                  "rows": [["~", "页面用例验收", ["就绪", "通过"]], ["~", "接口用例验收", ["就绪", "通过"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态"],
+                  "rows": [["~", "页面用例", ["待验收", "通过"]], ["~", "接口用例", ["待验收", "通过"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件13", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "开发、测试与接续",
+          "events": [
+            {
+              "who": "任务监视器",
+              "action": "启动后端开发 worker14",
+              "description": "服务设计、数据库设计、接口约定和接口用例都验收通过后，监视器启动 worker14。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行14", "后端开发", "worker14", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker14", [["状态", "运行中"], ["执行编号", "执行14"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话14", [["状态", "运行中"], ["所属执行", "执行14"], ["任务", "后端开发"], ["输入", "服务及数据库设计、接口约定与接口用例"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker14",
+              "action": "写出初版消息写入实现",
+              "changes": [{"type": "file", "target": "后端开发工作区", "entries": [["+", "后端/消息写入实现"]]}],
+              "materials": [{"title": "后端/消息写入实现", "text": "初版未落地发送标识的唯一约束，每次收到请求都写入一个新的消息记录"}]
+            },
+            {
+              "who": "worker14",
+              "action": "运行接口用例",
+              "description": "worker14 将失败结果和后端初版一同回报。Cafe 将这两份材料保存在任务成果目录，另一个 worker 可凭事件14取回。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["运行中", "待修复"]]]},
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "后端初版验收", "后端开发", "执行14 的初版实现", "未通过"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "记录"],
+                  "rows": [["+", "事件14", "后端开发", "执行14", "接口用例失败", "发送重试预期 1 条消息，实际 2 条。初版和复现步骤已归档。"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件14", "代理人会话01", "待领取"]]},
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "修复资料/后端初版快照"], ["+", "修复资料/发送重试复现.md"]]}
+              ],
+              "materials": [
+                {"title": "修复资料/后端初版快照", "text": "执行14 的初版实现节选。\n初版未落地发送标识的唯一约束，每次收到请求都写入一个新的消息记录"},
+                {"title": "修复资料/发送重试复现.md", "text": "对同一次发送标识发起两次提交。预期保存 1 条消息，实际保存 2 条。写入位置为后端/消息写入实现。"}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "唤起代理人处理失败回报",
+              "description": "worker14 登记失败回报后，Cafe 唤醒代理人会话01，提示读取事件14。",
+              "changes": [{"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的失败回报", "facts": [["总任务", "CAFE-001"], ["事件", "事件14"]]}]
+            },
+            {
+              "who": "代理人",
+              "action": "读取后端接口用例的失败回报",
+              "description": "代理人通过 CLI 读取并领取事件14，查看失败用例、预期和实际结果。",
+              "changes": [
+                {
+                  "type": "message",
+                  "target": "代理人 / 会话输入",
+                  "text": "接口用例失败，附代码位置和复现步骤",
+                  "facts": [["总任务", "CAFE-001"], ["事件", "事件14"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件14", "代理人会话01", ["待领取", "处理中"]]]
+                }
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "为后端开发安排一次修复重试",
+              "description": "失败用例属于后端开发已有的验收要求。代理人把事件14的代码与复现材料交给这项任务的下一次执行。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["待修复", "待接手"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "来源事件"],
+                  "rows": [["+", "事件15", "后端开发", "请求修复重试", "事件14"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件14", "代理人会话01", ["处理中", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "等待后端旧执行退出",
+              "description": "修复输入已齐，执行14仍在收尾。监视器等前一次执行释放这项任务的工作分支后再派工。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "本轮派工 / 后端开发",
+                  "text": "待接手，等待执行14退出",
+                  "facts": [["执行记录", "执行14"], ["工作分支", "work/consult-backend"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "回收 worker14 的执行名额",
+              "description": "worker14 的进程树退出。Cafe 归还它占用的名额，解除它在后端任务上的执行占用。",
+              "changes": [
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行14", ["运行中", "已失败"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker14", [["状态", ["运行中", "已退出"]], ["执行编号", "执行14"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话14", [["状态", ["运行中", "已结束"]], ["所属执行", "执行14"]]]
+                },
+                {"type": "status", "target": "本机 / 执行容量", "text": "归还执行14占用的名额", "facts": [["配置", "配置01"], ["结束执行", "执行14"]]}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "在旧执行退出后启动修复 worker15",
+              "description": "执行14退出且有容量后，监视器按事件15启动 worker15。修复输入来自事件14关联的失败用例、初版代码和复现步骤。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["待接手", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行15", "后端开发", "worker15", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker15", [["状态", "运行中"], ["执行编号", "执行15"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话15", [["状态", "运行中"], ["所属执行", "执行15"], ["任务", "修复发送重试"], ["输入", "已有代码、失败用例和复现步骤"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker15",
+              "action": "把初版实现取到修复工作区",
+              "description": "按事件14到任务成果目录读取「修复资料/后端初版快照」，取回执行14保存的初版实现。",
+              "changes": [{"type": "file", "target": "修复工作区", "entries": [["+", "后端/消息写入实现"]]}],
+              "materials": [{"title": "后端/消息写入实现", "text": "初版未落地发送标识的唯一约束，每次收到请求都写入一个新的消息记录"}]
+            },
+            {
+              "who": "worker15",
+              "action": "修正重复写入",
+              "description": "修复沿用原接口约定。由数据库唯一约束保证并发重试也只留一条记录。",
+              "changes": [{"type": "file", "target": "修复工作区", "entries": [["~", "后端/消息写入实现"]]}],
+              "materials": [
+                {
+                  "title": "后端/消息写入实现",
+                  "text": "修改前\n  初版未落地发送标识的唯一约束，每次收到请求都写入一个新的消息记录\n\n修改后\n  按问诊、发送者和发送标识设置唯一约束\n  在事务中尝试写入，唯一键冲突时读取并返回原消息"
+                }
+              ]
+            },
+            {
+              "who": "worker15",
+              "action": "重跑接口用例",
+              "description": "worker15 在修复工作区复测并归档结果。",
+              "changes": [
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "修复资料/执行15-接口复测.md"]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "证据"],
+                  "rows": [["+", "事件16", "后端开发", "执行15", "发送重试用例本地通过", "修复资料/执行15-接口复测.md"]]
+                }
+              ],
+              "materials": [{"title": "修复资料/执行15-接口复测.md", "text": "发送重试用例\n预期：相同问诊、发送者和发送标识只保存 1 条消息。\n实际：并发提交两次，返回同一消息，查询得到 1 条。"}]
+            },
+            {
+              "who": "worker15",
+              "action": "登记待推送的修复版本",
+              "description": "事件16登记的本地复测已通过。worker15 将后端、测试和共用应用骨架做成空仓库的首个工作提交。骨架提供四个页面各自的入口，页面 worker 分别写入对应模块。worker15 把待推送版本登记到事件17。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "来源事件"],
+                  "rows": [
+                    ["+", "事件17", "后端开发", "执行15", "登记待推送版本", "work/consult-backend", "8c7d4e14270297de025f5923d9dad3b1cf4e0e32", "事件16"]
+                  ]
+                }
+              ]
+            },
+            {
+              "who": "worker15",
+              "action": "推送修复提交",
+              "description": "worker15 把修复提交推到任务图约定的工作分支。",
+              "changes": [
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 工作分支",
+                  "branch": "work/consult-backend",
+                  "commit": "8c7d4e1",
+                  "note": "包含重复写入修复"
+                },
+                {
+                  "type": "terminal",
+                  "target": "修复工作区 / 推送",
+                  "commands": [
+                    [
+                      "把当前提交推到本单获准使用的工作分支。",
+                      "git push origin HEAD:refs/heads/work/consult-backend",
+                      "…\n * [new branch] HEAD -> work/consult-backend"
+                    ]
+                  ],
+                  "result": "修复提交已推送",
+                  "facts": [["提交", "8c7d4e1"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "发现 worker15 超时未回报",
+              "description": "提交已推到远端，Cafe 还没收到执行15的完成回报。监视器先把这次执行标为待核对。",
+              "changes": [{"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行15", ["运行中", "待核对"]]]}],
+              "topics": [{"title": "运行观测与排障", "href": "./运行观测与排障.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "比对 worker15 登记与远端的提交 SHA",
+              "description": "worker15 的原进程已停止。监视器核对远端工作分支，确认其完整提交与事件17登记一致（界面简称 8c7d4e1），修复任务可以交接。",
+              "changes": [
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行15", ["待核对", "已中断"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker15", [["状态", ["运行中", "已退出"]], ["执行编号", "执行15"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话15", [["状态", ["运行中", "已中断"]], ["所属执行", "执行15"]]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["运行中", "待接手"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "记录"],
+                  "rows": [["+", "事件18", "后端开发", "接续核对完成", "远端 work/consult-backend 与执行15 登记的 8c7d4e1 一致"]]
+                },
+                {
+                  "type": "terminal",
+                  "target": "代码托管库 / 工作分支核对",
+                  "commands": [
+                    [
+                      "查询远端实际指向的提交，与事件17登记的提交核对。",
+                      "git ls-remote origin refs/heads/work/consult-backend",
+                      "8c7d4e14270297de025f5923d9dad3b1cf4e0e32\trefs/heads/work/consult-backend"
+                    ]
+                  ],
+                  "result": "远端修复提交与登记一致",
+                  "facts": [["提交", "8c7d4e1"]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "发现默认账号暂时达到使用限制",
+              "description": "Cafe 对已接入的账号做短探测。codex2 返回明确的使用限制，暂停用它开新执行。codex3 和 codex4 的探测通过且仍有名额。",
+              "changes": [
+                {"type": "status", "target": "账号健康 / codex2", "text": "暂缓分配新执行", "facts": [["探测结果", "达到使用限制"], ["下一次探测", "到达重试时间后"]]},
+                {
+                  "type": "status",
+                  "target": "本机 / 候补配置",
+                  "text": "仍有可用执行名额",
+                  "facts": [["配置02", "codex3 可用"], ["配置03", "codex4 可用"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动接手 worker16",
+              "description": "监视器按本单任务图的优先次序跳过暂缓使用的配置01，取有名额的配置02。worker16 从已核对的 8c7d4e1 继续，按新编号执行16回报。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "后端开发", ["待接手", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行16", "后端开发", "worker16", "配置02", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker16", [["状态", "运行中"], ["执行编号", "执行16"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话16", [["状态", "运行中"], ["所属执行", "执行16"], ["任务", "接手原后端任务"], ["接续提交", "8c7d4e1"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker16",
+              "action": "复查原提交的接口测试",
+              "description": "worker16 按计划重跑接口测试。Cafe 核对同一提交的证据，将验收与执行结果分别记下。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "后端开发", ["运行中", "通过"], ["—", "8c7d4e1"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "后端修订验收", "后端开发", "8c7d4e1", "通过"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "记录"],
+                  "rows": [["+", "事件19", "后端开发", "执行16", "接口复测通过", "后端提交 8c7d4e1 的接口用例通过"]]
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行16", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker16", [["状态", ["运行中", "已退出"]], ["执行编号", "执行16"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话16", [["状态", ["运行中", "已完成"]], ["所属执行", "执行16"]]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "确认默认账号恢复接单",
+              "description": "到达重试时间后，Cafe 再用 codex2 跑一条短任务，从结果确认配置01可以接新执行。执行16保留实际使用的配置02。",
+              "changes": [
+                {"type": "status", "target": "账号健康 / codex2", "text": "可分配新执行", "facts": [["探测结果", "重试时间已到，短任务通过"], ["配置", "配置01"]]}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "放行前端开发",
+              "description": "各页用例已验收，worker16 也确认后端 8c7d4e1 通过接口用例。监视器按模板和页面清单展开四项前端开发任务。集成沿逻辑接线等四页都通过用例并提交。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态", "后端提交"],
+                  "rows": [
+                    ["+", "前端开发/问诊发起", "前端开发", "执行叶子", "consult-start", "就绪", "8c7d4e1"],
+                    ["+", "前端开发/问诊会话", "前端开发", "执行叶子", "consult-session", "就绪", "8c7d4e1"],
+                    ["+", "前端开发/历史列表", "前端开发", "执行叶子", "history-list", "就绪", "8c7d4e1"],
+                    ["+", "前端开发/历史详情", "前端开发", "执行叶子", "history-detail", "就绪", "8c7d4e1"]
+                  ]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "类型", "状态"], "rows": [["~", "前端开发", "展开模板", ["等上游", "已展开"]]]}
+              ],
+              "materials": [{"title": "页面清单预览", "ref": "问诊页面清单"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动列表页开发 worker17",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "前端开发/历史列表", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行17", "前端开发/历史列表", "worker17", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker17", [["状态", "运行中"], ["执行编号", "执行17"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话17", [["状态", "运行中"], ["所属执行", "执行17"], ["任务", "历史列表页开发"], ["输入", "后端 8c7d4e1、列表页设计及用例"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动详情页开发 worker18",
+              "parallel": true,
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "前端开发/历史详情", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行18", "前端开发/历史详情", "worker18", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker18", [["状态", "运行中"], ["执行编号", "执行18"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话18", [["状态", "运行中"], ["所属执行", "执行18"], ["任务", "历史详情页开发"], ["输入", "后端 8c7d4e1、详情页设计及用例"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动问诊发起页开发 worker19",
+              "parallel": true,
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "前端开发/问诊发起", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行19", "前端开发/问诊发起", "worker19", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker19", [["状态", "运行中"], ["执行编号", "执行19"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话19", [["状态", "运行中"], ["所属执行", "执行19"], ["任务", "问诊发起页开发"], ["输入", "后端 8c7d4e1、发起页设计及用例"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动问诊会话页开发 worker20",
+              "parallel": true,
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "前端开发/问诊会话", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行20", "前端开发/问诊会话", "worker20", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker20", [["状态", "运行中"], ["执行编号", "执行20"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话20", [["状态", "运行中"], ["所属执行", "执行20"], ["任务", "问诊会话页开发"], ["输入", "后端 8c7d4e1、会话页设计及用例"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker17",
+              "action": "提交通过列表页用例的实现",
+              "description": "worker17 从 8c7d4e1 分出列表页工作分支，复验列表读取用例后，将通过测试的提交推到远端。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "前端开发/历史列表", ["运行中", "通过"], ["—", "a41e730"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "历史列表页开发验收", "前端开发/历史列表", "a41e730", "通过"]]
+                },
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 页面工作分支",
+                  "branch": "work/consult-history-list",
+                  "commit": "a41e730",
+                  "note": "基于后端 8c7d4e1，页面用例通过"
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行17", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker17", [["状态", ["运行中", "已退出"]], ["执行编号", "执行17"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话17", [["状态", ["运行中", "已完成"]], ["所属执行", "执行17"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker18",
+              "action": "提交通过详情页用例的实现",
+              "parallel": true,
+              "description": "worker18 从 8c7d4e1 分出详情页工作分支，通过只读用例后把该提交推到远端。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "前端开发/历史详情", ["运行中", "通过"], ["—", "b57c821"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "历史详情页开发验收", "前端开发/历史详情", "b57c821", "通过"]]
+                },
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 页面工作分支",
+                  "branch": "work/consult-history-detail",
+                  "commit": "b57c821",
+                  "note": "基于后端 8c7d4e1，页面用例通过"
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行18", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker18", [["状态", ["运行中", "已退出"]], ["执行编号", "执行18"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话18", [["状态", ["运行中", "已完成"]], ["所属执行", "执行18"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker19",
+              "action": "提交问诊发起页实现",
+              "parallel": true,
+              "description": "问诊发起页用例通过，worker19 推送本页提交。验收对应本页提交和后端 8c7d4e1。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "前端开发/问诊发起", ["运行中", "通过"], ["—", "c6a9d42"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "问诊发起页开发验收", "前端开发/问诊发起", "c6a9d42", "通过"]]
+                },
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 页面工作分支",
+                  "branch": "work/consult-start",
+                  "commit": "c6a9d42",
+                  "note": "基于后端 8c7d4e1，页面用例通过"
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行19", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker19", [["状态", ["运行中", "已退出"]], ["执行编号", "执行19"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话19", [["状态", ["运行中", "已完成"]], ["所属执行", "执行19"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker20",
+              "action": "提交问诊会话页实现",
+              "parallel": true,
+              "description": "问诊会话页用例通过，worker20 推送本页提交。验收对应本页提交和后端 8c7d4e1。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "前端开发/问诊会话", ["运行中", "通过"], ["—", "d73f458"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "问诊会话页开发验收", "前端开发/问诊会话", "d73f458", "通过"]]
+                },
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 页面工作分支",
+                  "branch": "work/consult-session",
+                  "commit": "d73f458",
+                  "note": "基于后端 8c7d4e1，页面用例通过"
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行20", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker20", [["状态", ["运行中", "已退出"]], ["执行编号", "执行20"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话20", [["状态", ["运行中", "已完成"]], ["所属执行", "执行20"]]]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "集成、重启与交付",
+          "events": [
+            {
+              "who": "任务监视器",
+              "action": "启动集成 worker21",
+              "description": "监视器按当前页面清单确认四页全部通过，并核对每条通过记录所验的提交，然后启动 worker21。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "集成", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行21", "集成", "worker21", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker21", [["状态", "运行中"], ["执行编号", "执行21"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话21", [["状态", "运行中"], ["所属执行", "执行21"], ["任务", "集成"], ["输入", "后端 8c7d4e1 与四个页面提交"]]]
+                }
+              ],
+              "materials": [{"title": "本次集成输入摘要", "text": "后端 8c7d4e1、历史列表 a41e730、历史详情 b57c821、问诊发起 c6a9d42、问诊会话 d73f458"}]
+            },
+            {
+              "who": "worker21",
+              "action": "登记交付候选版本",
+              "description": "worker21 从后端 8c7d4e1 出发，按登记的提交合入四个页面分支，将包含五笔完整提交身份的清单一同提交。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "集成输入"],
+                  "rows": [
+                    [
+                      "+",
+                      "事件20",
+                      "集成",
+                      "执行21",
+                      "登记交付候选",
+                      "delivery/consult-app",
+                      "e52a907f93b4521309745d91b1308f591237cd92",
+                      ".cafe/集成输入.md"
+                    ]
+                  ]
+                },
+                {"type": "file", "target": "集成工作区", "entries": [["+", ".cafe/集成输入.md"]]}
+              ],
+              "materials": [
+                {
+                  "title": ".cafe/集成输入.md",
+                  "text": "- 后端 8c7d4e14270297de025f5923d9dad3b1cf4e0e32\n- 历史列表 a41e730bad255cc322ff94f9d411d16bccb2ee4f\n- 历史详情 b57c8214ce841b8eddcf64eee4c53e50e0c9f68e\n- 问诊发起 c6a9d42249b7173d9bc982a341656adf8143386b\n- 问诊会话 d73f4583697e17b28e8d5eb2ff36c1233c7f281c"
+                }
+              ]
+            },
+            {
+              "who": "worker21",
+              "action": "推送交付候选提交",
+              "changes": [
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 交付分支",
+                  "branch": "delivery/consult-app",
+                  "commit": "e52a907",
+                  "note": "包含后端与四页实现"
+                },
+                {
+                  "type": "terminal",
+                  "target": "集成工作区 / 推送",
+                  "commands": [
+                    [
+                      "把候选提交推到本单指定的交付分支，供后续验收取用。",
+                      "git push origin HEAD:refs/heads/delivery/consult-app",
+                      "…\n * [new branch] HEAD -> delivery/consult-app"
+                    ]
+                  ],
+                  "result": "候选提交已推送",
+                  "facts": [["提交", "e52a907"]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 一体机",
+              "action": "在集成回报前重启",
+              "description": "候选提交已推到远端，一体机在收到执行21的完成回报前重启。",
+              "changes": [
+                {"type": "status", "target": "本机 / 任务监视器", "text": "重启前的监视器已退出", "facts": [["总任务", "CAFE-001"]]},
+                {
+                  "type": "terminal",
+                  "target": "本机 / 系统启动记录",
+                  "commands": [["查看最近的启动记录，确认当前启动编号已经变化。", "journalctl --list-boots --no-pager", "-1  4d831c2a…\n 0  6792baf0…"]],
+                  "result": "已重新启动",
+                  "facts": []
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker21", [["状态", ["运行中", "已退出"]], ["执行编号", "执行21"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话21", [["状态", ["运行中", "已中断"]], ["所属执行", "执行21"]]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程01", [["状态", ["运行中", "已退出"]], ["用途", "托管代理人"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程01", "—"]]]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "恢复任务板和本机接续",
+              "description": "Cafe 恢复任务图 v2 后，确认执行21和代理人进程01都属于上一次系统启动。Cafe 将执行21标为已中断，清除会话01的旧承载进程，并保留原会话与消息。监视器重新开始核对集成。",
+              "changes": [
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行21", ["运行中", "已中断"]]]},
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["代理人进程01", "—"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "集成", ["运行中", "待核对"]]]},
+                {
+                  "type": "status",
+                  "target": "本机 / 任务监视器",
+                  "text": "监视器已恢复运行",
+                  "facts": [["总任务", "CAFE-001"], ["已加载", "任务图 v2 和上次执行记录"]]
+                },
+                {
+                  "type": "status",
+                  "target": "本机 / 会话接续",
+                  "text": "可继续按事件唤醒代理人",
+                  "facts": [["总任务", "CAFE-001"], ["所属账号", "user01"], ["目标会话", "代理人会话01"]]
+                }
+              ],
+              "topics": [{"title": "恢复、取消与收尾", "href": "./恢复取消与收尾.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "比对远端候选与登记的提交 SHA",
+              "description": "监视器确认远端完整提交与事件20一致（界面简称 e52a907），为这笔候选提交登记集成验收。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "集成", ["待核对", "待验收"], ["—", "e52a907"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "状态"],
+                  "rows": [["+", "集成验收", "集成", "e52a907", "就绪"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "记录"],
+                  "rows": [["+", "事件21", "集成", "远端已核对", "交付分支匹配执行21 登记的候选 e52a907"]]
+                },
+                {
+                  "type": "terminal",
+                  "target": "代码托管库 / 交付分支核对",
+                  "commands": [
+                    [
+                      "查询远端交付分支当前指向的提交，核对执行21登记的候选。",
+                      "git ls-remote origin refs/heads/delivery/consult-app",
+                      "e52a907f93b4521309745d91b1308f591237cd92\trefs/heads/delivery/consult-app"
+                    ]
+                  ],
+                  "result": "远端候选与登记一致",
+                  "facts": [["提交", "e52a907"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "核验候选确实合入全部交付输入",
+              "description": "任务图规定集成验收核对清单与实际合入的提交。核验通过后，监视器为同一提交登记独立的产品整体验收。",
+              "changes": [
+                {"type": "status", "target": "集成验收 / 候选历史", "text": "清单中的五笔完整提交均已合入", "facts": [["候选提交", "e52a907"]]},
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "集成验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "集成", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "验收03", "CAFE-001", "e52a907", 2, "就绪"]]
+                }
+              ],
+              "topics": [{"title": "Git 权限与交付", "href": "./Git权限与交付.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "启动整体验收 worker22",
+              "description": "worker22 收到恢复后核对过的同一候选与计划第 2 版要求。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "状态"],
+                  "rows": [["~", "验收03", "CAFE-001", ["就绪", "运行中"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "验收编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行22", "CAFE-001", "验收03", "worker22", "配置01", 2, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker22", [["状态", "运行中"], ["执行编号", "执行22"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话22", [["状态", "运行中"], ["所属执行", "执行22"], ["任务", "整体验收"], ["输入", "候选 e52a907、PRD 与验收要求"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker22",
+              "action": "复验候选 App",
+              "description": "验收者从候选提交构建 App，在本地初始化验收数据，用两个示例身份复验主流程、历史只读与重试行为。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "状态"],
+                  "rows": [["~", "验收03", "CAFE-001", ["运行中", "通过"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "验收编号", "事件", "记录"],
+                  "rows": [["+", "事件22", "CAFE-001", "验收03", "候选验收通过", "e52a907，附交付/体验版-e52a907.zip 与交付/复验步骤.md"]]
+                },
+                {"type": "file", "target": "本次任务的交付目录", "entries": [["+", "交付/体验版-e52a907.zip"], ["+", "交付/复验步骤.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行22", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker22", [["状态", ["运行中", "已退出"]], ["执行编号", "执行22"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话22", [["状态", ["运行中", "已完成"]], ["所属执行", "执行22"]]]
+                }
+              ],
+              "materials": [
+                {
+                  "title": "交付/复验步骤.md",
+                  "text": "1. 启动体验版，按包内说明在本地初始化两种角色的示例数据。\n2. 发起问诊，用另一身份通过接诊链接进入同一会话，接诊并交流。重试同一次发送，确认只留一条消息。\n3. 结束问诊，从历史找到这次记录，确认能查看且不能修改。"
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "登记可交付结果",
+              "description": "监视器确认验收03通过的是候选 e52a907，在事件23登记可交付结果。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "CAFE-001", ["进行中", "可交付"], ["—", "e52a907"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "验收编号", "事件", "记录"],
+                  "rows": [["+", "事件23", "CAFE-001", "验收03", "可交付", "e52a907，附构建产物和对应验收记录"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件23", "代理人会话01", "待领取"]]}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "唤起代理人处理交付",
+              "description": "事件23登记后，Cafe 启动代理人进程02，沿用代理人会话01的 Skill 版本，接回原会话并提示读取交付结果。此时 user01 还没有登录。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程02", [["状态", "运行中"], ["用途", "托管代理人"]]],
+                  "session": [
+                    "~",
+                    "代理人会话01",
+                    [["所属用户", "user01"], ["总任务", "CAFE-001"], ["承载进程", ["—", "代理人进程02"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]
+                  ]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程02"]]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的交付结果", "facts": [["总任务", "CAFE-001"], ["事件", "事件23"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "读取交付与验收记录",
+              "description": "代理人通过 CLI 读取并领取事件23，核对交付版本和验收结论，准备交付。",
+              "changes": [
+                {
+                  "type": "message",
+                  "target": "代理人 / 会话输入",
+                  "text": "可交付版本 e52a907，附构建产物与验收记录",
+                  "facts": [["总任务", "CAFE-001"], ["事件", "事件23"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件23", "代理人会话01", ["待领取", "处理中"]]]
+                }
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "向用户交付 App 与复验步骤",
+              "description": "代理人把任务成果目录中的体验版、复验说明和验收记录发进原会话，等用户签收。",
+              "changes": [
+                {"type": "chat", "target": "委托对话", "text": "体验版 e52a907 做好了。可运行的 App、验收结果和复验步骤一起发给你。"},
+                {
+                  "type": "message",
+                  "target": "代理人会话01 / 交付附件",
+                  "text": "版本 e52a907 已投递，待用户签收",
+                  "facts": [["体验版", "交付/体验版-e52a907.zip"], ["复验步骤", "交付/复验步骤.md"], ["验收记录", "验收03"]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-001", ["可交付", "待签收"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件23", "代理人会话01", ["处理中", "已处理"]]]
+                }
+              ],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 交付",
+                  "view": "mock-cafe-chat",
+                  "conversation": "委托对话",
+                  "attachments": ["体验版-e52a907.zip", "复验步骤.md", "验收03"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "签收与收尾",
+          "events": [
+            {
+              "who": "用户",
+              "action": "复验并签收体验版",
+              "description": "用户重新登录，在原会话打开体验版，按交付步骤复验，再签收这笔提交。",
+              "changes": [
+                {"type": "chat", "target": "委托对话", "text": "我按步骤试过了，主流程跑通了，结束的问诊只能看。e52a907 这版我收了。"},
+                {"type": "message", "target": "代理人会话01 / 收到签收", "text": "用户签收消息已保存", "facts": [["签收人", "user01"], ["提交", "e52a907"]]}
+              ],
+              "screens": [
+                {"title": "在线问诊 App · 历史详情", "view": "mock-consult-history"},
+                {"title": "Cafe 对话页 · 复验反馈", "view": "mock-cafe-chat", "conversation": "委托对话"}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "登记用户签收",
+              "description": "代理人核对签收的提交与任务板上的交付版本一致，登记签收，监视器可以按这单授权收尾。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-001", ["待签收", "待收尾"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "提交", "来源"],
+                  "rows": [["+", "事件24", "CAFE-001", "用户签收", "e52a907", "user01 在代理人会话01的签收消息"]]
+                }
+              ]
+            },
+            {
+              "who": "仓库维护者",
+              "action": "为后续工作推进列表页分支",
+              "description": "用户签收后，仓库维护者先于 Cafe 的删除动作向列表页工作分支追加了一笔新提交。",
+              "changes": [
+                {
+                  "type": "branch",
+                  "target": "代码托管库 / 页面工作分支",
+                  "branch": "work/consult-history-list",
+                  "commit": "f40cd19",
+                  "note": "从 a41e730 追加提交，交付分支仍指向 e52a907"
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "清理已经集成的工作分支",
+              "description": "监视器确认交付分支仍指向已签收版本，再核对五条工作分支各自的提交与合入记录。Cafe 带着预期分支头请求删除，代码托管库拒绝删除已被推进的列表页分支。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "代码托管库 / 本单工作分支",
+                  "text": "已清理",
+                  "facts": [
+                    ["work/consult-backend", "原指向 8c7d4e1"],
+                    ["work/consult-history-detail", "原指向 b57c821"],
+                    ["work/consult-start", "原指向 c6a9d42"],
+                    ["work/consult-session", "原指向 d73f458"]
+                  ]
+                },
+                {
+                  "type": "status",
+                  "target": "代码托管库 / work/consult-history-list",
+                  "text": "拒绝删除，保留分支",
+                  "facts": [["预期分支头", "a41e730"], ["实际分支头", "f40cd19"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "分支", "预期提交", "当前提交"],
+                  "rows": [["+", "事件25", "CAFE-001", "收尾发现分支已推进", "work/consult-history-list", "a41e730", "f40cd19"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件25", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "工作分支需要核对", "facts": [["事件", "事件25"]]},
+                {
+                  "type": "status",
+                  "target": "代码托管库 / 交付分支",
+                  "text": "保留交付候选",
+                  "facts": [["分支", "delivery/consult-app"], ["提交", "e52a907"]]
+                }
+              ],
+              "topics": [{"title": "Git 权限与交付", "href": "./Git权限与交付.md"}]
+            },
+            {
+              "who": "代理人",
+              "action": "登记保留已推进的工作分支",
+              "description": "代理人读取事件25，按用户只授权清理未继续修改的工作分支这一条件登记保留，并在原会话告知用户。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态", "处理结果"],
+                  "rows": [["~", "事件25", "代理人会话01", ["待领取", "已处理"], ["—", "按授权保留 work/consult-history-list，交付仍为 e52a907"]]]
+                },
+                {"type": "chat", "target": "委托对话", "text": "已清理四条工作分支。列表页的分支在签收后又有新提交，我保留了它。你签收的体验版照常可以下载。"}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "完成总任务并停止监视",
+              "description": "监视器确认验收和签收都指向同一版本，分支按授权清理或登记保留，本单执行均已退出。关闭后仍可查阅交付分支、构建产物和验收记录。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-001", ["待收尾", "已完成"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "提交"],
+                  "rows": [["+", "事件26", "CAFE-001", "已完成", "e52a907"]]
+                },
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已停止本单轮询", "facts": [["总任务", "CAFE-001"]]},
+                {"type": "message", "target": "代理人会话01 / 任务状态", "text": "CAFE-001 已完成", "facts": [["交付版本", "e52a907"]]}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "在会话空闲到期后结束代理人进程",
+              "description": "签收登记完毕，代理人会话01没有可立即处理的输入。空闲保留时间到期后，Cafe 结束进程02。用户再次发消息时仍进入原会话。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程02", [["状态", ["运行中", "已退出"]], ["用途", "托管代理人"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程02", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["代理人进程02", "—"]]]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resource",
+      "label": "第三章",
+      "title": "执行账号额度耗尽",
+      "phases": [
+        {
+          "title": "额度耗尽与暂停",
+          "events": [
+            {
+              "who": "用户",
+              "action": "委托一单值班交接说明",
+              "description": "用户在原代理人会话发起一项独立委托，附团队值班清单。",
+              "changes": [
+                {"type": "chat", "target": "值班交接对话", "text": "帮我把团队值班清单整理成一页交接说明。复核后把文档发在这里，这单就算交了。"},
+                {"type": "file", "target": "会话01附件", "entries": [["+", "团队值班清单.md"]]}
+              ],
+              "materials": [{"title": "团队值班清单.md", "text": "交班时记录未结束事项、下一位负责人和需要确认的时间。"}],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 提交值班说明",
+                  "view": "mock-cafe-chat",
+                  "conversation": "值班交接对话",
+                  "chatTitle": "值班交接说明",
+                  "attachments": ["团队值班清单.md"]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "为新委托启动代理人进程03",
+              "description": "会话01有新消息，Cafe 接回原会话。此时配置01可用。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程03", [["状态", "运行中"], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程03"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程03"]]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "编排并提交值班交接任务",
+              "description": "代理人为这份文档提交一张独立的任务图。交付前由代理人按清单复核。",
+              "changes": [{"type": "file", "target": "代理人工作区", "entries": [["+", "值班委托/任务图.json"]]}],
+              "materials": [
+                {
+                  "title": "值班委托/任务图.json",
+                  "text": "{\n  \"输入\": \"团队值班清单.md\",\n  \"叶子\": \"整理值班说明\",\n  \"验收\": \"每个条目能指向相应的待办、负责人和确认时间\",\n  \"配置优先次序\": [\n    \"配置01\",\n    \"配置02\",\n    \"配置03\"\n  ],\n  \"交付条件\": \"通过验收并向委托会话发送文档\"\n}"
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "登记新总任务并启动监视器",
+              "description": "Cafe 保存输入和任务图，启动这单自己的监视器。",
+              "changes": [
+                {"type": "file", "target": "本次任务的输入目录", "entries": [["+", "委托材料/团队值班清单.md"]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "类型", "状态", "所属账号", "需求引用"],
+                  "rows": [["+", "CAFE-002", "总任务", "进行中", "user01", "值班清单·第 1 版 · 委托材料/团队值班清单.md"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态"],
+                  "rows": [["+", "整理值班说明", "CAFE-002", "执行叶子", "就绪"]]
+                },
+                {"type": "table", "target": "任务事件表", "columns": ["事件编号", "任务编号", "事件"], "rows": [["+", "事件27", "CAFE-002", "已受理"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-002"]]}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "用配置01启动 worker23",
+              "description": "监视器核对值班清单与可用配置后派工。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理值班说明", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行23", "整理值班说明", "worker23", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker23", [["状态", "运行中"], ["执行编号", "执行23"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话23", [["状态", "运行中"], ["所属执行", "执行23"], ["任务", "整理值班说明"], ["输入", "团队值班清单·第 1 版"]]]
+                }
+              ]
+            },
+            {
+              "who": "worker23",
+              "action": "保存可接续的值班提纲",
+              "description": "worker23 存下已经整理好的结构，后续尝试可以从这份提纲继续。",
+              "changes": [{"type": "file", "target": "本次任务的成果目录", "entries": [["+", "接续/值班交接提纲.md"]]}],
+              "materials": [{"title": "接续/值班交接提纲.md", "text": "## 交班前\n盘点未结束事项。\n## 交班时\n逐项确认负责人和确认时间。"}]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "确认本期额度用尽且候补暂不可用",
+              "description": "worker23 的模型调用返回额度用尽。Cafe 核对两个候补配置也不可用，停止用 codex2 分配新轮次，并结束已经空闲的代理人进程03。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "账号健康 / codex2",
+                  "text": "暂缓分配新执行",
+                  "facts": [["执行23返回", "本期使用额度耗尽"], ["下一次探测", "到达重试时间后"]]
+                },
+                {"type": "status", "target": "账号健康 / codex3", "text": "临时速率受限", "facts": [["配置", "配置02"], ["后续动作", "按重试时间退避"]]},
+                {"type": "status", "target": "账号健康 / codex4", "text": "授权失效", "facts": [["配置", "配置03"], ["后续动作", "等待维护人员重新授权"]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程03", [["状态", ["运行中", "已退出"]], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程03", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["代理人进程03", "—"]]]}
+              ],
+              "topics": [{"title": "资源调度与配置选择", "href": "./资源调度与配置选择.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "回收旧执行并登记等待资源",
+              "description": "监视器确认旧进程树退出后释放占用。任务板已显示等待原因，原代理人会话有待办。Cafe 暂时没有合格配置来运行代理人。",
+              "changes": [
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行23", ["运行中", "已中断"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker23", [["状态", ["运行中", "已退出"]], ["执行编号", "执行23"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话23", [["状态", ["运行中", "已中断"]], ["所属执行", "执行23"]]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理值班说明", ["运行中", "等待资源"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件", "接续材料"],
+                  "rows": [["+", "事件28", "整理值班说明", "执行23", "等待合格配置", "接续/值班交接提纲.md"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件28", "代理人会话01", "待领取"]]}
+              ]
+            }
+          ]
+        },
+        {
+          "title": "候补恢复与交付",
+          "events": [
+            {
+              "who": "Cafe 服务",
+              "action": "确认候补账号 codex3 恢复",
+              "description": "配置02可恢复原会话，所需 Skill 版本可取。Cafe 先分给原会话一个名额。",
+              "changes": [
+                {"type": "status", "target": "账号健康 / codex3", "text": "可分配新执行", "facts": [["配置", "配置02"], ["验证结果", "重试时间已到，短任务通过"]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程04", [["状态", "运行中"], ["执行配置", "配置02"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程04"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程04"]]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "待处理事项", "facts": [["事件", "事件28"]]}
+              ],
+              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "./一体机codex进程生命周期.md"}]
+            },
+            {
+              "who": "代理人",
+              "action": "读取等待记录并回应用户",
+              "description": "代理人通过 CLI 读取事件28和当前资源状态，向用户更新进展。该轮结束后释放推理名额。",
+              "changes": [
+                {"type": "chat", "target": "值班交接对话", "text": "刚才执行账号的额度用完了，提纲已经保存。备用账号已恢复，可以接着整理。"},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件28", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "用配置02启动接手 worker24",
+              "description": "原代理人轮次结束并归还该账号的名额。监视器确认本机也有空位，用配置02交接提纲。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理值班说明", ["等待资源", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行24", "整理值班说明", "worker24", "配置02", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker24", [["状态", "运行中"], ["执行编号", "执行24"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话24", [["状态", "运行中"], ["所属执行", "执行24"], ["任务", "整理值班说明"], ["接续材料", "接续/值班交接提纲.md"]]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "确认 codex2 的使用额度已经恢复",
+              "description": "codex2 恢复分配资格。执行24沿用本次配置直到结束。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "账号健康 / codex2",
+                  "text": "可分配新执行",
+                  "facts": [["配置", "配置01"], ["验证结果", "额度恢复后短任务通过"], ["执行24", "继续使用配置02"]]
+                }
+              ]
+            },
+            {
+              "who": "worker24",
+              "action": "提交值班交接说明",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "整理值班说明", ["运行中", "待验收"], ["—", "值班交接说明·第 1 版 · 交付/值班交接.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "整理值班说明验收", "整理值班说明", "值班交接说明·第 1 版 · 交付/值班交接.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "交付/值班交接.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行24", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker24", [["状态", ["运行中", "已退出"]], ["执行编号", "执行24"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话24", [["状态", ["运行中", "已完成"]], ["所属执行", "执行24"]]]
+                }
+              ],
+              "materials": [{"title": "交付/值班交接.md", "text": "列出未结束事项，并为每项填写下一位负责人和需要确认的时间。交班时由接班者逐项确认。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "提醒代理人复核值班交接说明",
+              "description": "成果已保存，监视器登记验收事项并唤醒原代理人会话。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件29", "CAFE-002", "待代理人验收", "整理值班说明验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件29", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件29"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "复核并交付值班交接说明",
+              "description": "代理人核对清单并登记验收通过，再按用户约定交付原会话。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "整理值班说明验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理值班说明", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件29", "代理人会话01", ["待领取", "已处理"]]]
+                },
+                {"type": "chat", "target": "值班交接对话", "text": "整理好了。每一项都有负责人和确认时间，我把复核过的《值班交接说明》发给你。"},
+                {"type": "message", "target": "代理人会话01 / 交付附件", "text": "可以查看和下载", "facts": [["已验收文档", "交付/值班交接.md"]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "CAFE-002", ["进行中", "待收尾"], ["—", "值班交接说明·第 1 版 · 交付/值班交接.md"]]]
+                }
+              ],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 交付值班说明",
+                  "view": "mock-cafe-chat",
+                  "conversation": "值班交接对话",
+                  "chatTitle": "值班交接说明",
+                  "attachments": ["值班交接.md"]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "关闭值班交接任务",
+              "description": "监视器核对已验收文档发送成功、两次执行均已退出，完成本单。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-002", ["待收尾", "已完成"]]]},
+                {"type": "table", "target": "任务事件表", "columns": ["事件编号", "任务编号", "事件"], "rows": [["+", "事件30", "CAFE-002", "已完成"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已停止本单轮询", "facts": [["总任务", "CAFE-002"]]}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "回收空闲的代理人进程04",
+              "description": "没有可立即处理的新输入，空闲时间到期后退出进程。会话和已验收文档可继续查阅。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程04", [["状态", ["运行中", "已退出"]], ["执行配置", "配置02"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程04", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["代理人进程04", "—"]]]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cooperation",
+      "label": "第四章",
+      "title": "并行委托中的取消",
+      "phases": [
+        {
+          "title": "两单进入 Cafe",
+          "events": [
+            {
+              "who": "用户02",
+              "action": "启用账号并进入自己的代理人会话",
+              "description": "同事使用尚在有效期内的专属链接，在 Cafe 页面设密后，从首页选择 user02 登录。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "用户账号表",
+                  "columns": ["登录名", "密码校验信息", "当前启用链接", "状态"],
+                  "rows": [["~", "user02", ["未设置", "已保存"], ["已签发", "—"], ["待启用", "已启用"]]]
+                },
+                {"type": "status", "target": "登录入口 / 用户身份", "text": "进入已开通的会话", "facts": [["账号", "user02"], ["会话", "代理人会话02"]]}
+              ],
+              "screens": [
+                {"title": "Cafe 启用页 · user02", "view": "mock-cafe-activate", "account": "user02"},
+                {"title": "Cafe 首页 · user02 登录", "view": "mock-cafe-login", "account": "user02"}
+              ]
+            },
+            {
+              "who": "用户01",
+              "action": "发送手册复核委托",
+              "changes": [
+                {"type": "chat", "target": "手册复核对话", "text": "按这份清单复核团队手册，给我一份复核结果就行。"},
+                {"type": "file", "target": "会话01附件", "entries": [["+", "手册复核清单.md"]]}
+              ],
+              "materials": [{"title": "手册复核清单.md", "text": "检查安装步骤和升级步骤是否明确，列出检查结果。"}],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 手册复核",
+                  "view": "mock-cafe-chat",
+                  "chatTitle": "手册复核",
+                  "conversation": "手册复核对话",
+                  "attachments": ["手册复核清单.md"]
+                }
+              ]
+            },
+            {
+              "who": "用户02",
+              "action": "发送资料整理委托",
+              "parallel": true,
+              "changes": [
+                {"type": "chat", "target": "资料整理对话", "text": "帮我按这份清单整理这次会议的资料，先给我一份草稿。"},
+                {"type": "file", "target": "会话02附件", "entries": [["+", "会议资料清单.md"]]}
+              ],
+              "materials": [{"title": "会议资料清单.md", "text": "整理会议议程、决定和后续事项三类资料。"}],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 资料整理",
+                  "view": "mock-cafe-chat",
+                  "chatTitle": "资料整理",
+                  "conversation": "资料整理对话",
+                  "account": "user02",
+                  "attachments": ["会议资料清单.md"]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "按各自会话接入两个代理人",
+              "description": "两个账户各有待处理消息。Cafe 按会话归属分别启动进程，每个进程只收到自己的输入。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程05", [["状态", "运行中"], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程05"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程05"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程06", [["状态", "运行中"], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话02", [["所属用户", "user02"], ["承载进程", ["—", "代理人进程06"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话02", ["—", "代理人进程06"]]]}
+              ]
+            },
+            {
+              "who": "代理人01",
+              "action": "提交手册复核任务图",
+              "changes": [
+                {
+                  "type": "message",
+                  "target": "Cafe CLI / 收到委托",
+                  "text": "提交手册复核",
+                  "facts": [["会话", "代理人会话01"], ["输入", "手册复核清单.md"], ["交付", "代理人确认后发送复核结果"]]
+                }
+              ]
+            },
+            {
+              "who": "代理人02",
+              "action": "提交资料整理任务图",
+              "parallel": true,
+              "changes": [
+                {
+                  "type": "message",
+                  "target": "Cafe CLI / 收到委托",
+                  "text": "提交资料整理",
+                  "facts": [["会话", "代理人会话02"], ["输入", "会议资料清单.md"], ["交付", "代理人确认后发送整理草稿"]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "登记两单各自的输入与监视器",
+              "description": "每单在各自的输入目录保存清单，使用独立任务图与监视器。提交轮次结束后，两位代理人归还推理名额，会话进程仍可接收新消息。",
+              "changes": [
+                {"type": "file", "target": "CAFE-003 的输入目录", "entries": [["+", "委托材料/手册复核清单.md"]]},
+                {"type": "file", "target": "CAFE-004 的输入目录", "entries": [["+", "委托材料/会议资料清单.md"]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "类型", "状态", "所属账号", "需求引用"],
+                  "rows": [
+                    ["+", "CAFE-003", "总任务", "进行中", "user01", "复核清单·第 1 版 · 委托材料/手册复核清单.md"],
+                    ["+", "CAFE-004", "总任务", "进行中", "user02", "资料清单·第 1 版 · 委托材料/会议资料清单.md"]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态"],
+                  "rows": [["+", "复核手册", "CAFE-003", "执行叶子", "就绪"], ["+", "整理会议资料", "CAFE-004", "执行叶子", "就绪"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件"],
+                  "rows": [["+", "事件31", "CAFE-003", "已受理"], ["+", "事件32", "CAFE-004", "已受理"]]
+                },
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-003"], ["监视器", "任务监视器03"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-004"], ["监视器", "任务监视器04"]]}
+              ],
+              "topics": [{"title": "多用户与任务隔离", "href": "./多用户与任务隔离.md"}]
+            },
+            {
+              "who": "任务监视器03",
+              "action": "启动手册复核 worker25",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "复核手册", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行25", "复核手册", "worker25", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker25", [["状态", "运行中"], ["执行编号", "执行25"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话25", [["状态", "运行中"], ["所属执行", "执行25"], ["任务", "复核手册"], ["输入", "本单授权的手册和复核清单"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器04",
+              "action": "启动资料整理 worker26",
+              "parallel": true,
+              "description": "此时配置01有两个可用名额，各单分别取得一个。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理会议资料", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "状态"],
+                  "rows": [["+", "执行26", "整理会议资料", "worker26", "配置01", "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker26", [["状态", "运行中"], ["执行编号", "执行26"], ["执行配置", "配置01"]]],
+                  "session": ["+", "执行会话26", [["状态", "运行中"], ["所属执行", "执行26"], ["任务", "整理会议资料"], ["输入", "本单授权的会议资料和清单"]]]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "一单取消，另一单继续",
+          "events": [
+            {
+              "who": "用户02",
+              "action": "在自己的会话里取消资料整理",
+              "changes": [{"type": "chat", "target": "资料整理对话", "text": "那场会议取消了，资料不用再整理，这单停一下。"}],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 取消资料整理",
+                  "view": "mock-cafe-chat",
+                  "chatTitle": "资料整理",
+                  "conversation": "资料整理对话",
+                  "account": "user02"
+                }
+              ]
+            },
+            {
+              "who": "代理人02",
+              "action": "登记取消决定",
+              "description": "代理人经 CLI 对本账号的 CAFE-004 请求取消。Cafe 停止该总任务的新派工。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-004", ["进行中", "取消中"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "来源"],
+                  "rows": [["+", "事件33", "CAFE-004", "取消已请求", "user02 在代理人会话02的指令"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器04",
+              "action": "向执行26发送停止信号",
+              "description": "监视器按取消记录通知归属于本单的执行26收尾。执行25仍在自己的工作区运行。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "整理会议资料", ["运行中", "取消中"]]]},
+                {"type": "message", "target": "执行26 / 停止信号", "text": "停止当前工作并退出", "facts": [["总任务", "CAFE-004"], ["来源", "事件33"]]}
+              ],
+              "topics": [{"title": "恢复、取消与收尾", "href": "./恢复取消与收尾.md"}]
+            },
+            {
+              "who": "worker26",
+              "action": "保存已整理的草稿并退出",
+              "description": "worker26 在退出前按停止信号回报，草稿按这单的权限保留。",
+              "changes": [
+                {"type": "file", "target": "CAFE-004 的成果目录", "entries": [["+", "接续/会议资料草稿.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行26", ["运行中", "已中断"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker26", [["状态", ["运行中", "已退出"]], ["执行编号", "执行26"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话26", [["状态", ["运行中", "已中断"]], ["所属执行", "执行26"]]]
+                }
+              ],
+              "materials": [{"title": "接续/会议资料草稿.md", "text": "会议议程已汇总，决定与后续事项尚未整理。"}]
+            },
+            {
+              "who": "任务监视器04",
+              "action": "结束资料整理任务",
+              "description": "监视器确认执行26已退出后归还名额，结束本单轮询。保留草稿由会话02按权限查看。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态"],
+                  "rows": [["~", "整理会议资料", ["取消中", "已取消"]], ["~", "CAFE-004", ["取消中", "已取消"]]]
+                },
+                {"type": "table", "target": "任务事件表", "columns": ["事件编号", "任务编号", "事件"], "rows": [["+", "事件34", "CAFE-004", "取消完成"]]},
+                {"type": "message", "target": "代理人会话02 / 任务状态", "text": "CAFE-004 已取消", "facts": [["草稿", "接续/会议资料草稿.md"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已停止本单轮询", "facts": [["总任务", "CAFE-004"]]}
+              ]
+            },
+            {
+              "who": "worker25",
+              "action": "提交手册复核结果",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "复核手册", ["运行中", "待验收"], ["—", "手册复核·第 1 版 · 交付/手册复核.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "复核手册验收", "复核手册", "手册复核·第 1 版 · 交付/手册复核.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-003 的成果目录", "entries": [["+", "交付/手册复核.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行25", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker25", [["状态", ["运行中", "已退出"]], ["执行编号", "执行25"], ["执行配置", "配置01"]]],
+                  "session": ["~", "执行会话25", [["状态", ["运行中", "已完成"]], ["所属执行", "执行25"]]]
+                }
+              ],
+              "materials": [{"title": "交付/手册复核.md", "text": "安装：手册包含账号授权和试跑。\n升级：手册包含暂停新派工、持久数据恢复检查及升级后复验。"}]
+            },
+            {
+              "who": "任务监视器03",
+              "action": "提醒代理人复核交付材料",
+              "description": "按本单计划提醒会话01读取待验材料。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件35", "CAFE-003", "待代理人验收", "复核手册验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件35", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件35"]]}
+              ]
+            },
+            {
+              "who": "代理人01",
+              "action": "验收并交付手册复核结果",
+              "description": "代理人01确认两项检查的结果和来源齐全，把成果发到对应会话。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "复核手册验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "复核手册", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件35", "代理人会话01", ["待领取", "已处理"]]]
+                },
+                {"type": "chat", "target": "手册复核对话", "text": "复核完了，安装和升级步骤的检查结果都在附件里。"},
+                {"type": "message", "target": "代理人会话01 / 交付附件", "text": "可以查看和下载", "facts": [["文档", "交付/手册复核.md"]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "CAFE-003", ["进行中", "待收尾"], ["—", "手册复核·第 1 版 · 交付/手册复核.md"]]]
+                }
+              ],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 手册复核结果",
+                  "view": "mock-cafe-chat",
+                  "chatTitle": "手册复核",
+                  "conversation": "手册复核对话",
+                  "attachments": ["手册复核.md"]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器03",
+              "action": "完成手册复核任务",
+              "description": "该单按自己的交付要求完成。总任务和验收记录继续保留。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-003", ["待收尾", "已完成"]]]},
+                {"type": "table", "target": "任务事件表", "columns": ["事件编号", "任务编号", "事件"], "rows": [["+", "事件36", "CAFE-003", "已完成"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已停止本单轮询", "facts": [["总任务", "CAFE-003"]]}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "按各自空闲时间收回两个代理人进程",
+              "description": "两条会话继续各自保存。进程退出后，用户仍能查看各自的任务和会话记录。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程05", [["状态", ["运行中", "已退出"]], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程05", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["代理人进程05", "—"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程06", [["状态", ["运行中", "已退出"]], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话02", [["所属用户", "user02"], ["承载进程", ["代理人进程06", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话02", ["代理人进程06", "—"]]]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "label": "第五章",
+      "title": "逐项放行与运行中改图",
+      "phases": [
+        {
+          "title": "展开并逐项放行",
+          "events": [
+            {
+              "who": "用户",
+              "action": "委托排版两页团队手册",
+              "description": "用户确认两页范围，提交带稳定页面标识的清单。",
+              "changes": [
+                {"type": "chat", "target": "排版对话", "text": "把入组和交接两页排版，哪页正文先定下来就先排哪页。两页都做完后，把汇编发我就行。同样能做的账号，哪个快就用哪个。"},
+                {"type": "file", "target": "会话01附件", "entries": [["+", "手册页面清单.json"]]}
+              ],
+              "materials": [
+                {
+                  "title": "手册页面清单.json",
+                  "text": "[\n  {\n    \"页面标识\": \"onboarding\",\n    \"页面\": \"入组页\",\n    \"正文要点\": \"列出开通账号和找到团队资料的步骤\"\n  },\n  {\n    \"页面标识\": \"handoff\",\n    \"页面\": \"交接页\",\n    \"正文要点\": \"列出每班留下的待办和接班确认事项\"\n  }\n]"
+                }
+              ],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 排版手册",
+                  "view": "mock-cafe-chat",
+                  "chatTitle": "手册排版",
+                  "conversation": "排版对话",
+                  "attachments": ["手册页面清单.json"]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "接回代理人处理手册委托",
+              "description": "此前会话已经保存，Cafe 用可用的配置01接续用户的交互。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["+", "代理人进程07", [["状态", "运行中"], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["—", "代理人进程07"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程07"]]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "提交带两种接线的手册任务图",
+              "description": "同页正文与样式配对，汇编等两页样式。",
+              "changes": [{"type": "message", "target": "Cafe 服务 / 收到委托", "text": "收到手册排版第 1 版计划", "facts": [["交付约定", "代理人验收后投递原会话"]]}],
+              "materials": [{"title": "本单任务图", "ref": "手册任务图"}],
+              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "受理并登记手册排版任务",
+              "description": "Cafe 校验任务图与已确认清单引用，登记任务并启动监视器。",
+              "changes": [
+                {"type": "file", "target": "CAFE-005 的输入目录", "entries": [["+", "委托材料/手册页面清单.json"]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "类型", "状态", "计划版本", "所属账号", "需求引用"],
+                  "rows": [["+", "CAFE-005", "总任务", "进行中", 1, "user01", "手册清单·第 1 版 · 委托材料/手册页面清单.json"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态"],
+                  "rows": [["+", "手册内容", "CAFE-005", "展开模板", "待展开"], ["+", "手册样式", "CAFE-005", "展开模板", "待展开"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态", "要求版本", "验收条件"],
+                  "rows": [["+", "汇编手册", "CAFE-005", "执行叶子", "等上游", 1, "汇编包含两页已验收样式"]]
+                },
+                {"type": "table", "target": "任务依赖表", "columns": ["下游任务", "上游任务", "接线方式", "放行条件"], "rowsFrom": "手册任务图"},
+                {"type": "table", "target": "任务事件表", "columns": ["事件编号", "任务编号", "事件"], "rows": [["+", "事件37", "CAFE-005", "已受理"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已启动轮询", "facts": [["总任务", "CAFE-005"]]}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "按页面标识展开正文和样式",
+              "description": "监视器读取同一份确认清单，为两个模板各建立两项实例。物理节点沿用模板接线，由页面标识配对。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态", "要求版本", "验收条件"],
+                  "rows": [
+                    ["+", "手册内容/入组页", "手册内容", "执行叶子", "onboarding", "就绪", 1, "要点齐全且可核对"],
+                    ["+", "手册样式/入组页", "手册样式", "执行叶子", "onboarding", "等上游", 1, "样式与已验收正文一致"],
+                    ["+", "手册内容/交接页", "手册内容", "执行叶子", "handoff", "就绪", 1, "要点齐全且可核对"],
+                    ["+", "手册样式/交接页", "手册样式", "执行叶子", "handoff", "等上游", 1, "样式与已验收正文一致"]
+                  ]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态"],
+                  "rows": [["~", "手册内容", ["待展开", "已展开"]], ["~", "手册样式", ["待展开", "已展开"]]]
+                }
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "汇总同类短文档任务的耗时样本",
+              "description": "Cafe 从本机近期同类任务观测估算执行耗时，结合当前已分配的任务估算排队。数字为本章用于演示选配的样本。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "本机 / 派工观测",
+                  "text": "可比较两个候选配置",
+                  "facts": [["配置01", "同模型同档位，近期首响应 9 秒，执行中位数 48 秒，当前预估排队 2 秒"], ["配置02", "同模型同档位，近期首响应 6 秒，执行中位数 37 秒，当前预估排队 4 秒"]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "按预计完成时间派出两个正文 worker",
+              "description": "两份配置满足同一模型底线，也都有名额。计划允许择快，监视器按预计排队加执行耗时选配置02。两个执行各自收到本页的输入与验收条件。",
+              "changes": [
+                {"type": "status", "target": "本轮派工 / 短文档", "text": "使用有名额的配置02", "facts": [["配置01", "预计 50 秒"], ["配置02", "预计 41 秒"]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册内容/入组页", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行27", "手册内容/入组页", "worker27", "配置02", 1, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker27", [["状态", "运行中"], ["执行编号", "执行27"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话27", [["状态", "运行中"], ["所属执行", "执行27"], ["任务", "手册内容/入组页"], ["输入", "入组页要点"], ["要求版本", 1]]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册内容/交接页", ["就绪", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行28", "手册内容/交接页", "worker28", "配置02", 1, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker28", [["状态", "运行中"], ["执行编号", "执行28"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话28", [["状态", "运行中"], ["所属执行", "执行28"], ["任务", "手册内容/交接页"], ["输入", "交接页要点"], ["要求版本", 1]]]
+                }
+              ],
+              "topics": [{"title": "资源调度与配置选择", "href": "./资源调度与配置选择.md"}]
+            },
+            {
+              "who": "worker27",
+              "action": "提交入组页正文",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "手册内容/入组页", ["运行中", "待验收"], ["—", "入组页正文·第 1 版 · 正文/入组页.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "手册内容/入组页验收", "手册内容/入组页", "入组页正文·第 1 版 · 正文/入组页.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "正文/入组页.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行27", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker27", [["状态", ["运行中", "已退出"]], ["执行编号", "执行27"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话27", [["状态", ["运行中", "已完成"]], ["所属执行", "执行27"]]]
+                }
+              ],
+              "materials": [{"title": "正文/入组页.md", "text": "先开通账号并登录，再从团队资料入口打开手册。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "将入组页正文送验",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件38", "CAFE-005", "待代理人验收", "手册内容/入组页验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件38", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件38"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收入组页正文",
+              "description": "代理人读取待验事项，核对入组页正文与确认清单。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "手册内容/入组页验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册内容/入组页", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件38", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "单独放行入组页样式",
+              "description": "只检查同为 onboarding 的正文和样式。交接页仍在写正文，入组页的样式可以先做。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "本轮派工 / 物理接线",
+                  "text": "同页正文已通过",
+                  "facts": [["入组页", "onboarding · 可派样式"], ["交接页", "handoff · 正文仍在执行"]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册样式/入组页", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行29", "手册样式/入组页", "worker29", "配置02", 1, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker29", [["状态", "运行中"], ["执行编号", "执行29"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话29", [["状态", "运行中"], ["所属执行", "执行29"], ["任务", "手册样式/入组页"], ["输入", "入组页正文·第 1 版"], ["要求版本", 1]]]
+                }
+              ],
+              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+            }
+          ]
+        },
+        {
+          "title": "要求更新与成果汇编",
+          "events": [
+            {
+              "who": "用户",
+              "action": "补充入组页的打印要求",
+              "changes": [{"type": "chat", "target": "排版对话", "text": "入组页要方便黑白打印，用文字或框线标重点，再附上一份这页的打印稿。交接页照原计划。"}],
+              "screens": [{"title": "Cafe 对话页 · 补充打印要求", "view": "mock-cafe-chat", "chatTitle": "手册排版", "conversation": "排版对话"}]
+            },
+            {
+              "who": "代理人",
+              "action": "更新入组页要求并把打印稿接入任务图",
+              "description": "第 2 版只为入组页增加打印稿，汇编也要等它通过。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "计划版本"], "rows": [["~", "CAFE-005", [1, 2]]]},
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "要求版本", "验收条件"],
+                  "rows": [["~", "手册样式/入组页", ["运行中", "待接手"], [1, 2], ["样式与已验收正文一致", "保留原正文与样式要求，黑白打印时用文字或框线区分重点"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "要求版本", "验收条件"],
+                  "rows": [["~", "汇编手册", [1, 2], ["汇编包含两页已验收样式", "汇编包含两页已验收样式及已验收的入组页打印稿"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "执行编号", "事件"],
+                  "rows": [["+", "事件39", "手册样式/入组页", "执行29", "要求更新，旧执行收尾后重跑"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "状态"],
+                  "rows": [["+", "打印稿", "CAFE-005", "展开模板", "待展开"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务依赖表",
+                  "columns": ["下游任务", "上游任务", "接线方式", "放行条件"],
+                  "rows": [["+", "打印稿", "手册样式", "物理接线", "同一页面标识的当前样式通过验收"], ["+", "汇编手册", "打印稿", "逻辑接线", "本版要求的打印稿均已验收"]]
+                }
+              ],
+              "topics": [{"title": "任务图与增量调度", "href": "./任务图与增量调度.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "按 v2 的打印范围只展开入组页",
+              "description": "监视器读取 v2 的选择范围并复用原清单标识。打印稿要等同页新版样式通过，交接页的执行与验收沿用原计划。",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "上级任务", "类型", "实例标识", "状态", "要求版本"],
+                  "rows": [["+", "打印稿/入组页", "打印稿", "执行叶子", "onboarding", "等上游", 2]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "打印稿", ["待展开", "已展开"]]]}
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "要求旧版入组页执行收尾",
+              "description": "监视器读到新要求，请旧执行收尾。新版派工等旧执行退出。",
+              "changes": [
+                {"type": "message", "target": "执行29 / 停止信号", "text": "保存已完成工作并退出", "facts": [["原因", "任务要求已到第 2 版"], ["事件", "事件39"]]}
+              ]
+            },
+            {
+              "who": "worker29",
+              "action": "提交旧版样式后退出",
+              "description": "worker29 在收尾时交回按第 1 版做的结果。Cafe 保留这份材料，标明它对第 2 版要求已过期。入组页样式仍待接手。",
+              "changes": [
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "接续/入组页样式-v1.md"]]},
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "入组页样式旧版验收", "手册样式/入组页", "入组页样式·初稿 · 接续/入组页样式-v1.md", 1, "已过期"]]
+                },
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行29", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker29", [["状态", ["运行中", "已退出"]], ["执行编号", "执行29"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话29", [["状态", ["运行中", "已完成"]], ["所属执行", "执行29"]]]
+                }
+              ],
+              "materials": [{"title": "接续/入组页样式-v1.md", "text": "旧稿用彩色背景标出需要注意的步骤。"}],
+              "topics": [{"title": "门禁与成果验收", "href": "./门禁与成果验收.md"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "按第 2 版要求启动接手 worker30",
+              "description": "原执行退出后，监视器把同页已验收正文和新版要求交给新执行。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册样式/入组页", ["待接手", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行30", "手册样式/入组页", "worker30", "配置02", 2, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker30", [["状态", "运行中"], ["执行编号", "执行30"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话30", [["状态", "运行中"], ["所属执行", "执行30"], ["任务", "手册样式/入组页"], ["输入", "已验收正文、旧版样式稿、黑白打印要求"], ["要求版本", 2]]]
+                }
+              ]
+            },
+            {
+              "who": "worker28",
+              "action": "提交交接页正文",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "手册内容/交接页", ["运行中", "待验收"], ["—", "交接页正文·第 1 版 · 正文/交接页.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "手册内容/交接页验收", "手册内容/交接页", "交接页正文·第 1 版 · 正文/交接页.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "正文/交接页.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行28", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker28", [["状态", ["运行中", "已退出"]], ["执行编号", "执行28"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话28", [["状态", ["运行中", "已完成"]], ["所属执行", "执行28"]]]
+                }
+              ],
+              "materials": [{"title": "正文/交接页.md", "text": "依次列出待办、负责人和需要接班人确认的时间。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "将交接页正文送验",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件40", "CAFE-005", "待代理人验收", "手册内容/交接页验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件40", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件40"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收交接页正文",
+              "description": "代理人核对清单中的交接要点，登记正文通过。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "手册内容/交接页验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册内容/交接页", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件40", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "按交接页的原要求启动 worker31",
+              "description": "交接页正文通过后，同页样式可开工。它仍使用自己的第 1 版要求。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册样式/交接页", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行31", "手册样式/交接页", "worker31", "配置02", 1, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker31", [["状态", "运行中"], ["执行编号", "执行31"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话31", [["状态", "运行中"], ["所属执行", "执行31"], ["任务", "手册样式/交接页"], ["输入", "交接页正文·第 1 版"], ["要求版本", 1]]]
+                }
+              ]
+            },
+            {
+              "who": "worker30",
+              "action": "提交可黑白打印的入组页",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "手册样式/入组页", ["运行中", "待验收"], ["—", "入组页样式·第 2 版 · 样式/入组页.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "手册样式/入组页验收", "手册样式/入组页", "入组页样式·第 2 版 · 样式/入组页.md", 2, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "样式/入组页.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行30", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker30", [["状态", ["运行中", "已退出"]], ["执行编号", "执行30"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话30", [["状态", ["运行中", "已完成"]], ["所属执行", "执行30"]]]
+                }
+              ],
+              "materials": [{"title": "样式/入组页.md", "text": "要点由小标题和边框标出，黑白打印时仍可辨认。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "将新版入组页样式送验",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件41", "CAFE-005", "待代理人验收", "手册样式/入组页验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件41", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件41"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收新版入组页样式",
+              "description": "代理人核对正文一致，并在黑白预览中检查样式能否区分重点。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "手册样式/入组页验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册样式/入组页", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件41", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "用新版入组页样式启动打印稿 worker32",
+              "description": "匹配 onboarding 的样式已按当前要求通过，监视器只把这份样式交给打印稿执行。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "打印稿/入组页", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行32", "打印稿/入组页", "worker32", "配置02", 2, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker32", [["状态", "运行中"], ["执行编号", "执行32"], ["执行配置", "配置02"]]],
+                  "session": ["+", "执行会话32", [["状态", "运行中"], ["所属执行", "执行32"], ["任务", "打印稿/入组页"], ["输入", "入组页样式·第 2 版"], ["要求版本", 2]]]
+                }
+              ]
+            },
+            {
+              "who": "worker32",
+              "action": "提交入组页打印稿",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "打印稿/入组页", ["运行中", "待验收"], ["—", "入组页打印稿·第 1 版 · 打印/入组页打印稿.html"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "打印稿/入组页验收", "打印稿/入组页", "入组页打印稿·第 1 版 · 打印/入组页打印稿.html", 2, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "打印/入组页打印稿.html"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行32", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker32", [["状态", ["运行中", "已退出"]], ["执行编号", "执行32"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话32", [["状态", ["运行中", "已完成"]], ["所属执行", "执行32"]]]
+                }
+              ],
+              "materials": [
+                {
+                  "title": "打印/入组页打印稿.html",
+                  "text": "<h1>入组步骤</h1>\n<p><strong>第一步</strong> 开通账号并登录。</p>\n<p><strong>第二步</strong> 打开团队资料入口。</p>"
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "将入组页打印稿送验",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件42", "CAFE-005", "待代理人验收", "打印稿/入组页验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件42", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件42"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收入组页打印稿",
+              "description": "代理人用黑白预览检查层级、标识和正文，登记打印稿通过。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "打印稿/入组页验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "打印稿/入组页", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件42", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "登记汇编仍缺交接页样式",
+              "description": "汇编沿逻辑接线检查本次展开清单，只有一页通过时继续等待。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "本轮派工 / 逻辑接线",
+                  "text": "汇编继续等待",
+                  "facts": [["入组页样式", "第 2 版已验收"], ["入组页打印稿", "已验收"], ["交接页样式", "运行中"]]
+                }
+              ]
+            },
+            {
+              "who": "worker31",
+              "action": "提交交接页样式",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "手册样式/交接页", ["运行中", "待验收"], ["—", "交接页样式·第 1 版 · 样式/交接页.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "手册样式/交接页验收", "手册样式/交接页", "交接页样式·第 1 版 · 样式/交接页.md", 1, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "样式/交接页.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行31", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker31", [["状态", ["运行中", "已退出"]], ["执行编号", "执行31"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话31", [["状态", ["运行中", "已完成"]], ["所属执行", "执行31"]]]
+                }
+              ],
+              "materials": [{"title": "样式/交接页.md", "text": "把待办、负责人和确认时间排为三列。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "将交接页样式送验",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件43", "CAFE-005", "待代理人验收", "手册样式/交接页验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件43", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件43"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "验收交接页样式",
+              "description": "代理人对照交接页正文核对样式，登记通过。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "手册样式/交接页验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "手册样式/交接页", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件43", "代理人会话01", ["待领取", "已处理"]]]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "三份成果通过后启动汇编 worker33",
+              "description": "两份样式和新增的一份打印稿都已按各自的当前要求通过。汇编 worker 只拿到这三份验收成果。",
+              "changes": [
+                {
+                  "type": "status",
+                  "target": "本轮派工 / 逻辑接线",
+                  "text": "两组输入均已通过",
+                  "facts": [["入组页", "样式第 2 版"], ["交接页", "样式第 1 版"], ["入组页打印稿", "第 1 版"]]
+                },
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "汇编手册", ["等上游", "运行中"]]]},
+                {
+                  "type": "table",
+                  "target": "执行记录表",
+                  "columns": ["执行编号", "任务编号", "执行者", "执行配置", "要求版本", "状态"],
+                  "rows": [["+", "执行33", "汇编手册", "worker33", "配置02", 2, "运行中"]]
+                },
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["+", "worker33", [["状态", "运行中"], ["执行编号", "执行33"], ["执行配置", "配置02"]]],
+                  "session": [
+                    "+",
+                    "执行会话33",
+                    [["状态", "运行中"], ["所属执行", "执行33"], ["任务", "汇编手册"], ["输入", "入组页样式·第 2 版、交接页样式·第 1 版、入组页打印稿·第 1 版"], ["要求版本", 2]]
+                  ]
+                }
+              ]
+            },
+            {
+              "who": "worker33",
+              "action": "提交两页汇编",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "汇编手册", ["运行中", "待验收"], ["—", "团队手册汇编·第 1 版 · 交付/团队手册汇编.md"]]]
+                },
+                {
+                  "type": "table",
+                  "target": "验收任务表",
+                  "columns": ["验收编号", "所属任务", "验收版本", "要求版本", "状态"],
+                  "rows": [["+", "汇编手册验收", "汇编手册", "团队手册汇编·第 1 版 · 交付/团队手册汇编.md", 2, "就绪"]]
+                },
+                {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "交付/团队手册汇编.md"]]},
+                {"type": "table", "target": "执行记录表", "columns": ["执行编号", "状态"], "rows": [["~", "执行33", ["运行中", "已完成"]]]},
+                {
+                  "type": "codex",
+                  "target": "本机 / 任务执行",
+                  "process": ["~", "worker33", [["状态", ["运行中", "已退出"]], ["执行编号", "执行33"], ["执行配置", "配置02"]]],
+                  "session": ["~", "执行会话33", [["状态", ["运行中", "已完成"]], ["所属执行", "执行33"]]]
+                }
+              ],
+              "materials": [{"title": "交付/团队手册汇编.md", "text": "汇编顺序：入组页（样式第 2 版）、交接页（样式第 1 版）。\n附件：入组页打印稿（第 1 版）。"}]
+            },
+            {
+              "who": "任务监视器",
+              "action": "将汇编送验",
+              "changes": [
+                {
+                  "type": "table",
+                  "target": "任务事件表",
+                  "columns": ["事件编号", "任务编号", "事件", "验收清单"],
+                  "rows": [["+", "事件44", "CAFE-005", "待代理人验收", "汇编手册验收"]]
+                },
+                {"type": "table", "target": "任务事件处理表", "columns": ["事件编号", "接收方", "状态"], "rows": [["+", "事件44", "代理人会话01", "待领取"]]},
+                {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "有新的验收事项", "facts": [["事件", "事件44"]]}
+              ]
+            },
+            {
+              "who": "代理人",
+              "action": "复核并交付两页汇编",
+              "description": "代理人核对汇编的两页及各自版本，按委托约定把已验收文档送到原会话。",
+              "changes": [
+                {"type": "table", "target": "验收任务表", "columns": ["验收编号", "状态"], "rows": [["~", "汇编手册验收", ["就绪", "通过"]]]},
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "汇编手册", ["待验收", "通过"]]]},
+                {
+                  "type": "table",
+                  "target": "任务事件处理表",
+                  "columns": ["事件编号", "接收方", "状态"],
+                  "rows": [["~", "事件44", "代理人会话01", ["待领取", "已处理"]]]
+                },
+                {"type": "chat", "target": "排版对话", "text": "两页的汇编发你了，入组页按黑白打印的要求处理了。"},
+                {
+                  "type": "message",
+                  "target": "代理人会话01 / 交付附件",
+                  "text": "按约定投递两份已验附件",
+                  "facts": [["已验收汇编", "交付/团队手册汇编.md"], ["打印稿", "打印/入组页打印稿.html"]]
+                },
+                {
+                  "type": "table",
+                  "target": "任务表",
+                  "columns": ["任务编号", "状态", "成果引用"],
+                  "rows": [["~", "CAFE-005", ["进行中", "待收尾"], ["—", "团队手册汇编·第 1 版 · 交付/团队手册汇编.md"]]]
+                }
+              ],
+              "topics": [{"title": "恢复、取消与收尾", "href": "./恢复取消与收尾.md"}],
+              "screens": [
+                {
+                  "title": "Cafe 对话页 · 交付手册汇编",
+                  "view": "mock-cafe-chat",
+                  "chatTitle": "手册排版",
+                  "conversation": "排版对话",
+                  "attachments": ["团队手册汇编.md", "入组页打印稿.html"]
+                }
+              ]
+            },
+            {
+              "who": "任务监视器",
+              "action": "完成手册排版并结束轮询",
+              "description": "核对汇编已经交付且本单执行都已退出后，关闭本单并保留版本记录。",
+              "changes": [
+                {"type": "table", "target": "任务表", "columns": ["任务编号", "状态"], "rows": [["~", "CAFE-005", ["待收尾", "已完成"]]]},
+                {"type": "table", "target": "任务事件表", "columns": ["事件编号", "任务编号", "事件"], "rows": [["+", "事件45", "CAFE-005", "已完成"]]},
+                {"type": "status", "target": "本机 / 任务监视器", "text": "已停止本单轮询", "facts": [["总任务", "CAFE-005"]]}
+              ]
+            },
+            {
+              "who": "Cafe 服务",
+              "action": "回收空闲的代理人进程07",
+              "description": "原会话及交付材料留存。",
+              "changes": [
+                {
+                  "type": "codex",
+                  "target": "本机 / 代理人",
+                  "process": ["~", "代理人进程07", [["状态", ["运行中", "已退出"]], ["执行配置", "配置01"]]],
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["承载进程", ["代理人进程07", "—"]]]]
+                },
+                {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "承载进程"], "rows": [["~", "代理人会话01", ["代理人进程07", "—"]]]}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
