@@ -1,0 +1,26 @@
+设计/工具/生成专题数据.js
+  s_a5107de38206bf::t_a5bfe9849d781a 74-75
+  s_a5107de38206bf::t_287346ab137fbd 72-73,76-77,82-83,85-86,97-99
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_cd52e02150e631 5,13-19,33-39,53-59,72-78,100-106,120-126,142-148,161-167,180-186,200-206,219-225,238-244
+设计/阅览器/样式.css
+  s_a5107de38206bf::t_287346ab137fbd 285-291
+设计/数据/专题.js
+  s_a5107de38206bf::t_862796a1c7aff4 234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1bf01dcf0d0a149ce846267d58423b56e329baff",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
