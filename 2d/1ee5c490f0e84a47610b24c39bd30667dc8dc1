@@ -1,0 +1,44 @@
+设计/数据/案例.js
+  s_a5107de38206bf::t_661591c7a7e8e9 383,516,650,3401
+设计/index.html
+  s_a5107de38206bf::t_21a7c46f6d6263 130
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_a38186f8e1a1ff 235-242,1037,1039-1051
+  s_a5107de38206bf::t_21a7c46f6d6263 7,212,268,300-307,1024,1074
+设计/工具/校验实例出生点.js
+  s_a5107de38206bf::t_661591c7a7e8e9 13-17,21,45,92-107,109-111,113
+  s_a5107de38206bf::t_3c0b8f46d1441d 1-12,18-20,22-44,46-91,108,112,114-117
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_3c0b8f46d1441d 5,196,339,341-342
+  s_a5107de38206bf::t_9f9aa6d09d9a3f 340
+  s_a5107de38206bf::t_661591c7a7e8e9 194,257-260
+设计/专题/时间线设计与校验规则.md
+  s_a5107de38206bf::t_9f9aa6d09d9a3f 43
+设计/README.md
+  s_a5107de38206bf::t_9f9aa6d09d9a3f 55
+  s_a5107de38206bf::t_6c0e4e8af0bd5f 19
+设计/工具/门禁.test.js
+  s_a5107de38206bf::t_7481807a14c393 63-94
+设计/阅览器/案例实例.js
+  s_a5107de38206bf::t_a38186f8e1a1ff 13,18,21,26,45-46
+  s_a5107de38206bf::t_21a7c46f6d6263 1-11,14-17,19-20,22-25,27-44,47-66
+  s_a5107de38206bf::t_661591c7a7e8e9 12
+设计/数据/专题.js
+  s_a5107de38206bf::t_9f9aa6d09d9a3f 374
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2d1ee5c490f0e84a47610b24c39bd30667dc8dc1",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
