@@ -8,6 +8,7 @@ export async function checkDesign(design, groups) {
   const { overview, stories, actors, chapters, sharedMaterials, views } = globalThis.cafeTimelineData;
   const topics = new Map(groups.flatMap(group => group.topics.map(topic => [topic.id, topic])));
   const reader = new URL("index.html", design);
+  const implementation = new URL("../实现/", design).pathname;
   const routes = new Set(["case", "topics", "terms", "knowledge"]);
   const problems = [];
   const links = [];
@@ -80,7 +81,9 @@ export async function checkDesign(design, groups) {
     if (url.protocol !== "file:") continue;
     const page = new URL(url);
     page.hash = "";
-    if (page.href === reader.href && url.hash && !routes.has(decodeURIComponent(url.hash.slice(1)))) {
+    if (page.pathname === implementation.slice(0, -1) || page.pathname.startsWith(implementation)) {
+      problems.push(`${context} 引用了实现区 ${href}`);
+    } else if (page.href === reader.href && url.hash && !routes.has(decodeURIComponent(url.hash.slice(1)))) {
       problems.push(`${context} 无法定位 ${decodeURIComponent(url.hash)}`);
     } else {
       try { await access(page); } catch { problems.push(`${context} 找不到 ${href}`); }

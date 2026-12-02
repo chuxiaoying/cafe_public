@@ -35,10 +35,6 @@ globalThis.cafeTimelineData = {
       "text": "主线从安装和团队登录走到 App 首次交付。交付候选版本推送后，可以进入重启接续支线，跟着 Cafe 核对原提交，再回到集成核验。首次交付收尾后，可以继续读团队交接支线，顺序看值班说明遇到额度耗尽、两单并行时一单取消、排版手册时更新任务图。支线沿用已建立的机器和会话，每个委托各自受理、验收和收尾。同一时点的动作可以并行。终端命令、任务编号和提交 SHA 均为案例示例。"
     },
     {
-      "text": "序章的三账号、团队 HTTPS 与独立会话属于目标案例。v0.1 的健康检查只确认控制面有响应。",
-      "links": [{"title": "查看 v0.1 运行时", "href": "../实现/README.md"}]
-    },
-    {
       "links": [
         {"title": "专题目录", "href": "#topics"},
         {"title": "术语表", "href": "#terms"},
@@ -389,39 +385,29 @@ globalThis.cafeTimelineData = {
             {
               "who": "安装 Agent",
               "action": "安装 Cafe 执行机",
-              "description": "安装 Agent 安装 Cafe 代码、服务单元和本机任务存储，同时装入案例发布包提供的代理人 Skill 与参考流程。",
+              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，同时装入本次使用的代理人 Skill 与参考流程。",
               "changes": [
                 {
-                  "type": "terminal",
+                  "type": "status",
                   "target": "目标主机 / 执行机安装",
-                  "commands": [
-                    [
-                      "从仓库根目录运行安装脚本，准备服务单元、环境文件和数据库。",
-                      "sudo ./实现/打包/安装执行机.sh",
-                      "已生成 /etc/cafe/cafe.env，请先填写并确认 Codex 账号，再启动 worker。\ninitialized /var/lib/cafe/cafe.db"
-                    ]
-                  ],
-                  "result": "安装文件与本机数据库已就绪",
-                  "facts": [["本机数据库", "/var/lib/cafe/cafe.db"]]
+                  "text": "服务与本机任务存储已就绪",
+                  "facts": [["下一步", "启动服务并验证账号回传"]]
                 },
                 {
                   "type": "file",
-                  "target": "目标主机",
+                  "target": "代理人 Skill 资料",
                   "entries": [
-                    ["+", "etc/systemd/system/cafe.service"],
-                    ["+", "etc/systemd/system/cafe-worker.service"],
-                    ["+", "etc/cafe/cafe.env"],
-                    ["+", "opt/cafe/skills/cafe-proxy/SKILL.md"],
-                    ["+", "opt/cafe/skills/cafe-proxy/references/应用研发流程.md"]
+                    ["+", "SKILL.md"],
+                    ["+", "参考资料/应用研发流程.md"]
                   ]
                 }
               ],
               "materials": [
                 {
-                  "title": "opt/cafe/skills/cafe-proxy/SKILL.md",
+                  "title": "SKILL.md",
                   "text": "# Cafe 代理人 · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据本次目标和参考资料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再编排本单任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。"
                 },
-                {"title": "opt/cafe/skills/cafe-proxy/references/应用研发流程.md", "ref": "研发流程"}
+                {"title": "参考资料/应用研发流程.md", "ref": "研发流程"}
               ]
             },
             {
@@ -430,11 +416,10 @@ globalThis.cafeTimelineData = {
               "description": "本机健康检查确认控制面能响应。执行账号的任务回传在后续试跑验证。",
               "changes": [
                 {
-                  "type": "terminal",
+                  "type": "status",
                   "target": "本机 / 控制面",
-                  "commands": [["安装脚本启动控制面后，用本机地址检查服务是否已响应。", "curl -fsS http://127.0.0.1:8787/healthz", "{\"ok\": true, \"service\": \"cafe\"}"]],
-                  "result": "已启动",
-                  "facts": [["监听地址", "127.0.0.1:8787"], ["健康检查", "通过"]]
+                  "text": "已收到本机健康检查的响应",
+                  "facts": []
                 }
               ]
             },
@@ -474,13 +459,9 @@ globalThis.cafeTimelineData = {
               "description": "安装 Agent 启动执行服务，服务加载时点 08 登记的默认配置01。",
               "changes": [
                 {
-                  "type": "terminal",
+                  "type": "status",
                   "target": "本机 / 执行服务",
-                  "commands": [
-                    ["载入已写好的账号与工作区配置，启动执行服务。", "sudo systemctl start cafe-worker.service", ""],
-                    ["检查执行服务当前是否处于活动状态。", "systemctl is-active cafe-worker.service", "active"]
-                  ],
-                  "result": "执行服务已运行",
+                  "text": "执行服务已运行并加载默认配置",
                   "facts": [["默认配置", "配置01"], ["默认账号", "codex2"]]
                 }
               ]
@@ -507,7 +488,7 @@ globalThis.cafeTimelineData = {
                   "type": "status",
                   "target": "团队访问 / Cafe 网页",
                   "text": "内网 HTTPS 入口可访问",
-                  "facts": [["首页", "https://cafe-demo.team.example"], ["后端", "本机 127.0.0.1:8787"]]
+                  "facts": [["首页", "https://cafe-demo.team.example"], ["后端", "本机 Cafe 服务"]]
                 }
               ]
             },
