@@ -1,0 +1,31 @@
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_38638aa5a18b14 10
+  s_a5107de38206bf::t_ef9da915b335f7 9
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_ec37c0eced798a 11
+设计/数据/专题.js
+  s_a5107de38206bf::t_feddd67955d8a7 11,185
+设计/数据/常识.js
+  s_a5107de38206bf::t_ef9da915b335f7 16
+  s_a5107de38206bf::t_95a95bbe31a392 3,5-10,14,17,21,23-26
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_38638aa5a18b14 51-54,960-961
+设计/README.md
+  s_a5107de38206bf::t_38638aa5a18b14 16,36,67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "941ce6bed1ba7e196ae422eb1112dde4d7a35029",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
