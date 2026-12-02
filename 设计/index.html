@@ -22,14 +22,14 @@
     <aside class="navigator" id="navigator" aria-labelledby="navigator-title">
       <header class="navigator-head">
         <h2 id="navigator-title">案例树</h2>
-        <span id="tree-hint">↑↓ 选择 · ←→ 展开或折叠</span>
+        <span id="tree-hint">↑↓ 遍历可见节点 · → 展开 · ← 收起</span>
         <label class="filter" id="filter" hidden>
           <span class="sr-only" id="filter-label">筛选</span>
           <input type="search" id="filter-input" aria-labelledby="filter-label" autocomplete="off">
         </label>
       </header>
       <div class="navigator-body" id="navigator-body">
-        <ul class="tree" id="case-tree" role="tree" aria-labelledby="navigator-title"></ul>
+        <ul class="tree" id="case-tree" role="tree" aria-labelledby="navigator-title" aria-describedby="tree-hint"></ul>
         <nav id="reference-nav" class="reference-nav" aria-labelledby="navigator-title" hidden></nav>
       </div>
     </aside>

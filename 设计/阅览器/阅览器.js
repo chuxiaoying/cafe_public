@@ -198,9 +198,10 @@ function visibleNodes(from = rootStory) {
     : [from];
 }
 
-function adjacent(direction) {
+function adjacent(direction, from = selectedCase) {
   const visible = visibleNodes();
-  return visible[visible.indexOf(selectedCase) + direction];
+  const index = visible.indexOf(from);
+  return index < 0 ? undefined : visible[index + direction];
 }
 
 function saveCase() {
@@ -349,14 +350,11 @@ tree.addEventListener("click", event => {
   selectCase(node, { focus: !mobile.matches, open: true });
 });
 
-tree.addEventListener("keydown", event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const node = nodes.get(event.target.closest(".tree-node")?.dataset.node);
-  if (!node) return;
+function handleTreeKey(event, node) {
   let target;
   switch (event.key) {
-    case "ArrowUp": target = adjacent(-1); break;
-    case "ArrowDown": target = adjacent(1); break;
+    case "ArrowUp": target = adjacent(-1, node); break;
+    case "ArrowDown": target = adjacent(1, node); break;
     case "Home": target = rootStory; break;
     case "End": target = visibleNodes().at(-1); break;
     case "ArrowRight":
@@ -373,6 +371,13 @@ tree.addEventListener("keydown", event => {
   }
   event.preventDefault();
   if (target) selectCase(target, { focus: true });
+  else if (!navigator.inert) node.item.focus({preventScroll: true});
+}
+
+tree.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const node = nodes.get(event.target.closest(".tree-node")?.dataset.node);
+  if (node) handleTreeKey(event, node);
 });
 
 function setDetailOpen(open) {
@@ -552,6 +557,11 @@ document.addEventListener("keydown", event => {
   }
   if (activeView !== "case" || event.defaultPrevented || event.altKey || event.ctrlKey ||
       event.metaKey || event.shiftKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.key.startsWith("Arrow") && !detail.classList.contains("is-open") &&
+      (event.target === document.body || event.target === caseTab)) {
+    handleTreeKey(event, selectedCase);
+    return;
+  }
   if (event.key === "ArrowUp" || event.key === "ArrowDown") {
     const move = adjacent(event.key === "ArrowUp" ? -1 : 1);
     if (move) selectCase(move);
