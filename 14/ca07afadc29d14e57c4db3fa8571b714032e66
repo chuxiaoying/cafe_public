@@ -1,0 +1,23 @@
+设计/案例-从委托到交付.html
+  s_a5107de38206bf::t_ef795d96587d22 114-132,1336-1365,1388-1402,1423,1425-1432,1436-1448,1470,1482-1483,1555-1556,1572
+设计/时间线设计与校验规则.md
+  s_a5107de38206bf::t_ef795d96587d22 11-12
+设计/案例-从委托到交付.数据.js
+  s_a5107de38206bf::t_ef795d96587d22 2194-2201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "14ca07afadc29d14e57c4db3fa8571b714032e66",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
