@@ -1,0 +1,55 @@
+设计/数据/术语.js
+  s_a5107de38206bf::t_f5ddc17e308a4b 12-14
+设计/数据/专题.js
+  s_a5107de38206bf::t_aa809fa1bfa0d9 11,180,229
+  s_a5107de38206bf::t_3957f1b509cd49 45,226-227,232-233,316,340,369
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_4677ddb263efde 9,44
+  s_a5107de38206bf::t_f5ddc17e308a4b 1,3,5,16
+设计/数据/常识.js
+  s_a5107de38206bf::t_f5ddc17e308a4b 28-30
+设计/工具/生成专题数据.js
+  s_a5107de38206bf::t_f5ddc17e308a4b 22
+设计/数据/案例.js
+  s_a5107de38206bf::t_f5ddc17e308a4b 6,446,448,452-453,459,490,611,616,739,2970
+设计/专题/运行观测与排障.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 8,15
+设计/README.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 9
+使用/README.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 3
+设计/专题/代理人Skill设计.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 9
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 3,13,43
+  s_a5107de38206bf::t_4677ddb263efde 22
+设计/专题/时间线设计与校验规则.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 29
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_4677ddb263efde 5
+  s_a5107de38206bf::t_f5ddc17e308a4b 9,15,50,54,59
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_eadcaf9aa4f85b 34,51,795-799,801
+设计/专题/多用户与任务隔离.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 5,7
+README.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 3,10,15,17
+使用/初始化执行机.md
+  s_a5107de38206bf::t_f5ddc17e308a4b 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "670f7468cf65d7f6c05e24cf0eb5d3253eaebb0d",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
