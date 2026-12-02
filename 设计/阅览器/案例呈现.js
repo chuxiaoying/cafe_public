@@ -580,29 +580,27 @@ function templateExpansion(changes, index) {
 }
 
 function attemptHandoff(columns, rows, index) {
-  const created = rows.find(([sign]) => sign === "+");
-  if (!created || !columns.includes("任务编号")) return null;
+  const created = rows.find(row => row[0] === "+" && row[columns.indexOf("事件") + 1] === "已启动 worker");
+  if (!created) return null;
   const current = Object.fromEntries(columns.map((key, i) => [key, created[i + 1]]));
+  current["状态"] = "运行中";
   const previous = new Map();
   for (const event of events.slice(0, index)) {
     for (const [form, name, fields, records] of event.changes) {
-      if (form !== "table" || name !== "运行记录表") continue;
-      for (const [sign, id, ...values] of records) {
-        if (sign === "-") {
-          previous.delete(id);
-          continue;
-        }
-        const attempt = previous.get(id) || { "运行编号": id };
-        for (const [i, value] of values.entries()) {
-          attempt[fields[i + 1]] = Array.isArray(value) ? value[1] : value;
-        }
-        previous.set(id, attempt);
+      if (form !== "table" || name !== "任务事件表" || !fields.includes("运行编号")) continue;
+      for (const row of records) {
+        const fact = Object.fromEntries(fields.map((key, i) => [key, row[i + 1]]));
+        const run = fact["运行编号"];
+        if (fact["任务编号"] !== current["任务编号"] || fact["验收编号"] !== current["验收编号"]) continue;
+        if (fact["事件"] === "已启动 worker") previous.set(run, fact);
+        const prior = previous.get(run);
+        if (!prior) continue;
+        if (fact["采用的要求版本"] !== undefined) prior["要求版本"] = fact["采用的要求版本"];
+        if (fact["退出结果"]) prior["状态"] = fact["退出结果"];
       }
     }
   }
-  const prior = [...previous.values()].filter(attempt => (
-    attempt["任务编号"] === current["任务编号"] && attempt["验收编号"] === current["验收编号"]
-  )).at(-1);
+  const prior = [...previous.values()].at(-1);
   if (!prior) return null;
   const newerRequirement = current["要求版本"] > (prior["要求版本"] || 1);
   if (!["已失败", "已中断"].includes(prior["状态"]) && !(prior["状态"] === "已完成" && newerRequirement)) return null;
@@ -637,7 +635,7 @@ function renderChanges(changes, index) {
     hunk.append(caption);
     if (form === "table") {
       const graph = location === "任务依赖表" ? dependencyGraph(after, changes, index) :
-        location === "运行记录表" ? attemptHandoff(before, after, index) : null;
+        location === "任务事件表" ? attemptHandoff(before, after, index) : null;
       if (graph) hunk.append(graph);
       const table = diffTable(before, after);
       if (before.length >= 5) {

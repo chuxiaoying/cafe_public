@@ -32,7 +32,8 @@ const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(e
 const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const previousTermRoutes = new Map([
   ["执行配置", termRoute("推理配置")],
-  ["执行记录表", termRoute("运行记录表")],
+  ["执行记录表", topicRoute("运行时与会话生命周期", "当前运行与任务事件")],
+  ["运行记录表", topicRoute("运行时与会话生命周期", "当前运行与任务事件")],
   ["交付候选版本", topicRoute("门禁与成果验收", "从验收到签收")],
   ["任务事件处理表", topicRoute("任务反馈与代理人决策", "事件与送达")],
   ["实例化", topicRoute("任务图与增量调度", "任务图怎样表达依赖")],
