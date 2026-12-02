@@ -218,7 +218,7 @@ function renderRuntime(process, session) {
   return card;
 }
 
-function renderOutcome(form, title, facts) {
+function renderOutcome(form, title, facts = []) {
   const result = element("div", "effect-result effect-" + form);
   result.append(element("p", "effect-result-title", title));
   if (facts.length) result.append(renderFacts(facts));
