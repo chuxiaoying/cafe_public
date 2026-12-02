@@ -1,0 +1,46 @@
+设计/数据/术语.js
+  s_a5107de38206bf::t_8de301f2a234ae 7,19,28-29
+设计/数据/案例.js
+  s_a5107de38206bf::t_8de301f2a234ae 25,1142,1148,1240,1242
+设计/专题/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_8de301f2a234ae 5,10-11,13
+设计/专题/任务图与增量调度.md
+  s_a5107de38206bf::t_8de301f2a234ae 22
+设计/专题/运行观测与排障.md
+  s_a5107de38206bf::t_f95433b6ae984a 9
+  s_a5107de38206bf::t_8de301f2a234ae 8
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_1f6e058306061d 49,100-107,881,886-888,890-899
+  s_a5107de38206bf::t_59b0d4e1cdcd51 206,1044,1070-1071,1086,1106-1107,1115,1117-1119,1147-1149
+设计/数据/专题.js
+  s_a5107de38206bf::t_6d78e4a73a2707 11,98,146,180,229
+  s_a5107de38206bf::t_38a9ac4e2ad857 340
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_8de301f2a234ae 9,28,42
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_8de301f2a234ae 10
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_1f6e058306061d 180,186-188
+  s_a5107de38206bf::t_f95433b6ae984a 102
+  s_a5107de38206bf::t_c81f19af763ff1 167,169-171
+设计/README.md
+  s_a5107de38206bf::t_8de301f2a234ae 46,51-52,56,58,60
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_8de301f2a234ae 22,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1ae47cc2631ba4874586bf5b36d5811c315fcab3",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

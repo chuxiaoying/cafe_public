@@ -1,0 +1,19 @@
+设计/案例-从委托到交付.html
+  s_50896df3f2e341::t_f93a83b985c743 429
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fde2c4f7f1f3cfb9eb93957d2c9959b386a3c497",
+  "prompts": {},
+  "sessions": {
+    "s_50896df3f2e341": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23414-42d0-76f2-b74a-c476f9008e11",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

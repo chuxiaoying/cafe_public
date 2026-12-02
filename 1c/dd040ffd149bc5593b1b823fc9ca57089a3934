@@ -1,0 +1,26 @@
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_e6ff0d42df205f 99-102,121,156-161,163,165-166,507,512,529,561,571,574-579,582-583,585-587,606-607
+  s_a5107de38206bf::t_5a120ac3a36639 162,164,580-581,584
+设计/README.md
+  s_a5107de38206bf::t_49d303406f5f8a 15
+  s_a5107de38206bf::t_e6ff0d42df205f 50
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_e6ff0d42df205f 157-158,160
+  s_a5107de38206bf::t_5a120ac3a36639 90,99-102,159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1cdd040ffd149bc5593b1b823fc9ca57089a3934",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

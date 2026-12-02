@@ -1,0 +1,26 @@
+设计/Git权限与交付.md
+  s_a5107de38206bf::t_7a5afa97418a56 27-28,30,32
+  s_a5107de38206bf::t_4dfd3f7b9a45aa 29,31
+设计/委托与任务上下文.md
+  s_a5107de38206bf::t_4dfd3f7b9a45aa 9
+  s_a5107de38206bf::t_7a5afa97418a56 11-15
+  s_a5107de38206bf::t_cfb15febf0b42f 10
+设计/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_7a5afa97418a56 21,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0564fbb907cbbaab3bccbffd57f6851470845c83",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

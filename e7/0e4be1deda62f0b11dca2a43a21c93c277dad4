@@ -1,0 +1,20 @@
+设计/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_d96dcf7aef6c01 21
+  s_a5107de38206bf::t_187e06bdd03eaf 23-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e70e4be1deda62f0b11dca2a43a21c93c277dad4",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

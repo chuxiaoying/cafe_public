@@ -1,0 +1,16 @@
+设计/数据/常识.js
+  h_c70aa1407e9daa 60
+设计/数据/术语.js
+  h_c70aa1407e9daa 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0ac9df5faa0085a04c58ffc9dfeb28b795d9c28f",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

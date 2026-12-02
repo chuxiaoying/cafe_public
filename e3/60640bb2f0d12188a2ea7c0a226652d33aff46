@@ -1,0 +1,32 @@
+设计/专题/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_7556d0404656f6 5-8,10-14
+  s_a5107de38206bf::t_8276d6740072a4 9
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_7556d0404656f6 17
+设计/数据/术语.js
+  s_a5107de38206bf::t_7556d0404656f6 17-18
+设计/数据/专题.js
+  s_a5107de38206bf::t_381deb6a1a9202 136
+  s_a5107de38206bf::t_bd5e436302edeb 11
+设计/数据/案例.js
+  s_a5107de38206bf::t_bd5e436302edeb 1397,1497,1574,1700,3033,3393,3651,3850,3926,4007,4076,4162
+  s_a5107de38206bf::t_7556d0404656f6 1125,2735-2737,2741-2742
+  s_a5107de38206bf::t_8276d6740072a4 2734
+  s_a5107de38206bf::t_5b0c83dee79ba2 2732-2733
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e360640bb2f0d12188a2ea7c0a226652d33aff46",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

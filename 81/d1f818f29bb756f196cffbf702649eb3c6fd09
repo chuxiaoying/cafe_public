@@ -1,0 +1,24 @@
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_2fa33bafec1218 20,24-25
+  s_a5107de38206bf::t_71ab5598e40049 26
+设计/数据/专题.js
+  s_a5107de38206bf::t_7bb3638000f86e 11
+设计/数据/案例.js
+  s_a5107de38206bf::t_931b86e370d4d6 713
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "81d1f818f29bb756f196cffbf702649eb3c6fd09",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

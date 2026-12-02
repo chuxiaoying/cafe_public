@@ -1,0 +1,23 @@
+设计/多用户与任务隔离.md
+  s_a5107de38206bf::t_5e0cb883d370ee 11
+  s_a5107de38206bf::t_5dc6eb8a38364d 12-13
+设计/资源调度与配置选择.md
+  s_a5107de38206bf::t_5dc6eb8a38364d 11-12,17-26
+  s_a5107de38206bf::t_c73c48d956738c 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "253269da785bf8f25ae6eb243de05015d598bb6f",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

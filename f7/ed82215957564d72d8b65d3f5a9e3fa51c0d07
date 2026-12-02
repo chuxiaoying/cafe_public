@@ -1,0 +1,32 @@
+设计/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_098820e31490a0 19-24,34
+  s_a5107de38206bf::t_2af1eb46308e95 31
+  s_a5107de38206bf::t_dfaf973eec3426 35
+设计/任务图与增量调度.md
+  s_a5107de38206bf::t_2af1eb46308e95 14
+  s_a5107de38206bf::t_098820e31490a0 15
+设计/恢复取消与收尾.md
+  s_a5107de38206bf::t_098820e31490a0 13-14,18
+设计/资源调度与配置选择.md
+  s_a5107de38206bf::t_098820e31490a0 26-27
+设计/一体机codex进程生命周期.md
+  s_a5107de38206bf::t_098820e31490a0 17
+  s_a5107de38206bf::t_2af1eb46308e95 21
+  s_a5107de38206bf::t_f6c9b38eee6b10 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f7ed82215957564d72d8b65d3f5a9e3fa51c0d07",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

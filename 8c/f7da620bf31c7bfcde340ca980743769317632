@@ -1,0 +1,27 @@
+设计/恢复取消与收尾.md
+  s_a5107de38206bf::t_d96dcf7aef6c01 15-26
+设计/委托与任务上下文.md
+  s_a5107de38206bf::t_d96dcf7aef6c01 9-15
+设计/门禁与成果验收.md
+  s_a5107de38206bf::t_d96dcf7aef6c01 15-17
+设计/Git权限与交付.md
+  s_a5107de38206bf::t_d96dcf7aef6c01 27-32
+设计/任务图与增量调度.md
+  s_a5107de38206bf::t_d96dcf7aef6c01 24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8cf7da620bf31c7bfcde340ca980743769317632",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

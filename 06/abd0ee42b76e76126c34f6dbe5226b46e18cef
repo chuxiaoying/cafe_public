@@ -1,0 +1,39 @@
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_e61f3d7d954dd6 15-16,24-25
+设计/README.md
+  s_a5107de38206bf::t_a5f6f0f3b94d5e 11,27,51-52
+设计/专题/任务图与增量调度.md
+  s_a5107de38206bf::t_916329ead9f4fa 5,9-10,18-19,22,26,30,34-36
+设计/专题/恢复取消与收尾.md
+  s_a5107de38206bf::t_e61f3d7d954dd6 9,34
+  s_a5107de38206bf::t_9e53937cb4f54d 13,17,19,29-30
+设计/专题/门禁与成果验收.md
+  s_a5107de38206bf::t_9e53937cb4f54d 5,13,15,24,28
+设计/数据/案例.js
+  s_a5107de38206bf::t_e61f3d7d954dd6 17,259,261,267,641,647,836,946,965,2078,2616,2622,2650,2663,3297,3504,3541,3669,4025,4179
+设计/数据/术语.js
+  s_a5107de38206bf::t_916329ead9f4fa 8
+  s_a5107de38206bf::t_a5f6f0f3b94d5e 14-15,27
+设计/专题/Git权限与交付.md
+  s_a5107de38206bf::t_e61f3d7d954dd6 29,31
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_a5f6f0f3b94d5e 33-42,764
+设计/数据/专题.js
+  s_a5107de38206bf::t_e61f3d7d954dd6 11,93,117,238,262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "06abd0ee42b76e76126c34f6dbe5226b46e18cef",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

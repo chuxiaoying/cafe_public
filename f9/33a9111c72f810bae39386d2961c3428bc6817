@@ -1,0 +1,18 @@
+设计/README.md
+  h_c70aa1407e9daa 13-14
+设计/阅览器/样式.css
+  h_c70aa1407e9daa 143,145
+设计/阅览器/阅览器.js
+  h_c70aa1407e9daa 419-433,435,467-477,519,531,587-589,599-628,637-640
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f933a9111c72f810bae39386d2961c3428bc6817",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

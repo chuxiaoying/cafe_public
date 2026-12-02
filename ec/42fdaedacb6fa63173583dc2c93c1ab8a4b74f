@@ -1,0 +1,36 @@
+设计/专题/Git权限与交付.md
+  s_a5107de38206bf::t_9300b4d4bfb8f6 12,30
+设计/专题/委托与任务上下文.md
+  s_a5107de38206bf::t_50f830bdfe6eb3 25
+设计/专题/时间线设计与校验规则.md
+  s_a5107de38206bf::t_b0741a3259c411 83
+设计/README.md
+  s_a5107de38206bf::t_b9ab9c59284b29 48,54
+设计/数据/专题.js
+  s_a5107de38206bf::t_8a167b34759381 64,122,129-133,253,277,364
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_b6e592b2aea91b 36
+设计/数据/案例.js
+  s_a5107de38206bf::t_ba3f25bfbc05c8 2550
+  s_a5107de38206bf::t_a10facc4bc5cfb 13,35,59,108,654,2345-2346,2359,2378-2380,2394,2473-2474,2477,2492,2510
+设计/专题/恢复取消与收尾.md
+  s_a5107de38206bf::t_1f28dfd6ad3ce4 5
+设计/专题/门禁与成果验收.md
+  s_a5107de38206bf::t_8a74a99231a50d 11,13,15-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ec42fdaedacb6fa63173583dc2c93c1ab8a4b74f",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+设计/门禁与成果验收.md
+  s_a5107de38206bf::t_170f7044629caf 16-17
+  s_a5107de38206bf::t_35a44f2ce4218a 15
+设计/恢复取消与收尾.md
+  s_a5107de38206bf::t_170f7044629caf 15-18,20,23-25
+  s_a5107de38206bf::t_35a44f2ce4218a 19
+设计/任务图与增量调度.md
+  s_a5107de38206bf::t_170f7044629caf 24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f456902ee4edbf99ce41062f6bf67195669b44c8",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

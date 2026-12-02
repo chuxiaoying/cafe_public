@@ -1,0 +1,32 @@
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_d2e0667474a8aa 211-254,941,969,1088-1095,1097-1100,1113,1118-1123,1128-1138,1206-1213
+  s_a5107de38206bf::t_1aa725db57e56e 1096
+设计/专题/时间线设计与校验规则.md
+  s_a5107de38206bf::t_db944901207776 43-44
+设计/数据/案例.js
+  s_a5107de38206bf::t_d2e0667474a8aa 212-215,3244
+设计/README.md
+  s_a5107de38206bf::t_db944901207776 20-21
+设计/阅览器/样式.css
+  s_a5107de38206bf::t_db944901207776 22-23,62-63,398-412
+设计/数据/专题.js
+  s_a5107de38206bf::t_2a3d055544ea49 369
+设计/阅览器/案例呈现.js
+  s_a5107de38206bf::t_db944901207776 442-443,516-518,567-568,577-578,582-584,627-629
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "24df3dd0d383a93fc4f3cf8bbf00ed350fdb9384",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+设计/README.md
+  s_a5107de38206bf::t_4a57609ef8d862 16
+设计/index.html
+  s_a5107de38206bf::t_4a57609ef8d862 26
+设计/阅览器/阅览器.js
+  s_a5107de38206bf::t_4a57609ef8d862 769,829-838,844
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "be7b547cd9cb2f861efd98d22e35aa7c0fe3996a",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+设计/数据/案例.js
+  s_a5107de38206bf::t_67e8fae236dc9c 388,391,393-394,398,400-401,407,410,419,462,464,491
+  s_a5107de38206bf::t_1fd9122e2f718e 421-422
+实现/README.md
+  s_a5107de38206bf::t_a7e06aa2bd8efa 3
+设计/工具/校验设计资料.js
+  s_a5107de38206bf::t_67e8fae236dc9c 11,84-86
+使用/README.md
+  s_a5107de38206bf::t_a7e06aa2bd8efa 3,13-14,37
+使用/初始化执行机.md
+  s_a5107de38206bf::t_a7e06aa2bd8efa 3,11,15,19
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_a7e06aa2bd8efa 3
+设计/数据/专题.js
+  s_a5107de38206bf::t_c71634828af13b 11
+设计/README.md
+  s_a5107de38206bf::t_a7e06aa2bd8efa 5
+README.md
+  s_a5107de38206bf::t_a7e06aa2bd8efa 10,13,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "af6ca552ad51030acae5f96ca45ebadcece2cdf2",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

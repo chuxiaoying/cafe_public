@@ -1,0 +1,23 @@
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_d251d4d845e978 20
+设计/数据/专题.js
+  s_a5107de38206bf::t_4aa4fb15e54b2f 11
+设计/数据/术语.js
+  s_a5107de38206bf::t_05fae8976ad69d 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a8c404585681a479512337016c6fd9294ad2bff9",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
