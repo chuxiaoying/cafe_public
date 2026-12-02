@@ -1,0 +1,34 @@
+设计/工具/生成专题数据.js
+  s_a5107de38206bf::t_7be322029a296e 22
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_c24014778611a5 11
+  s_a5107de38206bf::t_7be322029a296e 3,5,7,9,12,14
+设计/数据/专题.js
+  s_a5107de38206bf::t_16be5e62005b55 11
+  s_a5107de38206bf::t_ecdc77c50ce642 146,185,232,234,237-238,242-243
+设计/专题/资源调度与配置选择.md
+  s_a5107de38206bf::t_c46912380813d1 15
+  s_a5107de38206bf::t_7b7e4ef87f509e 22,26,28
+设计/数据/术语.js
+  s_a5107de38206bf::t_7be322029a296e 19
+设计/专题/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_a54049111e3d67 18
+设计/专题/工作流行为约定.md
+  s_a5107de38206bf::t_b2d6bddc926996 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5aaeb68515cf75be37284eb8e8c900def5427641",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
