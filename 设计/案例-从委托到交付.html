@@ -706,17 +706,19 @@ const initialTaskDependencies = [
   ["集成", "后端开发", "同一提交的接口用例通过"]
 ].map(([to, from, condition]) => [to, from, "逻辑接线", condition]);
 const frontendBranches = [
-  ["历史列表", "work/consult-history-list", "a41e730"],
-  ["历史详情", "work/consult-history-detail", "b57c821"],
-  ["问诊发起", "work/consult-start", "c6a9d42"],
-  ["问诊会话", "work/consult-session", "d73f458"]
+  ["历史列表", "work/consult-history-list", "a41e730bad255cc322ff94f9d411d16bccb2ee4f"],
+  ["历史详情", "work/consult-history-detail", "b57c8214ce841b8eddcf64eee4c53e50e0c9f68e"],
+  ["问诊发起", "work/consult-start", "c6a9d42249b7173d9bc982a341656adf8143386b"],
+  ["问诊会话", "work/consult-session", "d73f4583697e17b28e8d5eb2ff36c1233c7f281c"]
 ];
-const workBranches = [["后端", "work/consult-backend", "8c7d4e1"], ...frontendBranches];
-const [, retainedBranch, retainedOriginal] = frontendBranches[0];
-const retainedHead = "f40cd19";
 const backendCommit = "8c7d4e14270297de025f5923d9dad3b1cf4e0e32";
 const deliveryCommit = "e52a907f93b4521309745d91b1308f591237cd92";
-const integrationInputs = workBranches.map(([label, branch, commit]) => label + " " + commit).join("、");
+const workBranches = [["后端", "work/consult-backend", backendCommit], ...frontendBranches];
+const [, retainedBranch, retainedOriginalCommit] = frontendBranches[0];
+const retainedOriginal = retainedOriginalCommit.slice(0, 7);
+const retainedHead = "f40cd19";
+const integrationInputs = workBranches.map(([label, , commit]) => label + " " + commit.slice(0, 7)).join("、");
+const integrationManifest = workBranches.map(([label, , commit]) => "- " + label + " " + commit).join("\n");
 const prdPath = "委托材料/在线问诊 App PRD.md";
 const prdVersion = "在线问诊 PRD·第 1 版";
 const repoRef = "在线问诊 App 空仓库";
@@ -795,7 +797,7 @@ function completedExecution(id, config = "配置01") {
 
 function publishedPage(page) {
   const [, branch, commit] = frontendBranches.find(([label]) => label === page);
-  return ["branch", "代码托管库 / 页面工作分支", branch, [commit, "基于后端 8c7d4e1，页面用例通过"]];
+  return ["branch", "代码托管库 / 页面工作分支", branch, [commit.slice(0, 7), "基于后端 8c7d4e1，页面用例通过"]];
 }
 
 // 表级效果中的 "~" 表示更新，变动单元格使用 [旧值, 新值]。
@@ -1279,12 +1281,12 @@ const phases = [
       ["table", "执行记录表", ["执行编号", "任务编号", "执行者", "执行配置", "状态"], [["+", "执行21", "集成", "worker21", "配置01", "运行中"]]],
       startWorkerCodex("worker21", [["任务", "集成"], ["输入", "后端 8c7d4e1 与四个页面提交"]])
     ], "监视器按当前页面清单确认四页全部通过，并核对每条通过记录所验的提交，然后启动 worker21。", [
-      ["本次集成输入", integrationInputs]]],
+      ["本次集成输入摘要", integrationInputs]]],
     ["worker21", "登记交付候选版本", [
-      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "集成输入"], [["+", "事件20", "集成", "执行21", "登记交付候选", "delivery/consult-app", deliveryCommit, integrationInputs]]],
+      ["table", "任务事件表", ["事件编号", "任务编号", "执行编号", "事件", "分支", "提交", "集成输入"], [["+", "事件20", "集成", "执行21", "登记交付候选", "delivery/consult-app", deliveryCommit, ".cafe/集成输入.md"]]],
       ["file", "集成工作区", [["+", ".cafe/集成输入.md"]]]
-    ], "worker21 从后端 8c7d4e1 出发，按登记的提交合入四个页面分支，将输入清单一同提交。推送前登记候选 SHA、交付分支和输入清单。", [
-      [".cafe/集成输入.md", integrationInputs]]],
+    ], "worker21 从后端 8c7d4e1 出发，按登记的提交合入四个页面分支，将包含五笔完整提交身份的清单一同提交。", [
+      [".cafe/集成输入.md", integrationManifest]]],
     ["worker21", "推送交付候选提交", [
       ["branch", "代码托管库 / 交付分支", "delivery/consult-app", ["e52a907", "包含后端与四页实现"]],
       ["terminal", "集成工作区 / 推送", [["把候选提交推到本单指定的交付分支，供后续验收取用。", "git push origin HEAD:refs/heads/delivery/consult-app", "…\n * [new branch] HEAD -> delivery/consult-app"]], ["候选提交已推送", [["提交", "e52a907"]]]]
@@ -1314,10 +1316,7 @@ const phases = [
       ["terminal", "代码托管库 / 交付分支核对", [["查询远端交付分支当前指向的提交，核对执行21登记的候选。", "git ls-remote origin refs/heads/delivery/consult-app", deliveryCommit + "\trefs/heads/delivery/consult-app"]], ["远端候选与登记一致", [["提交", "e52a907"]]]]
     ], "监视器确认远端完整提交与事件20一致（界面简称 e52a907），为这笔候选提交登记集成验收。"],
     ["任务监视器", "核验候选确实合入全部交付输入", [
-      ["terminal", "集成验收 / 候选历史", [
-        ["取回候选提交和其中的输入清单。", "git fetch origin refs/heads/delivery/consult-app && git show e52a907:.cafe/集成输入.md", integrationInputs],
-        ["逐一检查登记的输入已进入候选历史，以历史列表提交为例。", "git merge-base --is-ancestor a41e730 e52a907 && printf '已包含\\n'", "已包含"]
-      ], ["清单匹配，全部五笔输入均已合入", [["候选提交", "e52a907"]]]],
+      ["status", "集成验收 / 候选历史", "清单中的五笔完整提交均已合入", [["候选提交", "e52a907"]]],
       ["table", "验收任务表", ["验收编号", "状态"], [["~", "集成验收", ["就绪", "通过"]]]],
       ["table", "任务表", ["任务编号", "状态"], [["~", "集成", ["待验收", "通过"]]]],
       ["table", "验收任务表", ["验收编号", "所属任务", "验收版本", "要求版本", "状态"], [
@@ -1382,7 +1381,7 @@ const phases = [
       ["branch", "代码托管库 / 页面工作分支", retainedBranch, [retainedHead, "从 " + retainedOriginal + " 追加提交，交付分支仍指向 e52a907"]]
     ], "用户签收后，仓库维护者先于 Cafe 的删除动作向列表页工作分支追加了一笔新提交。"],
     ["任务监视器", "清理已经集成的工作分支", [
-      ["status", "代码托管库 / 本单工作分支", "已清理", workBranches.filter(([, branch]) => branch !== retainedBranch).map(([, branch, commit]) => [branch, "原指向 " + commit])],
+      ["status", "代码托管库 / 本单工作分支", "已清理", workBranches.filter(([, branch]) => branch !== retainedBranch).map(([, branch, commit]) => [branch, "原指向 " + commit.slice(0, 7)])],
       ["status", "代码托管库 / " + retainedBranch, "拒绝删除，保留分支", [["预期分支头", retainedOriginal], ["实际分支头", retainedHead]]],
       ["table", "任务事件表", ["事件编号", "任务编号", "事件", "分支", "预期提交", "当前提交"], [
         ["+", "事件25", "CAFE-001", "收尾发现分支已推进", retainedBranch, retainedOriginal, retainedHead]
@@ -1485,7 +1484,7 @@ const resourceCase = [
       ],
       ["table", "代理人会话表", ["会话编号", "承载进程"], [["~", "代理人会话01", ["—", "代理人进程04"]]]],
       ["message", "代理人会话01 / 唤醒提示", "待处理事项", [["事件", "事件28"]]]
-    ], "配置02通过账号探测和会话恢复验证。Cafe 先让原会话使用可用名额。"],
+    ], "配置02可恢复原会话，所需 Skill 版本可取。Cafe 先分给原会话一个名额。"],
     ["代理人", "读取等待记录并回应用户", [
       ["chat", "值班交接对话", "刚才执行账号的额度用完了，提纲已经保存。备用账号已恢复，可以接着整理。"],
       ["table", "任务事件处理表", ["事件编号", "接收方", "状态"], [["~", "事件28", "代理人会话01", ["待领取", "已处理"]]]]
