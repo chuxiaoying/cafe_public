@@ -1,0 +1,21 @@
+设计/案例-从委托到交付.数据.js
+  s_a5107de38206bf::t_2ee5755ecb8644 533,982-983,995-996,1003,1009,1012-1013
+设计/任务反馈与代理人决策.md
+  s_a5107de38206bf::t_2ee5755ecb8644 36,38-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "047048cf9bd28e7bd30ad8e9b3ce2dcf4877dfa6",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
