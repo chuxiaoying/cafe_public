@@ -1,0 +1,22 @@
+实现/tests/test_appliance.py
+  s_795c187a26ad7a::t_35b5722e1f3581 2,112-132
+  s_795c187a26ad7a::t_6c7628f534dc33 1,3-111,133-643
+实现/开发与验收.md
+  s_795c187a26ad7a::t_6c7628f534dc33 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f988eea019d98c87b1c0aeef045963fc89c35f73",
+  "prompts": {},
+  "sessions": {
+    "s_795c187a26ad7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2326f-a962-7710-94cd-7b9551aa08cb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
