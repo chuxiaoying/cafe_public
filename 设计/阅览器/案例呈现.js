@@ -439,7 +439,8 @@ function dependencyGraph(rows, changes, index, title = "局部依赖图") {
     for (const [slotIndex, task] of ready.entries()) {
       const slot = element("div", "dependency-slot");
       const name = task.split("/");
-      const node = element("div", "dependency-node", name.at(-1));
+      const node = element("div", "dependency-node");
+      node.append(instanceLink(task, name.at(-1)));
       node.title = task;
       node.dataset.change = nodeSigns.get(task) || "";
       if (name.length > 1) node.append(element("small", "", name[0]));
@@ -512,7 +513,9 @@ function dependencyGraph(rows, changes, index, title = "局部依赖图") {
     const conditions = element("ul", "dependency-conditions");
     for (const {from, to, mode, condition} of edges) {
       const description = Array.isArray(condition) ? condition.join(" → ") : condition;
-      conditions.append(element("li", "", from + " → " + to + " · " + mode + " · " + description));
+      const item = element("li", "");
+      item.append(instanceLink(from), " → ", instanceLink(to), " · " + mode + " · " + description);
+      conditions.append(item);
     }
     graph.append(conditions);
   }
@@ -561,7 +564,8 @@ function templateExpansion(changes, index) {
       item.dataset.from = from;
       item.dataset.to = to;
       item.title = condition;
-      const node = element("strong", "", incoming ? from : to);
+      const node = element("strong", "");
+      node.append(instanceLink(incoming ? from : to));
       const link = element("span", "", "↓ " + mode);
       if (incoming) item.append(node, link);
       else item.append(link, node);
@@ -570,11 +574,14 @@ function templateExpansion(changes, index) {
     const group = element("div", "template-frame");
     const leaves = element("ul", "template-leaves");
     for (const task of children.get(template) || []) {
-      const item = element("li", "template-leaf diff-add", "+ " + task.split("/").at(-1));
+      const item = element("li", "template-leaf diff-add");
+      item.append("+ ", instanceLink(task, task.split("/").at(-1)));
       item.dataset.task = task;
       leaves.append(item);
     }
-    group.append(element("h4", "", "逻辑节点 · " + template), leaves);
+    const templateTitle = element("h4", "", "逻辑节点 · ");
+    templateTitle.append(instanceLink(template));
+    group.append(templateTitle, leaves);
     flow.append(linksTo, group, linksFrom);
     graph.append(element("figcaption", "", "新增物理节点与已有接线"), flow);
     diagrams.append(graph);
@@ -617,7 +624,9 @@ function attemptHandoff(columns, rows, index) {
     if (newerRequirement) node.append(element("span", "", "要求第 " + (attempt["要求版本"] || 1) + " 版"));
     route.append(node);
   }
-  graph.append(element("figcaption", "", current["任务编号"] + " · 前后两次运行"), route);
+  const caption = element("figcaption", "");
+  caption.append(instanceLink(current["任务编号"]), " · 前后两次运行");
+  graph.append(caption, route);
   return graph;
 }
 

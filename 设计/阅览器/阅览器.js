@@ -208,6 +208,50 @@ const glossaryGroups = cafeDesignTerms.map(group => group.showCaseTables
   ? { ...group, entries: [...group.entries, ...caseOnlyTables] }
   : group);
 
+const caseInstances = new Map();
+function addInstance(name, declaration) {
+  const key = name.toLowerCase();
+  if (!caseInstances.has(key)) caseInstances.set(key, declaration);
+  else if (caseInstances.get(key)?.hash !== declaration.hash) caseInstances.set(key, null);
+}
+
+for (const event of events) {
+  for (const name of event.declares ?? []) addInstance(name, event);
+  for (const [form, target, fields, records] of event.changes) {
+    if (form === "runtime") {
+      for (const [sign, name, facts] of [fields, records]) {
+        if (sign !== "+") continue;
+        addInstance(name, event);
+        const run = facts.find(([key]) => key === "运行编号")?.[1];
+        if (run) addInstance(run, event);
+      }
+    }
+    // 依赖行的两端引用已登记的任务。
+    if (form !== "table" || target === "任务依赖表") continue;
+    for (const [sign, name] of records) {
+      if (sign === "+" && typeof name === "string") addInstance(name, event);
+    }
+  }
+}
+for (const [id, { name = id, instance = name }] of Object.entries(actors)) {
+  const declaration = caseInstances.get(instance.toLowerCase());
+  if (declaration) {
+    addInstance(id, declaration);
+    addInstance(name, declaration);
+  }
+}
+
+function instanceLink(name, label = name) {
+  const declaration = caseInstances.get(name.toLowerCase());
+  if (!declaration) return element("span", "", label);
+  const link = element("a", "instance-link", label);
+  link.href = declaration.hash;
+  link.dataset.instance = name;
+  link.title = "查看声明 · " + declaration.action;
+  if (name !== label) link.setAttribute("aria-label", name + " · 查看声明");
+  return link;
+}
+
 const points = Object.fromEntries(Object.entries(stories.anchors).map(([id, { source, action }]) => {
   const matches = chapterEvents.get(source).filter(event => (event.id ?? event.action) === action);
   if (matches.length !== 1) throw new Error("无法定位故事时点：" + id);
@@ -894,7 +938,7 @@ function resolveViewHash(hash) {
   return hash;
 }
 
-function showView(requestedHash, { initial = false, fromHistory = false } = {}) {
+function showView(requestedHash, { initial = false, fromHistory = false, focusCase = false } = {}) {
   const hash = resolveViewHash(requestedHash);
   if (hash !== requestedHash) history.replaceState(null, "", hash);
   hideTerm();
@@ -922,7 +966,7 @@ function showView(requestedHash, { initial = false, fromHistory = false } = {}) 
     const node = (initial && (!hash || hash === saved.caseHash) ? nodes.get(saved.node) : undefined)
       ?? caseRoutes.get(hash) ?? selectedCase ?? rootStory;
     const open = initial ? Boolean(saved.detailOpen && node.hash === saved.node) : Boolean(hash && hash !== "#case");
-    const focus = (initial || fromHistory) && (!mobile.matches || !open);
+    const focus = (initial || fromHistory || focusCase) && (!mobile.matches || !open);
     selectCase(node, { focus, open, updateHash: false });
   } else {
     caseTab.href = caseHash || saved.caseHash || "#case";
@@ -1041,10 +1085,19 @@ const numberedTerms = new Map([
   ["代理人", "代理人 Agent"],
   ["代理人 agent", "代理人 Agent"],
 ]);
-const variants = [...new Set([...termLookup.keys(), ...caseTableLookup.keys(), ...knowledgeLookup.keys()])].sort((a, b) => b.length - a.length)
-  .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-const termsPattern = new RegExp([...numberedTerms.keys()].map(prefix => prefix + " ?[0-9]+").join("|") +
-  "|" + variants.join("|"), "gi");
+const escapePattern = word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const byLength = (left, right) => right.length - left.length;
+const variants = [...new Set([...termLookup.keys(), ...caseTableLookup.keys(), ...knowledgeLookup.keys()])]
+  .sort(byLength).map(escapePattern);
+const instanceNames = [...caseInstances].filter(([, declaration]) => declaration).map(([name]) => name).sort(byLength);
+const inlineInstances = instanceNames.filter(name => /[\d/]/.test(name)).map(escapePattern);
+const quotedInstances = instanceNames.map(escapePattern);
+const termsPattern = new RegExp([
+  "(?<=[「『“])(?:" + quotedInstances.join("|") + ")(?=[」』”])",
+  ...inlineInstances,
+  ...[...numberedTerms.keys()].map(prefix => prefix + " ?[0-9]+"),
+  ...variants,
+].join("|"), "gi");
 const tooltip = element("div", "term-tooltip");
 tooltip.id = "term-tooltip";
 tooltip.setAttribute("role", "tooltip");
@@ -1057,26 +1110,38 @@ function annotateTerms(root, omittedName) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const pieces = [];
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-    if (text.parentElement.closest("pre:not(.material-excerpt), code, .term-link, .knowledge-link, .sr-only")) continue;
+    if (text.parentElement.closest("pre:not(.material-excerpt), code, svg, .term-link, .knowledge-link, .instance-link, .sr-only")) continue;
     pieces.push(text);
   }
   for (const node of pieces) {
     const value = node.nodeValue;
+    const parent = node.parentElement;
+    const insideControl = parent.closest("a, button, [role=treeitem], .web-design-preview");
+    if (!insideControl && parent.closest("td, dd, .detail-meta") && caseInstances.get(value.toLowerCase())) {
+      node.replaceWith(instanceLink(value));
+      continue;
+    }
     const fragment = document.createDocumentFragment();
     let start = 0;
     for (const match of value.matchAll(termsPattern)) {
       const word = match[0].toLowerCase();
+      const begin = match.index;
+      const end = begin + match[0].length;
+      if (/^[a-z\d]/i.test(match[0]) && /[a-z\d_]/i.test(value[begin - 1] || "")) continue;
+      if (/[a-z\d]$/i.test(match[0]) && /[a-z\d_]/i.test(value[end] || "")) continue;
+      if (caseInstances.get(word)) {
+        if (!insideControl) {
+          fragment.append(value.slice(start, begin), instanceLink(match[0]));
+          start = end;
+        }
+        continue;
+      }
       const knowledge = knowledgeLookup.get(word);
       const entry = termLookup.get(word) ?? caseTableLookup.get(word) ??
         termsByName.get(numberedTerms.get(word.replace(/ ?[0-9]+$/, ""))) ?? knowledge;
       if (!entry) continue;
       const kind = entry === knowledge ? "knowledge" : "term";
-      const begin = match.index;
-      const end = begin + match[0].length;
       if (entry.name === omittedName) continue;
-      if (/^[a-z\d]/i.test(match[0]) && /[a-z\d_]/i.test(value[begin - 1] || "")) continue;
-      if (/[a-z\d]$/i.test(match[0]) && /[a-z\d_]/i.test(value[end] || "")) continue;
-      const insideControl = node.parentElement.closest("a, button, [role=treeitem], .web-design-preview");
       const link = element(insideControl ? "span" : "a", kind === "knowledge" ? "knowledge-link" : "term-link", match[0]);
       if (kind === "knowledge") {
         link.dataset.knowledge = entry.name;
@@ -1138,6 +1203,14 @@ document.addEventListener("focusout", event => {
 document.addEventListener("scroll", hideTerm, true);
 webDesignDialog.addEventListener("close", hideTerm);
 document.addEventListener("click", event => {
+  const instance = event.target.closest?.("a.instance-link");
+  if (instance && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    if (webDesignDialog.open) webDesignDialog.close();
+    if (location.hash !== instance.hash) history.pushState(null, "", instance.hash);
+    showView(instance.hash, { focusCase: true });
+    return;
+  }
   const term = event.target.closest?.(".term-link, .knowledge-link");
   if (!term) return;
   if (webDesignDialog.open && (term.tagName === "A" || event.metaKey || event.ctrlKey)) webDesignDialog.close();
