@@ -335,11 +335,17 @@ button:disabled { opacity: .4; cursor: default; }
   background: var(--rail); color: var(--active); text-decoration: none;
 }
 .glossary-references a:hover { border-color: var(--active-bg); background: var(--active-bg); }
-.glossary-article [data-glossary-target] {
+.glossary-article :is(h2, h3)[data-glossary-target] {
   background: var(--active-bg); color: var(--active-strong);
   outline: 1px solid color-mix(in srgb, var(--active) 32%, transparent); outline-offset: 4px;
   border-radius: 6px;
 }
+.glossary-entry[data-glossary-target] {
+  border-color: color-mix(in srgb, var(--active) 40%, var(--line));
+  background: color-mix(in srgb, var(--active-bg) 42%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--active), 0 0 0 2px color-mix(in srgb, var(--active) 14%, transparent), var(--shadow-soft);
+}
+.glossary-entry[data-glossary-target] h3 { color: var(--active-strong); }
 .term-link {
   color: var(--term); cursor: help; text-decoration: underline dotted; text-underline-offset: .22em;
   text-decoration-thickness: 1px; border-radius: 3px;

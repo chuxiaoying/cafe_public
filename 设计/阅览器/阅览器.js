@@ -524,16 +524,32 @@ function showGlossary(hash, keepNavFocus = false, scrollMode = "start") {
   position.textContent = "术语";
   detailBody.className = "detail-body reference-content";
   if (!detailBody.querySelector(".glossary-article")) detailBody.replaceChildren(buildGlossary());
-  detailBody.querySelector("[data-glossary-target]")?.removeAttribute("data-glossary-target");
   const target = activeReference && document.getElementById(decoded(hash.slice(1)));
+  const card = target?.closest(".glossary-entry");
+  for (const marked of detailBody.querySelectorAll("[data-glossary-target]")) marked.removeAttribute("data-glossary-target");
   if (target) {
-    target.dataset.glossaryTarget = "";
-    target.tabIndex = -1;
-    if (!keepNavFocus) target.focus({preventScroll: true});
-    if (scrollMode !== "none") target.scrollIntoView({block: scrollMode});
+    (card ?? target).dataset.glossaryTarget = "";
+    if (!keepNavFocus) {
+      target.tabIndex = -1;
+      target.focus({preventScroll: true});
+    }
+    if (scrollMode !== "none") revealReference(card ?? target, scrollMode);
   } else {
     detail.scrollTop = 0;
   }
+}
+
+function revealReference(element, mode) {
+  const barHeight = detail.querySelector(".detailbar")?.offsetHeight ?? 0;
+  const view = detail.getBoundingClientRect();
+  const top = view.top + barHeight + 14;
+  const bottom = view.bottom - 18;
+  const box = element.getBoundingClientRect();
+  let delta = 0;
+  if (box.height >= bottom - top) delta = box.top - top;
+  else if (mode === "start" || box.top < top) delta = box.top - top;
+  else if (box.bottom > bottom) delta = Math.min(box.bottom - bottom, box.top - top);
+  if (delta) detail.scrollTop += delta;
 }
 
 function showTopic(hash) {
