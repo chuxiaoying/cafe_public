@@ -3,7 +3,7 @@ globalThis.cafeTimelineData = {
   "summary": "Cafe 目标行为的案例。复杂规则见各动作引用的专题。",
   "overview": [
     {
-      "text": "Cafe 是供团队使用的常驻自治工作机。安装 Agent 确认谁需要账号和各自的登录名。Cafe 开户时就为每个账号建立独立的代理人会话。每人从自己的启用链接进入 Cafe 设置密码，再从首页选择账号登录。首次登录和以后登录都进入同一个会话。有消息或待办时，Cafe 用获准的 Agent 运行时启动代理人 Agent 进程。代理人 Agent 在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可接入多种 Agent 运行时，承接多个用户的多个独立总任务。本案例用 Codex 演示。"
+      "text": "Cafe 是供团队使用的常驻自治工作机。安装 Agent 确认谁需要账号和各自的登录名。Cafe 开户时就为每个账号建立独立的代理人会话。每人从自己的启用链接进入 Cafe 设置密码，再从首页选择账号登录。首次登录和以后登录都进入同一个会话。有消息或待办时，Cafe 用获准的 Agent 容器启动代理人 Agent 进程。代理人 Agent 在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可接入多种 Agent 容器，承接多个用户的多个独立总任务。本案例用 Codex 演示。"
     },
     {"heading": "架构与分工"},
     {
@@ -443,20 +443,20 @@ globalThis.cafeTimelineData = {
             },
             {
               "who": "安装 Agent",
-              "action": "登记运行时账号和默认推理配置",
+              "action": "登记 Codex 账号和默认推理配置",
               "id": "登记执行账号和默认配置",
-              "description": "安装 Agent 将三个账号登记到 Codex 运行时下，再按用户确认的顺序登记推理配置。",
+              "description": "安装 Agent 登记三个账号，标明它们用于 Codex，再按用户确认的顺序登记推理配置。",
               "changes": [
                 {
                   "type": "table",
-                  "target": "运行时账号表",
-                  "columns": ["账号标签", "Agent 运行时", "登录状态", "试跑结果", "用途"],
+                  "target": "Agent 容器账号表",
+                  "columns": ["账号标签", "Agent 容器", "登录状态", "试跑结果", "用途"],
                   "rows": [["+", "codex2", "Codex", "已登录", "待试跑", "默认账号"], ["+", "codex3", "Codex", "已登录", "待试跑", "候补账号"], ["+", "codex4", "Codex", "已登录", "待试跑", "候补账号"]]
                 },
                 {
                   "type": "table",
                   "target": "推理配置表",
-                  "columns": ["配置编号", "Agent 运行时", "运行时账号", "模型", "推理档位", "优先次序"],
+                  "columns": ["配置编号", "Agent 容器", "账号", "模型", "推理档位", "优先次序"],
                   "rows": [
                     ["+", "配置01", "Codex", "codex2", "gpt-5.6-terra", "low", 1],
                     ["+", "配置02", "Codex", "codex3", "gpt-5.6-terra", "low", 2],
@@ -487,7 +487,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {
                   "type": "table",
-                  "target": "运行时账号表",
+                  "target": "Agent 容器账号表",
                   "columns": ["账号标签", "试跑结果"],
                   "rows": [["~", "codex2", ["待试跑", "通过"]], ["~", "codex3", ["待试跑", "通过"]], ["~", "codex4", ["待试跑", "通过"]]]
                 }
@@ -608,12 +608,12 @@ globalThis.cafeTimelineData = {
                 {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
-                  "process": ["+", "代理人 Agent 进程01", [["状态", "运行中"], ["Agent 运行时", "Codex"], ["推理配置", "配置01"]]],
+                  "process": ["+", "代理人 Agent 进程01", [["状态", "运行中"], ["Agent 容器", "Codex"], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程01"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程01"]]]}
               ],
-              "topics": [{"title": "Agent 运行时与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
+              "topics": [{"title": "Agent 容器与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
             },
             {
               "who": "代理人",
@@ -736,7 +736,7 @@ globalThis.cafeTimelineData = {
                   "type": "status",
                   "target": "本次任务分配 / 领域建模",
                   "text": "已选推理配置",
-                  "facts": [["推理配置", "配置01"], ["Agent 运行时", "Codex"], ["运行时账号", "codex2"], ["本轮名额", "可用"]]
+                  "facts": [["推理配置", "配置01"], ["Agent 容器", "Codex"], ["账号", "codex2"], ["本轮名额", "可用"]]
                 }
               ],
               "topics": [{"title": "资源调度与配置选择", "href": "#topic/%E8%B5%84%E6%BA%90%E8%B0%83%E5%BA%A6%E4%B8%8E%E9%85%8D%E7%BD%AE%E9%80%89%E6%8B%A9"}]
@@ -2967,7 +2967,7 @@ globalThis.cafeTimelineData = {
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程04"]]]},
                 {"type": "message", "target": "代理人会话01 / 任务提醒", "text": "待处理事项", "facts": [["待办", "待办09"]]}
               ],
-              "topics": [{"title": "Agent 运行时与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
+              "topics": [{"title": "Agent 容器与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
             },
             {
               "who": "代理人",

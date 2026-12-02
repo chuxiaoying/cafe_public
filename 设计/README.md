@@ -6,7 +6,7 @@
 
 先看[案例树](index.html#case)了解一单工作怎么走完，再用[工作流行为约定](专题/工作流行为约定.md)查各方责任和共用规则。发生重启、更新任务图或取消时，从对应动作打开专题，核对继续工作的条件。
 
-「Agent 运行时」统称 Codex、Qoder、Claude Code 这类产品。案例用 Codex 演示安装和分配任务，怎样接入运行时并恢复工作见[Agent 运行时与会话生命周期](专题/运行时与会话生命周期.md)。
+[Agent 容器](index.html#term/Agent%20容器)统称 Codex、Qoder、Claude Code 这类产品。案例用 Codex 演示安装和分配任务，怎样接入 Agent 容器并恢复工作见[Agent 容器与会话生命周期](专题/运行时与会话生命周期.md)。
 
 ## 怎么读
 

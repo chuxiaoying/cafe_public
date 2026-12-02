@@ -31,6 +31,7 @@ const topicById = new Map(cafeDesignTopics.flatMap(group => group.topics.map(top
 const termsByName = new Map(cafeDesignTerms.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const knowledgeByName = new Map(cafeDesignKnowledge.flatMap(group => group.entries.map(entry => [entry.name, entry])));
 const previousTermRoutes = new Map([
+  ["Agent 运行时", termRoute("Agent 容器")],
   ["代理人", termRoute("代理人 Agent")],
   ["worker", termRoute("干活 Agent")],
   ["执行配置", termRoute("推理配置")],
@@ -47,6 +48,7 @@ const previousTermRoutes = new Map([
 ]);
 
 const previousTopicSections = new Map([
+  ["运行时与会话生命周期/cafe-与-agent-运行时的分工", topicRoute("运行时与会话生命周期", "cafe-与-agent-容器的分工")],
   ["代理人Skill设计/代理人怎样学会用-cafe-做事", topicRoute("代理人Skill设计", "代理人-agent-怎样学会用-cafe-做事")],
   ["任务反馈与代理人决策/改图后收到旧提问的答复", topicRoute("任务反馈与代理人决策", "任务图更新后收到旧提问的答复")],
   ["任务图与增量调度/改图与派工", topicRoute("任务图与增量调度", "更新任务图与分配任务")],
@@ -790,11 +792,13 @@ referenceNav.addEventListener("keydown", event => {
 function showView(hash, { initial = false } = {}) {
   const [section, name, heading] = hash.slice(1).split("/").map(decoded);
   // Move bookmarked entries with their definition when the catalog changes.
-  const updated = section === "topic" && name === "一体机codex进程生命周期" ? topicRoute("运行时与会话生命周期", heading)
-    : section === "term" && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
+  const topicName = name === "一体机codex进程生命周期" ? "运行时与会话生命周期" : name;
+  const previousReference = section === "term" || (section === "knowledge" && !knowledgeByName.has(name));
+  const updated = section === "topic" ? previousTopicSections.get(topicName + "/" + heading) ??
+    (topicName !== name ? topicRoute(topicName, heading) : undefined)
+    : previousReference && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
     : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
-    : section === "knowledge" && termsByName.has(name) ? termRoute(name)
-    : section === "topic" ? previousTopicSections.get(name + "/" + heading) : undefined;
+    : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
   if (updated) {
     history.replaceState(null, "", updated);
     hash = updated;
