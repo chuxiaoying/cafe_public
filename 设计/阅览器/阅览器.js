@@ -759,9 +759,10 @@ referenceNav.addEventListener("keydown", event => {
 });
 
 function showView(hash, { initial = false } = {}) {
-  const [section, name] = hash.slice(1).split("/").map(decoded);
+  const [section, name, heading] = hash.slice(1).split("/").map(decoded);
   // Move bookmarked entries with their definition when the catalog changes.
-  const updated = section === "term" && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
+  const updated = section === "topic" && name === "一体机codex进程生命周期" ? topicRoute("运行时与会话生命周期", heading)
+    : section === "term" && previousTermRoutes.has(name) ? previousTermRoutes.get(name)
     : section === "term" && knowledgeByName.has(name) ? knowledgeRoute(name)
     : section === "knowledge" && termsByName.has(name) ? termRoute(name) : undefined;
   if (updated) {

@@ -3,7 +3,7 @@ globalThis.cafeDesignKnowledge = [
     "title": "通用技术",
     "entries": [
       {"name": "Agent", "aliases": ["智能体"], "meaning": "由模型驱动、能调用工具完成任务的程序。"},
-      {"name": "Agent 运行时", "meaning": "运行 Agent 的底层程序，例如 Codex。", "topics": ["一体机codex进程生命周期"]},
+      {"name": "Agent 运行时", "meaning": "用模型驱动 Agent、承载它的会话并让它调用工具的程序，例如 Codex、Qoder、Claude Code。Cafe 用接入的运行时运行代理人或 worker。", "topics": ["运行时与会话生命周期"]},
       {"name": "模型", "meaning": "驱动 Agent 的语言模型。"},
       {"name": "推理", "meaning": "模型根据输入生成下一步动作的过程。"},
       {"name": "进程", "meaning": "操作系统里一次运行中的程序实例。"},
@@ -21,7 +21,9 @@ globalThis.cafeDesignKnowledge = [
   {
     "title": "开发工具",
     "entries": [
-      {"name": "Codex", "meaning": "OpenAI 的 Agent 运行时命令行工具。", "topics": ["一体机codex进程生命周期"]},
+      {"name": "Codex", "meaning": "OpenAI 的 Agent 运行时命令行工具。", "topics": ["运行时与会话生命周期"]},
+      {"name": "Qoder", "meaning": "面向软件开发的 Agent 运行时。", "topics": ["运行时与会话生命周期"]},
+      {"name": "Claude Code", "meaning": "面向软件开发的 Agent 运行时。", "topics": ["运行时与会话生命周期"]},
       {"name": "Git", "meaning": "分布式版本控制工具。"},
       {"name": "GitHub", "meaning": "托管 Git 仓库的在线服务。"},
       {"name": "提交 SHA", "aliases": ["SHA"], "meaning": "在 Git 中标识一笔提交的值。页面可以显示简称，需要精确核对时使用完整值。", "topics": ["Git权限与交付"]},
@@ -73,7 +75,7 @@ globalThis.cafeDesignKnowledge = [
     "title": "Cafe 补充说明",
     "entries": [
       {"name": "Cafe CLI", "meaning": "Cafe 的命令行入口，代理人通过它提交委托、更新任务图和读取反馈。", "topics": ["工作流行为约定"]},
-      {"name": "当前进程", "meaning": "代理人会话记录中指向正在运行该会话的进程的字段。", "topics": ["一体机codex进程生命周期"]},
+      {"name": "当前进程", "meaning": "代理人会话记录中指向正在运行该会话的进程的字段。", "topics": ["运行时与会话生命周期"]},
       {"name": "本机进程名额", "meaning": "同一台机器可同时占用的进程上限。", "topics": ["资源调度与配置选择"]},
       {"name": "账号并发名额", "meaning": "同一账号可同时进行的推理上限。", "topics": ["资源调度与配置选择"]},
       {"name": "运行观测", "meaning": "回查任务运行、进程和资源状态的记录。", "topics": ["运行观测与排障"]},

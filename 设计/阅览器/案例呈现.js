@@ -43,7 +43,7 @@ function changeArguments(change) {
       return [type, target, change.columns, rows];
     }
     case "file": return [type, target, change.entries];
-    case "codex": return [type, target, change.process, change.session];
+    case "runtime": return [type, target, change.process, change.session];
     case "terminal": return [type, target, change.commands, [change.result, change.facts]];
     case "chat": return [type, target, change.text];
     case "status":
@@ -129,7 +129,7 @@ function renderMaterial(material, textTag, graphId) {
   }
 }
 
-const effectLabels = { table: "数据表", file: "文件", codex: "Codex", terminal: "终端命令", status: "状态", message: "消息", branch: "仓库状态" };
+const effectLabels = { table: "数据表", file: "文件", runtime: "进程与会话", terminal: "终端命令", status: "状态", message: "消息", branch: "仓库状态" };
 const tableChanges = {
   "+": ["diff-add", "新增"],
   "-": ["diff-remove", "移除"],
@@ -195,22 +195,22 @@ function renderFacts(facts) {
   return list;
 }
 
-function renderCodexNode(container, label, [sign, id, facts]) {
-  const heading = element("p", "codex-node-heading");
-  heading.append(element("span", "codex-node-kind", label), element("strong", "codex-node-id", id));
+function renderRuntimeNode(container, label, [sign, id, facts]) {
+  const heading = element("p", "runtime-node-heading");
+  heading.append(element("span", "runtime-node-kind", label), element("strong", "runtime-node-id", id));
   if (sign) {
     const [style, action] = tableChanges[sign];
-    const marker = element("span", "codex-change " + style, sign + " " + action);
+    const marker = element("span", "runtime-change " + style, sign + " " + action);
     heading.append(marker);
   }
   container.append(heading, renderFacts(facts));
 }
 
-function renderCodex(process, session) {
-  const card = element("div", "codex-process");
-  const nestedSession = element("div", "codex-session");
-  renderCodexNode(card, "进程", process);
-  renderCodexNode(nestedSession, "Agent 会话", session);
+function renderRuntime(process, session) {
+  const card = element("div", "runtime-process");
+  const nestedSession = element("div", "runtime-session");
+  renderRuntimeNode(card, "进程", process);
+  renderRuntimeNode(nestedSession, "Agent 会话", session);
   card.append(nestedSession);
   return card;
 }
@@ -651,7 +651,7 @@ function renderChanges(changes, index) {
       }
     }
     if (form === "file") hunk.append(diffFiles(before, events[index].materials));
-    if (form === "codex") hunk.append(renderCodex(before, after));
+    if (form === "runtime") hunk.append(renderRuntime(before, after));
     if (form === "terminal") hunk.append(renderTerminal(before), renderOutcome("terminal-result", ...after));
     if (form === "chat") hunk.append(diffChat(index, location));
     if (form === "status" || form === "message") hunk.append(renderOutcome(form, before, after));

@@ -57,7 +57,7 @@
   .diff-hunk[data-effect="branch"] { --effect-head: #faeaf0; --effect-line: #dcbac8; --effect-ink: #803e58; }
   .diff-hunk[data-effect="chat"] { --effect-head: #f8eee5; --effect-line: #dfc7b6; --effect-ink: #794630; }
   .diff-hunk[data-effect="terminal"] { --effect-head: #e8edf3; --effect-line: #b9c3d0; --effect-ink: #3a465b; }
-  .diff-hunk[data-effect="codex"] {
+  .diff-hunk[data-effect="runtime"] {
     --effect-head: #18291f; --effect-line: #355442; --effect-ink: #a2e4a7;
     background: #101813;
   }
@@ -105,22 +105,22 @@
   .effect-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; margin: 6px 0 0; }
   .effect-facts dt { color: var(--muted); }
   .effect-facts dd { margin: 0; overflow-wrap: anywhere; }
-  .codex-process { padding: 11px 13px 13px; color: #b3eab7; font-family: ui-monospace, "Menlo", "PingFang SC", monospace; }
-  .codex-process .effect-facts dt, .codex-node-kind { color: #9aae9f; }
-  .codex-process .diff-cell-old, .codex-process .diff-cell-arrow { color: #a1aea7; }
-  .codex-process .diff-cell-new { color: #b8f7a0; }
-  .codex-session {
+  .runtime-process { padding: 11px 13px 13px; color: #b3eab7; font-family: ui-monospace, "Menlo", "PingFang SC", monospace; }
+  .runtime-process .effect-facts dt, .runtime-node-kind { color: #9aae9f; }
+  .runtime-process .diff-cell-old, .runtime-process .diff-cell-arrow { color: #a1aea7; }
+  .runtime-process .diff-cell-new { color: #b8f7a0; }
+  .runtime-session {
     position: relative; margin: 10px 0 0 5px; padding-inline-start: 20px;
   }
-  .codex-session::before {
+  .runtime-session::before {
     content: ""; position: absolute; inset: -9px auto auto 0; width: 13px; height: calc(9px + .76em);
     border-inline-start: 1px solid #70a982; border-bottom: 1px solid #70a982;
   }
-  .codex-node-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
-  .codex-node-id { color: #d2f9cb; font-size: .95rem; overflow-wrap: anywhere; }
-  .codex-change { padding: 0 5px; border-radius: 3px; font-size: .76rem; font-weight: 650; }
-  .codex-change.diff-add { background: #203b28; color: #baf1b4; }
-  .codex-change.diff-update { background: #383523; color: #efd494; }
+  .runtime-node-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
+  .runtime-node-id { color: #d2f9cb; font-size: .95rem; overflow-wrap: anywhere; }
+  .runtime-change { padding: 0 5px; border-radius: 3px; font-size: .76rem; font-weight: 650; }
+  .runtime-change.diff-add { background: #203b28; color: #baf1b4; }
+  .runtime-change.diff-update { background: #383523; color: #efd494; }
   .terminal-transcript {
     padding: 10px 12px; background: #1e2530; color: #dfe7f3;
     font: .84rem/1.55 ui-monospace, "Menlo", "PingFang SC", monospace;

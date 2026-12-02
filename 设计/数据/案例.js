@@ -3,7 +3,7 @@ globalThis.cafeTimelineData = {
   "summary": "Cafe 目标行为的案例。复杂规则见各动作引用的专题。",
   "overview": [
     {
-      "text": "Cafe 是供团队使用的常驻自治工作机。安装 Agent 确认谁需要账号和各自的登录名。Cafe 开户时就为每个账号建立独立的代理人会话。每人从自己的启用链接进入 Cafe 设置密码，再从首页选择账号登录。首次登录和以后登录都进入同一个会话。Cafe 在收到用户消息或需要代理人处理的事件时按需启动 Codex。代理人在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可承接多个用户的多个总任务。各总任务彼此独立，共享获准使用的 Codex 账号与本机名额。"
+      "text": "Cafe 是供团队使用的常驻自治工作机。安装 Agent 确认谁需要账号和各自的登录名。Cafe 开户时就为每个账号建立独立的代理人会话。每人从自己的启用链接进入 Cafe 设置密码，再从首页选择账号登录。首次登录和以后登录都进入同一个会话。有消息或待办时，Cafe 用获准的 Agent 运行时启动代理人进程。代理人在一体机上调用 Cafe CLI 提交总任务、调整要求并取得交付结果。同一台 Cafe 可接入多种 Agent 运行时，承接多个用户的多个独立总任务。本案例用 Codex 演示。"
     },
     {"heading": "架构与分工"},
     {
@@ -14,7 +14,7 @@ globalThis.cafeTimelineData = {
         },
         {
           "term": "监视器推进任务图",
-          "meaning": "任务板（taskboard）记录任务图、讨论、决定和验收结果。每个总任务有一个任务监视器，按依赖和门禁判断就绪，再资源可用时，再按策略选一组推理配置，把就绪任务交给 Codex worker，记录实际输入与配置。任务板关联每次运行与负责的 worker，worker 据此回报进展、成果或阻塞。监视器确认下游依赖与门禁均已满足后，把该任务标为就绪。同一叶子任务可以重试，每次交给 worker 时都记新的运行编号。正常轮询和重启恢复都以任务板上的当前计划及未完成事项为依据。"
+          "meaning": "任务板（taskboard）记录任务图、讨论、决定和验收结果。每个总任务有一个任务监视器，按依赖和门禁判断就绪，资源满足时按策略选一组推理配置，把任务交给 worker，并记录实际输入与配置。任务板关联每次运行与负责的 worker，worker 据此回报进展、成果或阻塞。同一叶子任务可以重试，每次交给 worker 时都记新的运行编号。正常轮询和重启恢复都以任务板上的当前计划及未完成事项为依据。"
         },
         {
           "term": "工程依据可读取的记录采取动作",
@@ -416,7 +416,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "Cafe 服务",
               "action": "启动本机控制面",
-              "description": "本机健康检查确认控制面能响应。后续试跑再核对 Codex 账号能否回传结果。",
+              "description": "本机健康检查确认控制面能响应。后续试跑再验证已接入的推理配置能否回传结果。",
               "changes": [
                 {
                   "type": "status",
@@ -436,24 +436,24 @@ globalThis.cafeTimelineData = {
             },
             {
               "who": "安装 Agent",
-              "action": "登记 Codex 账号和默认推理配置",
+              "action": "登记运行时账号和默认推理配置",
               "id": "登记执行账号和默认配置",
-              "description": "安装 Agent 登记三个账号和用户确认的使用顺序。",
+              "description": "安装 Agent 将三个账号登记到 Codex 运行时下，再按用户确认的顺序登记推理配置。",
               "changes": [
                 {
                   "type": "table",
-                  "target": "Codex 账号表",
-                  "columns": ["账号标签", "登录状态", "接入自检", "用途"],
-                  "rows": [["+", "codex2", "已登录", "待试跑", "默认账号"], ["+", "codex3", "已登录", "待试跑", "候补账号"], ["+", "codex4", "已登录", "待试跑", "候补账号"]]
+                  "target": "运行时账号表",
+                  "columns": ["账号标签", "Agent 运行时", "登录状态", "接入自检", "用途"],
+                  "rows": [["+", "codex2", "Codex", "已登录", "待试跑", "默认账号"], ["+", "codex3", "Codex", "已登录", "待试跑", "候补账号"], ["+", "codex4", "Codex", "已登录", "待试跑", "候补账号"]]
                 },
                 {
                   "type": "table",
                   "target": "推理配置表",
-                  "columns": ["配置编号", "Codex 账号", "模型", "推理档位", "优先次序"],
+                  "columns": ["配置编号", "Agent 运行时", "运行时账号", "模型", "推理档位", "优先次序"],
                   "rows": [
-                    ["+", "配置01", "codex2", "gpt-5.6-terra", "low", 1],
-                    ["+", "配置02", "codex3", "gpt-5.6-terra", "low", 2],
-                    ["+", "配置03", "codex4", "gpt-5.6-terra", "low", 3]
+                    ["+", "配置01", "Codex", "codex2", "gpt-5.6-terra", "low", 1],
+                    ["+", "配置02", "Codex", "codex3", "gpt-5.6-terra", "low", 2],
+                    ["+", "配置03", "Codex", "codex4", "gpt-5.6-terra", "low", 3]
                   ]
                 }
               ]
@@ -476,11 +476,11 @@ globalThis.cafeTimelineData = {
               "who": "Cafe 服务",
               "action": "用三个 Codex 账号试跑任务",
               "id": "验证三个执行账号可以跑任务",
-              "description": "Cafe 用三个账号各试跑一次只读任务，确认每份结果都回到了任务板。",
+              "description": "Cafe 按登记的三组推理配置各试跑一次只读任务，确认每份结果都回到了任务板。",
               "changes": [
                 {
                   "type": "table",
-                  "target": "Codex 账号表",
+                  "target": "运行时账号表",
                   "columns": ["账号标签", "接入自检"],
                   "rows": [["~", "codex2", ["待试跑", "通过"]], ["~", "codex3", ["待试跑", "通过"]], ["~", "codex4", ["待试跑", "通过"]]]
                 }
@@ -594,18 +594,19 @@ globalThis.cafeTimelineData = {
             },
             {
               "who": "Cafe 服务",
-              "action": "启动 Codex 处理首条消息",
-              "description": "用户发来首条消息后，Cafe 启动代理人进程01，接入开户时已建立的会话，先给代理人加载已安装的 Skill，再交给它首条消息与委托材料。",
+              "action": "启动代理人进程处理首条消息",
+              "id": "启动 Codex 处理首条消息",
+              "description": "用户发来首条消息后，Cafe 用配置01启动代理人进程01，接入开户时已建立的会话，先加载指定版本的 Skill，再交给它首条消息与委托材料。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
-                  "process": ["+", "代理人进程01", [["状态", "运行中"], ["用途", "托管代理人"]]],
+                  "process": ["+", "代理人进程01", [["状态", "运行中"], ["Agent 运行时", "Codex"], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人进程01"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程01"]]]}
               ],
-              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "#topic/%E4%B8%80%E4%BD%93%E6%9C%BAcodex%E8%BF%9B%E7%A8%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
+              "topics": [{"title": "Agent 运行时与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
             },
             {
               "who": "代理人",
@@ -727,7 +728,7 @@ globalThis.cafeTimelineData = {
                   "type": "status",
                   "target": "本轮派工 / 领域建模",
                   "text": "已选推理配置",
-                  "facts": [["推理配置", "配置01"], ["Codex 账号", "codex2"], ["本轮名额", "可用"]]
+                  "facts": [["推理配置", "配置01"], ["Agent 运行时", "Codex"], ["运行时账号", "codex2"], ["本轮名额", "可用"]]
                 }
               ],
               "topics": [{"title": "资源调度与配置选择", "href": "#topic/%E8%B5%84%E6%BA%90%E8%B0%83%E5%BA%A6%E4%B8%8E%E9%85%8D%E7%BD%AE%E9%80%89%E6%8B%A9"}]
@@ -745,7 +746,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行01", "建模", "worker01", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker01", [["状态", "运行中"], ["运行编号", "运行01"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话01", [["状态", "运行中"], ["所属运行", "运行01"], ["任务", "领域建模"]]]
@@ -779,7 +780,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/领域模型.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行01", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker01", [["状态", ["运行中", "已退出"]], ["运行编号", "运行01"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话01", [["状态", ["运行中", "已完成"]], ["所属运行", "运行01"]]]
@@ -800,7 +801,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行02", "建模", "验收01", "worker02", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker02", [["状态", "运行中"], ["运行编号", "运行02"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话02", [["状态", "运行中"], ["所属运行", "运行02"], ["任务", "领域建模门禁验收"], ["输入", "《领域模型》v1、PRD 和验收要求"]]]
@@ -822,7 +823,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行02", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker02", [["状态", ["运行中", "已退出"]], ["运行编号", "运行02"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话02", [["状态", ["运行中", "已完成"]], ["所属运行", "运行02"]]]
@@ -856,7 +857,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行03", "动线", "worker03", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker03", [["状态", "运行中"], ["运行编号", "运行03"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话03", [["状态", "运行中"], ["所属运行", "运行03"], ["任务", "页面动线设计"], ["输入", "《领域模型》v1、PRD 与操作指南"]]]
@@ -883,7 +884,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "页面设计/页面动线.md"], ["+", "页面设计/页面清单.json"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行03", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker03", [["状态", ["运行中", "已退出"]], ["运行编号", "运行03"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话03", [["状态", ["运行中", "已完成"]], ["所属运行", "运行03"]]]
@@ -911,7 +912,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行04", "动线", "验收02", "worker04", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker04", [["状态", "运行中"], ["运行编号", "运行04"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话04", [["状态", "运行中"], ["所属运行", "运行04"], ["任务", "页面动线门禁验收"], ["输入", "《页面动线》v1、《页面清单》v1"]]]
@@ -932,7 +933,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行04", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker04", [["状态", ["运行中", "已退出"]], ["运行编号", "运行04"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话04", [["状态", ["运行中", "已完成"]], ["所属运行", "运行04"]]]
@@ -998,7 +999,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行05", "页面设计/历史详情", "worker05", "配置01", 1, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker05", [["状态", "运行中"], ["运行编号", "运行05"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话05", [["状态", "运行中"], ["所属运行", "运行05"], ["任务", "历史详情页设计"], ["页面标识", "history-detail"]]]
@@ -1019,7 +1020,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行06", "服务设计", "worker06", "配置01", 1, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker06", [["状态", "运行中"], ["运行编号", "运行06"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话06", [["状态", "运行中"], ["所属运行", "运行06"], ["任务", "领域服务设计"]]]
@@ -1039,7 +1040,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行07", "页面设计/问诊发起", "worker07", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker07", [["状态", "运行中"], ["运行编号", "运行07"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话07", [["状态", "运行中"], ["所属运行", "运行07"], ["任务", "问诊发起页设计"], ["页面标识", "consult-start"]]]
@@ -1059,7 +1060,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行08", "页面设计/问诊会话", "worker08", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker08", [["状态", "运行中"], ["运行编号", "运行08"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话08", [["状态", "运行中"], ["所属运行", "运行08"], ["任务", "问诊会话页设计"], ["页面标识", "consult-session"]]]
@@ -1079,7 +1080,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行09", "页面设计/历史列表", "worker09", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker09", [["状态", "运行中"], ["运行编号", "运行09"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话09", [["状态", "运行中"], ["所属运行", "运行09"], ["任务", "历史列表页设计"], ["页面标识", "history-list"]]]
@@ -1147,7 +1148,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/问诊发起.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行07", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker07", [["状态", ["运行中", "已退出"]], ["运行编号", "运行07"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话07", [["状态", ["运行中", "已完成"]], ["所属运行", "运行07"]]]
@@ -1175,7 +1176,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/问诊会话.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行08", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker08", [["状态", ["运行中", "已退出"]], ["运行编号", "运行08"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话08", [["状态", ["运行中", "已完成"]], ["所属运行", "运行08"]]]
@@ -1203,7 +1204,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/历史列表.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行09", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker09", [["状态", ["运行中", "已退出"]], ["运行编号", "运行09"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话09", [["状态", ["运行中", "已完成"]], ["所属运行", "运行09"]]]
@@ -1349,7 +1350,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/页面/历史详情.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行05", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker05", [["状态", ["运行中", "已退出"]], ["运行编号", "运行05"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话05", [["状态", ["运行中", "已完成"]], ["所属运行", "运行05"]]]
@@ -1377,7 +1378,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/领域服务.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行06", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker06", [["状态", ["运行中", "已退出"]], ["运行编号", "运行06"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话06", [["状态", ["运行中", "已完成"]], ["所属运行", "运行06"]]]
@@ -1451,7 +1452,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行10", "数据库设计", "worker10", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker10", [["状态", "运行中"], ["运行编号", "运行10"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话10", [["状态", "运行中"], ["所属运行", "运行10"], ["任务", "数据库设计"], ["输入", "《领域服务设计》v1"]]]
@@ -1477,7 +1478,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/数据库.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行10", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker10", [["状态", ["运行中", "已退出"]], ["运行编号", "运行10"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话10", [["状态", ["运行中", "已完成"]], ["所属运行", "运行10"]]]
@@ -1528,7 +1529,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行11", "接口设计", "worker11", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker11", [["状态", "运行中"], ["运行编号", "运行11"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话11", [["状态", "运行中"], ["所属运行", "运行11"], ["任务", "接口设计"], ["输入", "四页设计、领域服务设计与数据库设计"]]]
@@ -1554,7 +1555,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "设计/接口约定.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行11", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker11", [["状态", ["运行中", "已退出"]], ["运行编号", "运行11"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话11", [["状态", ["运行中", "已完成"]], ["所属运行", "运行11"]]]
@@ -1605,7 +1606,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行12", "页面用例", "worker12", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker12", [["状态", "运行中"], ["运行编号", "运行12"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话12", [["状态", "运行中"], ["所属运行", "运行12"], ["任务", "页面用例设计"], ["输入", "四页设计与接口约定"]]]
@@ -1626,7 +1627,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行13", "接口用例", "worker13", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker13", [["状态", "运行中"], ["运行编号", "运行13"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话13", [["状态", "运行中"], ["所属运行", "运行13"], ["任务", "接口用例设计"], ["输入", "接口约定与领域服务规则"]]]
@@ -1652,7 +1653,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "测试设计/页面用例.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行12", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker12", [["状态", ["运行中", "已退出"]], ["运行编号", "运行12"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话12", [["状态", ["运行中", "已完成"]], ["所属运行", "运行12"]]]
@@ -1680,7 +1681,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "测试设计/接口用例.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行13", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker13", [["状态", ["运行中", "已退出"]], ["运行编号", "运行13"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话13", [["状态", ["运行中", "已完成"]], ["所属运行", "运行13"]]]
@@ -1746,7 +1747,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行14", "后端开发", "worker14", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker14", [["状态", "运行中"], ["运行编号", "运行14"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话14", [["状态", "运行中"], ["所属运行", "运行14"], ["任务", "后端开发"], ["输入", "服务及数据库设计、接口约定与接口用例"]]]
@@ -1852,7 +1853,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行14", ["运行中", "已失败"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker14", [["状态", ["运行中", "已退出"]], ["运行编号", "运行14"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话14", [["状态", ["运行中", "已结束"]], ["所属运行", "运行14"]]]
@@ -1874,7 +1875,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行15", "后端开发", "worker15", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker15", [["状态", "运行中"], ["运行编号", "运行15"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话15", [["状态", "运行中"], ["所属运行", "运行15"], ["任务", "修复发送重试"], ["输入", "已有代码、失败用例和复现步骤"]]]
@@ -1971,7 +1972,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行15", ["待核对", "已中断"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker15", [["状态", ["运行中", "已退出"]], ["运行编号", "运行15"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话15", [["状态", ["运行中", "已中断"]], ["所属运行", "运行15"]]]
@@ -2025,7 +2026,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行16", "后端开发", "worker16", "配置02", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker16", [["状态", "运行中"], ["运行编号", "运行16"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话16", [["状态", "运行中"], ["所属运行", "运行16"], ["任务", "接手原后端任务"], ["接续提交", "8c7d4e1"]]]
@@ -2057,7 +2058,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行16", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker16", [["状态", ["运行中", "已退出"]], ["运行编号", "运行16"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话16", [["状态", ["运行中", "已完成"]], ["所属运行", "运行16"]]]
@@ -2104,7 +2105,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行17", "前端开发/历史列表", "worker17", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker17", [["状态", "运行中"], ["运行编号", "运行17"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话17", [["状态", "运行中"], ["所属运行", "运行17"], ["任务", "历史列表页开发"], ["输入", "后端 8c7d4e1、列表页设计及用例"]]]
@@ -2124,7 +2125,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行18", "前端开发/历史详情", "worker18", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker18", [["状态", "运行中"], ["运行编号", "运行18"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话18", [["状态", "运行中"], ["所属运行", "运行18"], ["任务", "历史详情页开发"], ["输入", "后端 8c7d4e1、详情页设计及用例"]]]
@@ -2144,7 +2145,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行19", "前端开发/问诊发起", "worker19", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker19", [["状态", "运行中"], ["运行编号", "运行19"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话19", [["状态", "运行中"], ["所属运行", "运行19"], ["任务", "问诊发起页开发"], ["输入", "后端 8c7d4e1、发起页设计及用例"]]]
@@ -2164,7 +2165,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行20", "前端开发/问诊会话", "worker20", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker20", [["状态", "运行中"], ["运行编号", "运行20"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话20", [["状态", "运行中"], ["所属运行", "运行20"], ["任务", "问诊会话页开发"], ["输入", "后端 8c7d4e1、会话页设计及用例"]]]
@@ -2197,7 +2198,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行17", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker17", [["状态", ["运行中", "已退出"]], ["运行编号", "运行17"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话17", [["状态", ["运行中", "已完成"]], ["所属运行", "运行17"]]]
@@ -2231,7 +2232,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行18", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker18", [["状态", ["运行中", "已退出"]], ["运行编号", "运行18"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话18", [["状态", ["运行中", "已完成"]], ["所属运行", "运行18"]]]
@@ -2265,7 +2266,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行19", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker19", [["状态", ["运行中", "已退出"]], ["运行编号", "运行19"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话19", [["状态", ["运行中", "已完成"]], ["所属运行", "运行19"]]]
@@ -2299,7 +2300,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行20", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker20", [["状态", ["运行中", "已退出"]], ["运行编号", "运行20"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话20", [["状态", ["运行中", "已完成"]], ["所属运行", "运行20"]]]
@@ -2324,7 +2325,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行21", "集成", "worker21", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker21", [["状态", "运行中"], ["运行编号", "运行21"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话21", [["状态", "运行中"], ["所属运行", "运行21"], ["任务", "集成"], ["输入", "后端 8c7d4e1 与四个页面提交"]]]
@@ -2403,13 +2404,13 @@ globalThis.cafeTimelineData = {
                   "facts": []
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker21", [["状态", ["运行中", "已退出"]], ["运行编号", "运行21"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话21", [["状态", ["运行中", "已中断"]], ["所属运行", "运行21"]]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程01", [["状态", ["运行中", "已退出"]], ["用途", "托管代理人"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程01", "—"]]]]
@@ -2512,7 +2513,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行22", "CAFE-001", "验收03", "worker22", "配置01", 2, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker22", [["状态", "运行中"], ["运行编号", "运行22"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话22", [["状态", "运行中"], ["所属运行", "运行22"], ["任务", "整体验收"], ["输入", "交付候选版本 e52a907、PRD 与验收要求"]]]
@@ -2539,7 +2540,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的交付目录", "entries": [["+", "交付/体验版-e52a907.zip"], ["+", "交付/复验步骤.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行22", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker22", [["状态", ["运行中", "已退出"]], ["运行编号", "运行22"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话22", [["状态", ["运行中", "已完成"]], ["所属运行", "运行22"]]]
@@ -2578,7 +2579,7 @@ globalThis.cafeTimelineData = {
               "description": "事件23登记后，Cafe 启动代理人进程02，沿用代理人会话01的 Skill 版本，恢复原会话并提示读取交付结果。此时 user01 还没有登录。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["+", "代理人进程02", [["状态", "运行中"], ["用途", "托管代理人"]]],
                   "session": [
@@ -2766,7 +2767,7 @@ globalThis.cafeTimelineData = {
               "description": "签收登记完毕，代理人会话01没有可立即处理的输入。空闲保留时间到期后，Cafe 结束进程02。用户再次发消息时仍进入原会话。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程02", [["状态", ["运行中", "已退出"]], ["用途", "托管代理人"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程02", "—"]]]]
@@ -2780,7 +2781,7 @@ globalThis.cafeTimelineData = {
     },
     {
       "id": "resource",
-      "title": "Codex 账号额度耗尽",
+      "title": "账号额度耗尽",
       "phases": [
         {
           "title": "额度耗尽与暂停",
@@ -2810,7 +2811,7 @@ globalThis.cafeTimelineData = {
               "description": "会话01有新消息，Cafe 恢复原会话。此时配置01可用。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["+", "代理人进程03", [["状态", "运行中"], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人进程03"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
@@ -2865,7 +2866,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行23", "整理值班说明", "worker23", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker23", [["状态", "运行中"], ["运行编号", "运行23"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话23", [["状态", "运行中"], ["所属运行", "运行23"], ["任务", "整理值班说明"], ["输入", "团队值班清单·第 1 版"]]]
@@ -2893,7 +2894,7 @@ globalThis.cafeTimelineData = {
                 {"type": "status", "target": "账号健康 / codex3", "text": "临时速率受限", "facts": [["配置", "配置02"], ["后续动作", "按重试时间退避"]]},
                 {"type": "status", "target": "账号健康 / codex4", "text": "授权失效", "facts": [["配置", "配置03"], ["后续动作", "等待维护人员重新授权"]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程03", [["状态", ["运行中", "已退出"]], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程03", "—"]]]]
@@ -2910,7 +2911,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行23", ["运行中", "已中断"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker23", [["状态", ["运行中", "已退出"]], ["运行编号", "运行23"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话23", [["状态", ["运行中", "已中断"]], ["所属运行", "运行23"]]]
@@ -2937,7 +2938,7 @@ globalThis.cafeTimelineData = {
               "changes": [
                 {"type": "status", "target": "账号健康 / codex3", "text": "可用这个账号安排新一轮推理", "facts": [["配置", "配置02"], ["验证结果", "重试时间已到，短任务通过"]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["+", "代理人进程04", [["状态", "运行中"], ["推理配置", "配置02"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人进程04"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
@@ -2945,14 +2946,14 @@ globalThis.cafeTimelineData = {
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程04"]]]},
                 {"type": "message", "target": "代理人会话01 / 唤醒提示", "text": "待处理事项", "facts": [["事件", "事件28"]]}
               ],
-              "topics": [{"title": "一体机 Codex 进程生命周期", "href": "#topic/%E4%B8%80%E4%BD%93%E6%9C%BAcodex%E8%BF%9B%E7%A8%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
+              "topics": [{"title": "Agent 运行时与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
             },
             {
               "who": "代理人",
               "action": "读取等待记录并回应用户",
               "description": "代理人通过 CLI 读取事件28和当前资源状态，向用户更新进展。该轮结束后释放推理名额。",
               "changes": [
-                {"type": "chat", "target": "值班交接对话", "text": "刚才用的 Codex 账号额度用完了，提纲已经保存。备用账号已恢复，可以接着整理。"},
+                {"type": "chat", "target": "值班交接对话", "text": "刚才用的账号额度用完了，提纲已经保存。备用账号已恢复，可以接着整理。"},
                 {
                   "type": "table",
                   "target": "任务事件处理表",
@@ -2974,7 +2975,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行24", "整理值班说明", "worker24", "配置02", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker24", [["状态", "运行中"], ["运行编号", "运行24"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话24", [["状态", "运行中"], ["所属运行", "运行24"], ["任务", "整理值班说明"], ["接续材料", "接续/值班交接提纲.md"]]]
@@ -3013,7 +3014,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "本次任务的成果目录", "entries": [["+", "交付/值班交接.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行24", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker24", [["状态", ["运行中", "已退出"]], ["运行编号", "运行24"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话24", [["状态", ["运行中", "已完成"]], ["所属运行", "运行24"]]]
@@ -3084,7 +3085,7 @@ globalThis.cafeTimelineData = {
               "description": "没有可立即处理的新输入，空闲时间到期后退出进程。会话和已验收文档可继续查阅。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程04", [["状态", ["运行中", "已退出"]], ["推理配置", "配置02"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程04", "—"]]]]
@@ -3165,14 +3166,14 @@ globalThis.cafeTimelineData = {
               "description": "两个账户各有待处理消息。Cafe 按会话归属分别启动进程，每个进程只收到自己的输入。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["+", "代理人进程05", [["状态", "运行中"], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人进程05"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人进程05"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["+", "代理人进程06", [["状态", "运行中"], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话02", [["所属用户", "user02"], ["当前进程", ["—", "代理人进程06"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
@@ -3250,7 +3251,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行25", "复核手册", "worker25", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker25", [["状态", "运行中"], ["运行编号", "运行25"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话25", [["状态", "运行中"], ["所属运行", "运行25"], ["任务", "复核手册"], ["输入", "本单授权的手册和复核清单"]]]
@@ -3271,7 +3272,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行26", "整理会议资料", "worker26", "配置01", "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker26", [["状态", "运行中"], ["运行编号", "运行26"], ["推理配置", "配置01"]]],
                   "session": ["+", "worker 会话26", [["状态", "运行中"], ["所属运行", "运行26"], ["任务", "整理会议资料"], ["输入", "本单授权的会议资料和清单"]]]
@@ -3330,7 +3331,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-004 的成果目录", "entries": [["+", "接续/会议资料草稿.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行26", ["运行中", "已中断"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker26", [["状态", ["运行中", "已退出"]], ["运行编号", "运行26"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话26", [["状态", ["运行中", "已中断"]], ["所属运行", "运行26"]]]
@@ -3373,7 +3374,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-003 的成果目录", "entries": [["+", "交付/手册复核.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行25", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker25", [["状态", ["运行中", "已退出"]], ["运行编号", "运行25"], ["推理配置", "配置01"]]],
                   "session": ["~", "worker 会话25", [["状态", ["运行中", "已完成"]], ["所属运行", "运行25"]]]
@@ -3444,14 +3445,14 @@ globalThis.cafeTimelineData = {
               "description": "两条会话继续各自保存。进程退出后，用户仍能查看各自的任务和会话记录。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程05", [["状态", ["运行中", "已退出"]], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程05", "—"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["代理人进程05", "—"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程06", [["状态", ["运行中", "已退出"]], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话02", [["所属用户", "user02"], ["当前进程", ["代理人进程06", "—"]]]]
@@ -3495,7 +3496,7 @@ globalThis.cafeTimelineData = {
               "description": "此前会话已经保存，Cafe 用可用的配置01接续用户的交互。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["+", "代理人进程07", [["状态", "运行中"], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人进程07"]], ["已加载 Skill", "Cafe 代理人 Skill · 第 1 版"]]]
@@ -3592,7 +3593,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行27", "手册内容/入组页", "worker27", "配置02", 1, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker27", [["状态", "运行中"], ["运行编号", "运行27"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话27", [["状态", "运行中"], ["所属运行", "运行27"], ["任务", "手册内容/入组页"], ["输入", "入组页要点"], ["要求版本", 1]]]
@@ -3605,7 +3606,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行28", "手册内容/交接页", "worker28", "配置02", 1, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker28", [["状态", "运行中"], ["运行编号", "运行28"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话28", [["状态", "运行中"], ["所属运行", "运行28"], ["任务", "手册内容/交接页"], ["输入", "交接页要点"], ["要求版本", 1]]]
@@ -3632,7 +3633,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "正文/入组页.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行27", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker27", [["状态", ["运行中", "已退出"]], ["运行编号", "运行27"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话27", [["状态", ["运行中", "已完成"]], ["所属运行", "运行27"]]]
@@ -3688,7 +3689,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行29", "手册样式/入组页", "worker29", "配置02", 1, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker29", [["状态", "运行中"], ["运行编号", "运行29"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话29", [["状态", "运行中"], ["所属运行", "运行29"], ["任务", "手册样式/入组页"], ["输入", "入组页正文·第 1 版"], ["要求版本", 1]]]
@@ -3783,7 +3784,7 @@ globalThis.cafeTimelineData = {
                 },
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行29", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker29", [["状态", ["运行中", "已退出"]], ["运行编号", "运行29"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话29", [["状态", ["运行中", "已完成"]], ["所属运行", "运行29"]]]
@@ -3805,7 +3806,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行30", "手册样式/入组页", "worker30", "配置02", 2, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker30", [["状态", "运行中"], ["运行编号", "运行30"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话30", [["状态", "运行中"], ["所属运行", "运行30"], ["任务", "手册样式/入组页"], ["输入", "已验收正文、旧版样式稿、黑白打印要求"], ["要求版本", 2]]]
@@ -3831,7 +3832,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "正文/交接页.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行28", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker28", [["状态", ["运行中", "已退出"]], ["运行编号", "运行28"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话28", [["状态", ["运行中", "已完成"]], ["所属运行", "运行28"]]]
@@ -3881,7 +3882,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行31", "手册样式/交接页", "worker31", "配置02", 1, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker31", [["状态", "运行中"], ["运行编号", "运行31"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话31", [["状态", "运行中"], ["所属运行", "运行31"], ["任务", "手册样式/交接页"], ["输入", "交接页正文·第 1 版"], ["要求版本", 1]]]
@@ -3907,7 +3908,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "样式/入组页.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行30", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker30", [["状态", ["运行中", "已退出"]], ["运行编号", "运行30"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话30", [["状态", ["运行中", "已完成"]], ["所属运行", "运行30"]]]
@@ -3957,7 +3958,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行32", "打印稿/入组页", "worker32", "配置02", 2, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker32", [["状态", "运行中"], ["运行编号", "运行32"], ["推理配置", "配置02"]]],
                   "session": ["+", "worker 会话32", [["状态", "运行中"], ["所属运行", "运行32"], ["任务", "打印稿/入组页"], ["输入", "入组页样式·第 2 版"], ["要求版本", 2]]]
@@ -3983,7 +3984,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "打印/入组页打印稿.html"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行32", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker32", [["状态", ["运行中", "已退出"]], ["运行编号", "运行32"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话32", [["状态", ["运行中", "已完成"]], ["所属运行", "运行32"]]]
@@ -4057,7 +4058,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "样式/交接页.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行31", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker31", [["状态", ["运行中", "已退出"]], ["运行编号", "运行31"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话31", [["状态", ["运行中", "已完成"]], ["所属运行", "运行31"]]]
@@ -4113,7 +4114,7 @@ globalThis.cafeTimelineData = {
                   "rows": [["+", "运行33", "汇编手册", "worker33", "配置02", 2, "运行中"]]
                 },
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["+", "worker33", [["状态", "运行中"], ["运行编号", "运行33"], ["推理配置", "配置02"]]],
                   "session": [
@@ -4143,7 +4144,7 @@ globalThis.cafeTimelineData = {
                 {"type": "file", "target": "CAFE-005 的成果目录", "entries": [["+", "交付/团队手册汇编.md"]]},
                 {"type": "table", "target": "运行记录表", "columns": ["运行编号", "状态"], "rows": [["~", "运行33", ["运行中", "已完成"]]]},
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / worker 进程",
                   "process": ["~", "worker33", [["状态", ["运行中", "已退出"]], ["运行编号", "运行33"], ["推理配置", "配置02"]]],
                   "session": ["~", "worker 会话33", [["状态", ["运行中", "已完成"]], ["所属运行", "运行33"]]]
@@ -4219,7 +4220,7 @@ globalThis.cafeTimelineData = {
               "description": "原会话及交付材料留存。",
               "changes": [
                 {
-                  "type": "codex",
+                  "type": "runtime",
                   "target": "本机 / 代理人",
                   "process": ["~", "代理人进程07", [["状态", ["运行中", "已退出"]], ["推理配置", "配置01"]]],
                   "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["代理人进程07", "—"]]]]
