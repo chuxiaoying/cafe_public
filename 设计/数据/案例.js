@@ -394,7 +394,7 @@ globalThis.cafeTimelineData = {
               "who": "安装 Agent",
               "action": "安装 Cafe 一体机",
               "id": "安装 Cafe 执行机",
-              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，同时把第 1 版代理人 Agent Skill 与参考流程放进 Cafe，供代理人会话开工时使用。",
+              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，同时放入第 1 版代理人 Agent Skill。",
               "changes": [
                 {
                   "type": "status",
@@ -406,17 +406,15 @@ globalThis.cafeTimelineData = {
                   "type": "file",
                   "target": "代理人 Agent Skill 资料",
                   "entries": [
-                    ["+", "SKILL.md"],
-                    ["+", "参考资料/应用研发流程.md"]
+                    ["+", "SKILL.md"]
                   ]
                 }
               ],
               "materials": [
                 {
                   "title": "SKILL.md",
-                  "text": "# Cafe 代理人 Agent · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据本次目标和参考资料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再制定本次委托的任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。"
-                },
-                {"title": "参考资料/应用研发流程.md", "ref": "研发流程"}
+                  "text": "# Cafe 代理人 Agent · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据用户这次的目标和材料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再制定本次委托的任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。"
+                }
               ],
               "topics": [{"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
             },
@@ -619,7 +617,7 @@ globalThis.cafeTimelineData = {
             {
               "who": "代理人",
               "action": "提议先确认研发流程",
-              "description": "代理人 Agent 查团队资料库。这是从零开发到交付的委托，目前没有已确认的适用 SOP。它参考随包提供的应用研发流程，结合 PRD 起草十步方案，请用户确认。",
+              "description": "代理人 Agent 查团队资料库，确认没有适用于这次从零开发到交付的 SOP。它根据用户给出的 PRD、空仓库和体验版目标，按设计、测试与开发之间的依赖拟出十步草案，请用户确认。",
               "changes": [{"type": "chat", "target": "委托对话", "text": "这单要从空仓库做到能试用。开工前，我们先定一下每一步要用什么、交什么、怎么验。我根据你的需求拟了十步，你看看。"}],
               "materials": [{"title": "十步研发 SOP 草案", "ref": "研发流程"}],
               "topics": [{"title": "给代理人 Agent 的 Skill", "href": "#topic/%E4%BB%A3%E7%90%86%E4%BA%BASkill%E8%AE%BE%E8%AE%A1"}]
