@@ -743,7 +743,7 @@ function showTopic(hash) {
   if (activeReference) {
     const topic = activeReference;
     const tools = element("div", "article-tools");
-    tools.append(element("p", "", topic.description), linkTo("查看 Markdown", "./" + topic.source));
+    tools.append(element("p", "", topic.description), linkTo("查看 Markdown", "../" + topic.source));
     const article = element("article", "topic-article");
     article.innerHTML = topic.html;
     const title = article.querySelector("h1");

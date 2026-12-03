@@ -52,12 +52,12 @@ function readerLink(href, id) {
   const heading = separator < 0 ? "" : href.slice(separator + 1);
   if (!path) return topicHash(id, heading);
   const resolved = posix.normalize(posix.join("专题", path));
-  if (resolved === "index.html") return heading ? "#" + heading : "#case";
+  if (resolved === "阅览器/index.html") return heading ? "#" + heading : "#case";
   if (resolved.startsWith("专题/") && resolved.endsWith(".md")) {
     const topicId = posix.basename(resolved, ".md");
     return topicHash(topicId, heading);
   }
-  return resolved + (heading ? "#" + heading : "");
+  return posix.relative("/设计/阅览器", posix.join("/设计", resolved)) + (heading ? "#" + heading : "");
 }
 
 function renderTopic(markdown, id, links, prose, warnings) {

@@ -75,7 +75,7 @@ test("实例出生点不能晚于首次引用，后续登记不改变它", async
   });
   const wrong = "#chapter-installation";
   const birth = "#action/installation/用户/确认两人的登录名";
-  await edit(directory, topic, text => text + `\n[user01](../index.html${wrong})\n`);
+  await edit(directory, topic, text => text + `\n[user01](../阅览器/index.html${wrong})\n`);
   fails(run(directory, "--check"), /「user01」的链接应指向其出生点.*确认两人的登录名/);
   await edit(directory, topic, text => text.replace(wrong, birth));
   const generation = run(directory);
@@ -95,10 +95,10 @@ test("手工声明需要在原动作展示实例", async t => {
 test("错误词条目标、省略表字和已移除的入口都会失败", async t => {
   const directory = await fixture(t);
   await edit(directory, topic, text => text + "\n" +
-    "[任务表](../index.html#term/任务事件表)\n\n" +
-    "[任务事件](../index.html#term/任务事件表)\n\n" +
-    "[任务事件表](../index.html#term/不存在的词条)\n\n" +
-    "[分支头](../index.html#knowledge/分支头)\n");
+    "[任务表](../阅览器/index.html#term/任务事件表)\n\n" +
+    "[任务事件](../阅览器/index.html#term/任务事件表)\n\n" +
+    "[任务事件表](../阅览器/index.html#term/不存在的词条)\n\n" +
+    "[分支头](../阅览器/index.html#knowledge/分支头)\n");
   fails(run(directory, "--check"), /应写作「任务事件表」，实际写作「任务表」/,
     /应写作「任务事件表」，实际写作「任务事件」/, /无法定位 term\/不存在的词条/, /无法定位 knowledge\/分支头/);
 });
@@ -121,7 +121,7 @@ test("只在定义、别名、代码或链接地址里出现的术语仍然未�
   const plainText = run(directory, "--check");
   fails(plainText, /「只在代码里的设计词」没有在案例或专题中以全名显式链接到词条/);
   assert.doesNotMatch(plainText.stderr, /「只在代码里的设计词」没有在案例或专题中以全名引用/);
-  await writeFile(join(directory, topic), original + "\n引用[只在代码里的设计词](../index.html#term/只在代码里的设计词)。\n");
+  await writeFile(join(directory, topic), original + "\n引用[只在代码里的设计词](../阅览器/index.html#term/只在代码里的设计词)。\n");
   const generation = run(directory);
   assert.equal(generation.status, 0, generation.stderr);
   assert.equal(run(directory, "--check").status, 0);
@@ -133,13 +133,13 @@ test("显式术语引用须来自案例或专题且链接文字是全名", async
   const href = "#term/" + name;
   const material = "备用测试材料";
   await editData(directory, terms, data => data[0].entries.push({ name, meaning: "用于验证术语链接的计入条件。" }));
-  await edit(directory, "设计/README.md", text => text + `\n[${name}](index.html${href})\n`);
-  await edit(directory, topic, text => text + `\n本节提到${name}。\n\n[测试词](../index.html${href})\n`);
+  await edit(directory, "设计/README.md", text => text + `\n[${name}](阅览器/index.html${href})\n`);
+  await edit(directory, topic, text => text + `\n本节提到${name}。\n\n[测试词](../阅览器/index.html${href})\n`);
   await editData(directory, example, data => {
     data.sharedMaterials[material] = { type: "reference", text: "这份材料起初没有在案例被使用。", links: [{ title: name, href }] };
   });
   fails(run(directory, "--check"), /实际写作「测试词」/, /「案例链接测试词」没有在案例或专题中以全名显式链接到词条/);
-  await edit(directory, topic, text => text.replace(`\n\n[测试词](../index.html${href})\n`, "\n"));
+  await edit(directory, topic, text => text.replace(`\n\n[测试词](../阅览器/index.html${href})\n`, "\n"));
   await editData(directory, example, data => {
     const action = data.chapters[0].phases[0].events[0];
     action.materials = [...(action.materials ?? []), { title: material, ref: material }];

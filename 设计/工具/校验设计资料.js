@@ -181,12 +181,12 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
   if (problems.length) return problems;
   const { overview, stories, actors, chapters, sharedMaterials, views } = caseData;
   const topics = new Map(groups.flatMap(group => group.topics.map(topic => [topic.id, topic])));
-  const reader = new URL("index.html", design);
+  const reader = new URL("阅览器/index.html", design);
   let readerHtml;
   try {
     readerHtml = await readFile(reader, "utf8");
   } catch (error) {
-    if (error.code === "ENOENT") return ["找不到设计阅览器 index.html"];
+    if (error.code === "ENOENT") return ["找不到设计阅览器 阅览器/index.html"];
     throw error;
   }
   const templates = new Set([...readerHtml.matchAll(/<template\b[^>]*\sid\s*=\s*["']([^"']+)["']/gi)]
@@ -321,7 +321,7 @@ export async function checkDesign(design, groups, topicLinks, prose, sources) {
     let url;
     let fragment;
     try {
-      url = new URL(href, reader);
+      url = new URL(href, context === "README.md" ? design : reader);
       fragment = decodeURIComponent(url.hash.slice(1));
     } catch {
       problems.push(`${context} 的链接格式无效「${href}」`);

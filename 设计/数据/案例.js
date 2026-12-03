@@ -293,7 +293,7 @@ globalThis.cafeTimelineData = {
     "安装手册引用": {
       "type": "reference",
       "text": "安装 Agent 从用户发来的 Cafe Git 仓库读取使用区，以仓库里的安装流程为依据。",
-      "links": [{"title": "查看Cafe 主机安装手册", "href": "../使用/初始化执行机.md"}]
+      "links": [{"title": "查看Cafe 主机安装手册", "href": "../../使用/初始化执行机.md"}]
     }
   },
   "views": {
