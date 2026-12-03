@@ -1,0 +1,29 @@
+设计/数据/案例.js
+  s_a5107de38206bf::t_fdb9c1a5a01c1f 397,404
+  s_a5107de38206bf::t_79482eb7cff1bf 400-403,407
+设计/专题/Agent启动与上下文加载.md
+  s_a5107de38206bf::t_fdb9c1a5a01c1f 3
+设计/工具/生成专题数据.js
+  s_a5107de38206bf::t_79482eb7cff1bf 23
+设计/专题/一体机目录规划.md
+  s_a5107de38206bf::t_56fb927b375dc3 16
+  s_a5107de38206bf::t_79482eb7cff1bf 1-15
+设计/数据/专题.js
+  s_a5107de38206bf::t_0f1a3247febf51 64,268-281
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f869bef5104e658e4fd70b38d352f57bbf279555",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
