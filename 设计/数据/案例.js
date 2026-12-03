@@ -394,7 +394,7 @@ globalThis.cafeTimelineData = {
               "who": "安装 Agent",
               "action": "安装 Cafe 一体机",
               "id": "安装 Cafe 执行机",
-              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，同时装入供代理人 Agent 使用的 Skill 与参考流程。",
+              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，同时把第 1 版代理人 Agent Skill 与参考流程放进 Cafe，供代理人会话开工时使用。",
               "changes": [
                 {
                   "type": "status",
@@ -417,7 +417,8 @@ globalThis.cafeTimelineData = {
                   "text": "# Cafe 代理人 Agent · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据本次目标和参考资料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再制定本次委托的任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。"
                 },
                 {"title": "参考资料/应用研发流程.md", "ref": "研发流程"}
-              ]
+              ],
+              "topics": [{"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
             },
             {
               "who": "Cafe 服务",
@@ -603,22 +604,22 @@ globalThis.cafeTimelineData = {
               "who": "Cafe 服务",
               "action": "启动代理人 Agent 进程处理首条消息",
               "id": "启动 Codex 处理首条消息",
-              "description": "用户发来首条消息后，Cafe 用配置01启动代理人 Agent 进程01，接入开户时已建立的会话，先加载指定版本的 Skill，再交给它首条消息与委托材料。",
+              "description": "用户发来首条消息后，Cafe 用配置01启动代理人 Agent 进程01，接入开户时已建立的会话，交给它首条消息与委托材料。",
               "changes": [
                 {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
                   "process": ["+", "代理人 Agent 进程01", [["状态", "运行中"], ["Agent 容器", "Codex"], ["推理配置", "配置01"]]],
-                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程01"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程01"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程01"]]]}
               ],
-              "topics": [{"title": "Agent 容器与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}]
+              "topics": [{"title": "Agent 容器与会话生命周期", "href": "#topic/%E8%BF%90%E8%A1%8C%E6%97%B6%E4%B8%8E%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"}, {"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
             },
             {
               "who": "代理人",
               "action": "提议先确认研发流程",
-              "description": "代理人 Agent 按启动时加载的 Skill 查团队资料库。这是从零开发到交付的委托，目前没有已确认的适用 SOP。它参考随包提供的应用研发流程，结合 PRD 起草十步方案，请用户确认。",
+              "description": "代理人 Agent 查团队资料库。这是从零开发到交付的委托，目前没有已确认的适用 SOP。它参考随包提供的应用研发流程，结合 PRD 起草十步方案，请用户确认。",
               "changes": [{"type": "chat", "target": "委托对话", "text": "这单要从空仓库做到能试用。开工前，我们先定一下每一步要用什么、交什么、怎么验。我根据你的需求拟了十步，你看看。"}],
               "materials": [{"title": "十步研发 SOP 草案", "ref": "研发流程"}],
               "topics": [{"title": "给代理人 Agent 的 Skill", "href": "#topic/%E4%BB%A3%E7%90%86%E4%BA%BASkill%E8%AE%BE%E8%AE%A1"}]
@@ -762,7 +763,8 @@ globalThis.cafeTimelineData = {
                   "process": ["+", "干活 Agent 01", [["状态", "运行中"], ["运行编号", "运行01"], ["推理配置", "配置01"]]],
                   "session": ["+", "干活 Agent 会话01", [["状态", "运行中"], ["所属运行", "运行01"], ["任务", "领域建模"]]]
                 }
-              ]
+              ],
+              "topics": [{"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
             },
             {
               "who": "worker01",
@@ -2506,7 +2508,7 @@ globalThis.cafeTimelineData = {
               "who": "Cafe 服务",
               "id": "唤起代理人处理交付",
               "action": "接续代理人会话并送入交付事件",
-              "description": "Cafe 服务用获准的推理配置启动代理人 Agent 进程02，接续代理人会话01和原 Skill，再把事件23交给新一轮。用户此时可以离线。",
+              "description": "Cafe 服务用获准的推理配置启动代理人 Agent 进程02，接续代理人会话01，再把事件23交给新一轮。用户此时可以离线。",
               "changes": [
                 {
                   "type": "runtime",
@@ -2515,12 +2517,13 @@ globalThis.cafeTimelineData = {
                   "session": [
                     "~",
                     "代理人会话01",
-                    [["所属用户", "user01"], ["总任务", "CAFE-001"], ["当前进程", ["—", "代理人 Agent 进程02"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]
+                    [["所属用户", "user01"], ["总任务", "CAFE-001"], ["当前进程", ["—", "代理人 Agent 进程02"]]]
                   ]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程02"]]]},
                 {"type": "message", "target": "代理人会话01 / Agent 容器输入", "text": "体验版 e52a907 已可交付，附构建产物与验收记录", "facts": [["总任务", "CAFE-001"], ["任务事件", "事件23"], ["进程", "代理人 Agent 进程02"]]}
-              ]
+              ],
+              "topics": [{"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
             },
             {
               "who": "代理人",
@@ -2713,7 +2716,7 @@ globalThis.cafeTimelineData = {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
                   "process": ["+", "代理人 Agent 进程03", [["状态", "运行中"], ["推理配置", "配置01"]]],
-                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程03"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程03"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程03"]]]}
               ]
@@ -2906,13 +2909,13 @@ globalThis.cafeTimelineData = {
             {
               "who": "Cafe 服务",
               "action": "接回原会话并送入值班说明验收请求",
-              "description": "任务图指定代理人 Agent 复核这份说明。codex2 此时仍无额度，Cafe 用配置02接回原会话，核对所属用户、原对话、授权和 Skill 版本，送入事件29。此前换账号的经过可以从任务板查到。",
+              "description": "任务图指定代理人 Agent 复核这份说明。codex2 此时仍无额度，Cafe 用配置02接回原会话，再把事件29交给原会话。此前换账号的经过可以从任务板查到。",
               "changes": [
                 {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
                   "process": ["+", "代理人 Agent 进程04", [["状态", "运行中"], ["推理配置", "配置02"]]],
-                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程04"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程04"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程04"]]]},
                 {"type": "message", "target": "代理人会话01 / Agent 容器输入", "text": "将值班说明的验收请求交给原会话", "facts": [["总任务", "CAFE-002"], ["任务事件", "事件29"], ["进程", "代理人 Agent 进程04"]]}
@@ -3060,14 +3063,14 @@ globalThis.cafeTimelineData = {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
                   "process": ["+", "代理人 Agent 进程05", [["状态", "运行中"], ["推理配置", "配置01"]]],
-                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程05"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程05"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程05"]]]},
                 {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
                   "process": ["+", "代理人 Agent 进程06", [["状态", "运行中"], ["推理配置", "配置01"]]],
-                  "session": ["~", "代理人会话02", [["所属用户", "user02"], ["当前进程", ["—", "代理人 Agent 进程06"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
+                  "session": ["~", "代理人会话02", [["所属用户", "user02"], ["当前进程", ["—", "代理人 Agent 进程06"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话02", ["—", "代理人 Agent 进程06"]]]}
               ]
@@ -3388,7 +3391,7 @@ globalThis.cafeTimelineData = {
                   "type": "runtime",
                   "target": "本机 / 代理人 Agent",
                   "process": ["+", "代理人 Agent 进程07", [["状态", "运行中"], ["推理配置", "配置01"]]],
-                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程07"]], ["已加载 Skill", "Cafe 代理人 Agent Skill · 第 1 版"]]]
+                  "session": ["~", "代理人会话01", [["所属用户", "user01"], ["当前进程", ["—", "代理人 Agent 进程07"]]]]
                 },
                 {"type": "table", "target": "代理人会话表", "columns": ["会话编号", "当前进程"], "rows": [["~", "代理人会话01", ["—", "代理人 Agent 进程07"]]]}
               ]
