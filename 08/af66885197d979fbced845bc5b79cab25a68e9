@@ -1,0 +1,23 @@
+设计/专题/Agent启动与上下文加载.md
+  s_a5107de38206bf::t_b3bd6b34354093 3
+设计/数据/案例.js
+  s_a5107de38206bf::t_b3bd6b34354093 397,402-403
+设计/数据/专题.js
+  s_a5107de38206bf::t_61bb0562daa88a 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "08af66885197d979fbced845bc5b79cab25a68e9",
+  "prompts": {},
+  "sessions": {
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
