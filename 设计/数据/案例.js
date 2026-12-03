@@ -394,16 +394,17 @@ globalThis.cafeTimelineData = {
               "who": "安装 Agent",
               "action": "安装 Cafe 一体机",
               "id": "安装 Cafe 执行机",
-              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，并在目标主机的 Cafe 中登记发布包提供的第 1 版代理人 Agent Skill。",
+              "description": "安装 Agent 按发布版本的说明在目标主机上部署 Cafe，并初始化本机任务存储。",
               "changes": [
                 {
-                  "type": "status",
-                  "target": "目标主机 / 安装结果",
-                  "text": "Cafe 服务与本机任务存储已准备好",
-                  "facts": [["本机已登记的 Skill", "代理人 Agent · 第 1 版"], ["下一步", "启动服务并验证账号回传"]]
+                  "type": "terminal",
+                  "target": "目标主机 / Cafe 安装目录",
+                  "commands": [["查看程序、配置、本机数据和工作区的目录。", "LC_ALL=C ls -1d /etc/cafe /opt/cafe /srv/cafe/data /srv/cafe/work", "/etc/cafe\n/opt/cafe\n/srv/cafe/data\n/srv/cafe/work"]],
+                  "result": "Cafe 已安装，等待启动服务",
+                  "facts": [["Cafe 程序", "已部署"], ["本机任务存储", "已初始化"]]
                 }
               ],
-              "topics": [{"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
+              "topics": [{"title": "一体机目录规划", "href": "#topic/%E4%B8%80%E4%BD%93%E6%9C%BA%E7%9B%AE%E5%BD%95%E8%A7%84%E5%88%92"}]
             },
             {
               "who": "Cafe 服务",
