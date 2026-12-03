@@ -394,26 +394,13 @@ globalThis.cafeTimelineData = {
               "who": "安装 Agent",
               "action": "安装 Cafe 一体机",
               "id": "安装 Cafe 执行机",
-              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，同时放入第 1 版代理人 Agent Skill。",
+              "description": "安装 Agent 准备 Cafe 服务和本机任务存储，并在目标主机的 Cafe 中登记发布包提供的第 1 版代理人 Agent Skill。",
               "changes": [
                 {
                   "type": "status",
                   "target": "目标主机 / 安装结果",
-                  "text": "服务与本机任务存储已可开始",
-                  "facts": [["下一步", "启动服务并验证账号回传"]]
-                },
-                {
-                  "type": "file",
-                  "target": "代理人 Agent Skill 资料",
-                  "entries": [
-                    ["+", "SKILL.md"]
-                  ]
-                }
-              ],
-              "materials": [
-                {
-                  "title": "SKILL.md",
-                  "text": "# Cafe 代理人 Agent · 第 1 版\n\n跨环节的委托先查团队已经确认的流程。缺少可用流程时，根据用户这次的目标和材料起草，和用户确认各步用什么、交什么、怎么验。确认后把可复用流程存入团队资料库，再制定本次委托的任务图。\n\n有合用的既有流程时直接复用，集中确认本单新增的交付或权限问题。"
+                  "text": "Cafe 服务与本机任务存储已准备好",
+                  "facts": [["本机已登记的 Skill", "代理人 Agent · 第 1 版"], ["下一步", "启动服务并验证账号回传"]]
                 }
               ],
               "topics": [{"title": "Agent 启动与上下文加载", "href": "#topic/Agent%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8A%A0%E8%BD%BD"}]
