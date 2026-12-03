@@ -1,0 +1,33 @@
+设计/专题/时间线设计与校验规则.md
+  s_a5107de38206bf::t_22e2d7ae33132e 53-60
+设计/专题/运行时与会话生命周期.md
+  s_a5107de38206bf::t_22e2d7ae33132e 5,11,25-26,29,127,144-147,161
+  s_a5107de38206bf::t_37813b6238fa98 129,140-143
+  s_85b97adf1e602f::t_8ef14a82df2b9a 128
+设计/数据/专题.js
+  s_a5107de38206bf::t_c8ccf7acace965 234,242-243,277-278,429,451-455
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8605b728e9ba92dcd6314c366bcb6679cad39649",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_a5107de38206bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d56-72c2-7b30-8bfc-2a7b60ab873d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
